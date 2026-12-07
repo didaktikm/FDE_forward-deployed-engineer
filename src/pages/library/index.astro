@@ -1,0 +1,86 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { pages } from '../../data/site.mjs';
+
+const tracks = [
+  {
+    id: 'manager',
+    name: 'Руководителю и владельцу процесса',
+    aim: 'Оценить готовность AI-пилота, разграничить ответственность и понять экономику внедрения.'
+  },
+  {
+    id: 'engineer',
+    name: 'Инженеру внедрения',
+    aim: 'Пройти 15-шаговую дорожную карту, освоить словарь и изучить первоисточники.'
+  }
+];
+---
+<Shell
+  title="Справочник по Forward Deployed Engineering"
+  description="Два маршрута: оценить пилот как заказчик или спланировать развитие как инженер. Практикум, исследования, переводы и первоисточники."
+>
+  <div class="wrap">
+    <header class="catalog-header">
+      <p class="eyebrow">FDE Craft · База знаний</p>
+      <h1>База знаний по внедрению ИИ</h1>
+      <p class="lead">Шесть материалов о том, как довести AI-прототип до стабильной работы в процессах компании — без хайпа и оторванных от жизни схем.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.35rem;" data-catalog-filter>
+        <button type="button" class="btn btn-primary" data-filter="all">Все материалы ({pages.length})</button>
+        <button type="button" class="btn btn-secondary" data-filter="manager">Руководителю ({pages.filter(p => p.track === 'manager').length})</button>
+        <button type="button" class="btn btn-secondary" data-filter="engineer">Инженеру ({pages.filter(p => p.track === 'engineer').length})</button>
+      </div>
+    </header>
+
+    {tracks.map((track, idx) => {
+      const items = pages.filter(p => p.track === track.id);
+      return (
+        <section id={track.id} class="track-section" data-track-section={track.id}>
+          <div class="track-head">
+            <div>
+              <p class="eyebrow">Маршрут 0{idx + 1}</p>
+              <h2>{track.name}</h2>
+            </div>
+            <p>{track.aim}</p>
+          </div>
+          <div class="atlas-grid">
+            {items.map(p => (
+              <article class="atlas-card">
+                <div class="atlas-top">
+                  <span class={`atlas-badge ${p.track === 'engineer' ? 'is-engineer' : ''}`}>{p.kind}</span>
+                  <span>{p.meta}</span>
+                </div>
+                <h3><a href={`/library/${p.slug}/`}>{p.title}</a></h3>
+                <p>{p.desc}</p>
+                <ul class="atlas-points">
+                  {p.highlights.map(h => <li>{h}</li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <script is:inline>
+    (() => {
+      const bar = document.querySelector('[data-catalog-filter]');
+      if (!bar) return;
+      const buttons = [...bar.querySelectorAll('[data-filter]')];
+      const sections = [...document.querySelectorAll('[data-track-section]')];
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.filter;
+          buttons.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('btn-primary', active);
+            b.classList.toggle('btn-secondary', !active);
+          });
+          sections.forEach(sec => {
+            sec.hidden = mode !== 'all' && sec.dataset.trackSection !== mode;
+          });
+        });
+      });
+    })();
+  </script>
+</Shell>

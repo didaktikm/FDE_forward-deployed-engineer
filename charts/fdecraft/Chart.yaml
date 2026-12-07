@@ -1,0 +1,7 @@
+apiVersion: v2
+name: fdecraft
+description: Static FDE Craft site served by Caddy
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://fdecraft.ru

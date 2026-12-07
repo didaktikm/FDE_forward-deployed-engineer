@@ -1,0 +1,214 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import { pages } from '../../data/site.mjs';
+
+export function getStaticPaths() {
+  return pages.map(page => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const files = import.meta.glob('../../../content/*.md');
+const { Content, getHeadings } = await files[`../../../content/${page.slug}.md`]();
+const toc = getHeadings().filter(h => h.depth === 2);
+const idx = pages.findIndex(p => p.slug === page.slug);
+const prev = idx > 0 ? pages[idx - 1] : null;
+const next = idx < pages.length - 1 ? pages[idx + 1] : null;
+---
+<Shell title={page.title} description={page.desc}>
+  <div class="wrap reader-layout">
+    <aside class="reader-rail" aria-label="Навигация по статье">
+      <a class="rail-back" href="/library/">← База знаний</a>
+      <p class="eyebrow" style="margin-bottom:0.25rem;">{page.kind}</p>
+      <p style="margin:0; font-size:0.84rem; color:var(--ink-muted);">{page.meta}</p>
+
+      {page.slug === 'roadmap' && (
+        <div class="rail-block" data-rail-progress>
+          <p class="rail-title">Прогресс изучения</p>
+          <p style="margin:0; font-size:0.85rem;" data-progress-text>Отмечено 0 из 15 шагов</p>
+          <div class="roadmap-progress-bar"><div class="roadmap-progress-fill" data-progress-fill></div></div>
+        </div>
+      )}
+
+      {toc.length > 0 && (
+        <div class="rail-block">
+          <p class="rail-title">Содержание раздела</p>
+          <ul class="toc-list" data-toc>
+            {toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        </div>
+      )}
+
+      <div class="rail-block">
+        <p class="rail-title">Все разделы</p>
+        <ul class="switcher-list">
+          {pages.map(p => (
+            <li>
+              <a href={`/library/${p.slug}/`} aria-current={p.slug === page.slug ? 'page' : undefined}>
+                {p.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+
+    <article class="prose" data-article-slug={page.slug}>
+      {toc.length > 0 && (
+        <details class="mobile-toc">
+          <summary>Содержание статьи ({toc.length})</summary>
+          <ul>
+            {toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        </details>
+      )}
+
+      {page.slug === 'glossary' && (
+        <div class="reader-tool" data-glossary-tool>
+          <label for="glossary-q" style="display:block; font-weight:600; margin-bottom:0.45rem;">Поиск по словарю</label>
+          <input
+            id="glossary-q"
+            class="glossary-search"
+            type="search"
+            placeholder="Например: RAG, пилот, evals, владелец процесса..."
+            autocomplete="off"
+          />
+          <p class="glossary-count" data-glossary-count>Показаны все термины</p>
+        </div>
+      )}
+
+      <Content />
+
+      <nav class="article-nav" aria-label="Переход между материалами">
+        <span>{prev ? <a href={`/library/${prev.slug}/`}>← {prev.title}</a> : <a href="/library/">← Каталог</a>}</span>
+        <span>{next ? <a href={`/library/${next.slug}/`}>Далее: {next.title} →</a> : <a href="/library/">Все материалы →</a>}</span>
+      </nav>
+    </article>
+  </div>
+
+  <script is:inline>
+    (() => {
+      // Scrollspy: native scroll-target-group when supported, IntersectionObserver fallback
+      const tocLinks = [...document.querySelectorAll('[data-toc] a')];
+      if (tocLinks.length) {
+        if (window.CSS && CSS.supports('scroll-target-group: auto')) {
+          const syncAriaCurrent = () => {
+            const currentLink = document.querySelector('[data-toc] a:target-current');
+            tocLinks.forEach(a => {
+              a.setAttribute('aria-current', a === currentLink ? 'true' : 'false');
+            });
+          };
+          syncAriaCurrent();
+          document.addEventListener('scrollend', syncAriaCurrent);
+        } else if ('IntersectionObserver' in window) {
+          const targets = tocLinks
+            .map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))))
+            .filter(Boolean);
+          const setActive = id => {
+            tocLinks.forEach(a => {
+              const match = decodeURIComponent(a.getAttribute('href').slice(1)) === id;
+              a.classList.toggle('is-active', match);
+              a.setAttribute('aria-current', match ? 'true' : 'false');
+            });
+          };
+          const observer = new IntersectionObserver(entries => {
+            const visible = entries.find(e => e.isIntersecting);
+            if (visible) setActive(visible.target.id);
+          }, { rootMargin: '-15% 0px -70% 0px' });
+          targets.forEach(t => observer.observe(t));
+        }
+      }
+
+      // Keyboard-scrollable responsive tables
+      document.querySelectorAll('.prose table').forEach((table, i) => {
+        if (table.parentElement?.classList.contains('table-wrapper')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrapper';
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('role', 'region');
+        const prev = table.previousElementSibling;
+        const label = prev && /^H[23]$/.test(prev.tagName) ? prev.textContent.trim() : `Таблица ${i + 1}`;
+        wrap.setAttribute('aria-label', label);
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+
+      // Live glossary table filter
+      const glossaryTool = document.querySelector('[data-glossary-tool]');
+      if (glossaryTool) {
+        const input = glossaryTool.querySelector('#glossary-q');
+        const countEl = glossaryTool.querySelector('[data-glossary-count]');
+        const article = glossaryTool.closest('article');
+        const tables = [...article.querySelectorAll('table')];
+        const allRows = tables.flatMap(t => [...t.querySelectorAll('tbody tr')]);
+
+        const filter = () => {
+          const q = input.value.trim().toLowerCase();
+          let shown = 0;
+          tables.forEach(table => {
+            const rows = [...table.querySelectorAll('tbody tr')];
+            let tableShown = 0;
+            rows.forEach(row => {
+              const hit = !q || row.textContent.toLowerCase().includes(q);
+              row.hidden = !hit;
+              if (hit) { tableShown++; shown++; }
+            });
+            table.hidden = tableShown === 0;
+            const box = table.parentElement?.classList.contains('table-wrapper') ? table.parentElement : table;
+            box.hidden = tableShown === 0;
+            const prevH2 = box.previousElementSibling;
+            if (prevH2 && prevH2.tagName === 'H2') prevH2.hidden = tableShown === 0;
+          });
+          countEl.textContent = q
+            ? `Найдено терминов: ${shown} из ${allRows.length}`
+            : `Показаны все термины (${allRows.length})`;
+        };
+        filter();
+        input.addEventListener('input', filter);
+      }
+
+      // Roadmap step progress tracker (localStorage)
+      const article = document.querySelector('[data-article-slug="roadmap"]');
+      if (article) {
+        const KEY = 'fdecraft_roadmap_done_v1';
+        let done = new Set();
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+          if (Array.isArray(saved)) done = new Set(saved);
+        } catch {}
+
+        const stepHeadings = [...article.querySelectorAll('h2[id^="шаг-"]')];
+        const textEl = document.querySelector('[data-progress-text]');
+        const fillEl = document.querySelector('[data-progress-fill]');
+
+        const sync = () => {
+          try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch {}
+          if (textEl) textEl.textContent = `Отмечено ${done.size} из ${stepHeadings.length} шагов`;
+          if (fillEl && stepHeadings.length) {
+            fillEl.style.width = `${Math.round((done.size / stepHeadings.length) * 100)}%`;
+          }
+        };
+
+        stepHeadings.forEach(h => {
+          const id = h.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-check-btn';
+          const renderBtn = () => {
+            const checked = done.has(id);
+            btn.setAttribute('aria-pressed', String(checked));
+            btn.textContent = checked ? '✓ Изучено' : 'Отметить шаг';
+          };
+          renderBtn();
+          btn.addEventListener('click', () => {
+            if (done.has(id)) done.delete(id);
+            else done.add(id);
+            renderBtn();
+            sync();
+          });
+          h.appendChild(btn);
+        });
+        sync();
+      }
+    })();
+  </script>
+</Shell>

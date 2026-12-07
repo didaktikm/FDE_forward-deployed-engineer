@@ -1,0 +1,19 @@
+import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
+import { origin, pages, ready } from './src/data/site.mjs';
+
+if (process.env.PUBLIC_RELEASE === '1' && !ready) throw new Error('Для публикации заполните имя, контакт и проверенный кейс в src/data/site.mjs');
+// Markdown remains navigable as source files on GitHub; translate only local links for the web edition.
+function publicationLinks() {
+  const known = new Set(pages.map(p => p.slug));
+  function visit(n) {
+    if (['link','definition'].includes(n.type)) {
+      const page = /^(?:\.\/)?([\w-]+)\.md(#.*)?$/.exec(n.url);
+      if (page && known.has(page[1])) n.url = `/library/${page[1]}/${page[2] || ''}`;
+      if (n.url === '../public/licenses/Apache-2.0.txt') n.url = '/licenses/Apache-2.0.txt';
+    }
+    n.children?.forEach(visit);
+  }
+  return visit;
+}
+export default defineConfig({ site: origin, output: 'static', trailingSlash: 'always', devToolbar:{enabled:false}, markdown:{processor:unified({remarkPlugins:[publicationLinks]})}, server:{host:'127.0.0.1'} });

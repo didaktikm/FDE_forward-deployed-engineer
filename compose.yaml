@@ -1,0 +1,14 @@
+services:
+  site:
+    image: fdecraft:local
+    build:
+      context: .
+      args:
+        PUBLIC_RELEASE: "${PUBLIC_RELEASE:-0}"
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777

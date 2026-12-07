@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Client-only checks. Requires Helm 3; no registry, Kubernetes API or kubeconfig needed.
+set -euo pipefail
+chart="$(cd "$(dirname "$0")/../charts/fdecraft" && pwd)"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export KUBECONFIG="$tmp/no-kubeconfig"
+manifest="$tmp/rendered.yaml"
+# Synthetic digest only for rendering. Never used as a release default.
+image="ghcr.io/didaktikm/fde_forward-deployed-engineer/site@sha256:$(printf '%064d' 1)"
+dev=(-f "$chart/values-dev.yaml")
+prod=(-f "$chart/values-prod.yaml" --set-string "images.site=$image")
+
+render() { helm template check "$chart" "$@" >"$manifest"; }
+contains() { grep -Fq -- "$1" "$manifest" || { printf 'Missing: %s\n' "$1" >&2; exit 1; }; }
+absent() { if grep -Fq -- "$1" "$manifest"; then printf 'Unexpected: %s\n' "$1" >&2; exit 1; fi; }
+reject() {
+  local field=$1
+  shift
+  if render "$@" 2>"$tmp/error"; then
+    printf 'Expected schema rejection: %s\n' "$*" >&2
+    exit 1
+  fi
+  # A broken template or CLI error is not a successful schema test.
+  grep -Fq -- "$field" "$tmp/error" || { printf 'Unexpected error: %s\n' "$(<"$tmp/error")" >&2; exit 1; }
+}
+
+helm lint --strict "$chart"
+helm lint --strict "$chart" "${dev[@]}"
+helm lint --strict "$chart" "${prod[@]}"
+render
+contains 'image: "fdecraft:local"'
+contains 'type: ClusterIP'
+contains 'containerPort: 8080'
+contains 'targetPort: http'
+contains 'readOnlyRootFilesystem: true'
+contains 'runAsUser: 10001'
+contains 'runAsGroup: 10001'
+contains 'mountPath: /tmp'
+[[ $(grep -c 'path: /healthz$' "$manifest") == 3 ]] || { printf 'Expected three health probes\n' >&2; exit 1; }
+absent 'kind: Ingress'
+absent 'kind: Secret'
+absent 'imagePullSecrets:'
+
+render "${dev[@]}"
+contains 'image: "ghcr.io/didaktikm/fde_forward-deployed-engineer/site:dev"'
+absent 'kind: Ingress'
+render "${dev[@]}" --set ingress.enabled=true
+contains 'host: "dev.fdecraft.ru"'
+absent 'tls:'
+render "${prod[@]}"
+contains "image: \"$image\""
+absent 'kind: Ingress'
+render "${prod[@]}" --set ingress.enabled=true,ingress.tls.enabled=true \
+  --set-string ingress.tls.secretName=fdecraft-tls --set-string 'imagePullSecrets[0]=ghcr-pull'
+contains 'kind: Ingress'
+contains 'host: "fdecraft.ru"'
+contains 'tls:'
+contains 'secretName: "fdecraft-tls"'
+contains 'imagePullSecrets:'
+contains 'name: "ghcr-pull"'
+absent 'kind: Secret'
+
+reject images.site -f "$chart/values-prod.yaml"
+reject images.site -f "$chart/values-prod.yaml" --set-string images.site=fdecraft:latest
+reject images.site --set-string images.site=site@sha256:abc
+reject images.site --set-string images.site.repository=site
+reject ingress.host --set ingress.enabled=true
+reject ingress.host --set ingress.enabled=true --set-string ingress.host=https://fdecraft.ru
+reject ingress.enabled "${prod[@]}" --set ingress.tls.enabled=true --set-string ingress.tls.secretName=fdecraft-tls
+reject ingress.tls.secretName "${prod[@]}" --set ingress.enabled=true,ingress.tls.enabled=true
+reject imagePullSecrets --set-string 'imagePullSecrets[0]=Bad_Name'
+reject site.resources.requests.cpu --set-string site.resources.requests.cpu=huge
+
+helm package "$chart" --destination "$tmp" >/dev/null
+helm template check "$tmp"/fdecraft-*.tgz "${prod[@]}" >/dev/null
+printf 'Chart checks passed (local, dev, production digest, ingress/TLS and invalid values).\n'

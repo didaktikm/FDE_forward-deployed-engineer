@@ -1,0 +1,7 @@
+# Supply --set-string images.site=<repository>@sha256:<published digest>.
+# Without that override the local default must fail validation.
+requireDigest: true
+ingress:
+  host: fdecraft.ru
+  # To serve HTTPS: enable ingress.enabled and ingress.tls.enabled, then set
+  # ingress.tls.secretName to the name of the certificate Secret for fdecraft.ru.

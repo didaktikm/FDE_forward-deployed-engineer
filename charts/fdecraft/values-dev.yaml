@@ -1,0 +1,5 @@
+# Development may render a tag; CI can override images.site with the build digest.
+images:
+  site: ghcr.io/didaktikm/fde_forward-deployed-engineer/site:dev
+ingress:
+  host: dev.fdecraft.ru

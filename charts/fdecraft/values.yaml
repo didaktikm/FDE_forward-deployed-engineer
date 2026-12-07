@@ -1,0 +1,23 @@
+# Use a single image reference; deploy published builds by their registry digest.
+images:
+  site: fdecraft:local
+requireDigest: false
+# List of existing registry Secret names in the release namespace (not credentials).
+imagePullSecrets: []
+site:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  tls:
+    enabled: false
+    # With TLS enabled, reference an existing kubernetes.io/tls Secret.
+    secretName: ""
