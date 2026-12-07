@@ -1,5 +1,6 @@
 ---
 import Shell from '../layouts/Shell.astro';
+import FirstCheck from '../components/FirstCheck.astro';
 import { pages, telegramUsername, telegramUrl } from '../data/site.mjs';
 
 const phases = [
@@ -40,7 +41,7 @@ const phases = [
 ---
 <Shell
   title="Нужен ли здесь ИИ? Инженерный разбор задачи"
-  description="Практика Forward Deployed Engineering: сравнение ИИ со скриптом и поиском, расчёт стоимости, учебный разбор сбоев сборки и бриф для заказчика."
+  description="Бесплатный первый разбор задачи с инженером в Telegram или самостоятельный тест без регистрации. Сравните ИИ с простым решением до затрат на внедрение."
 >
   <section class="portal-hero">
     <div class="wrap">
@@ -48,42 +49,25 @@ const phases = [
         <div>
           <p class="eyebrow">FDE Craft · Независимая инженерная практика</p>
           <h1>Нужен ли здесь ИИ? Проверим на вашей задаче.</h1>
-          <p class="lead">Вместе с вашей командой разбираю один рабочий процесс. Сравниваю действующий способ, обычную автоматизацию и вариант с ИИ — по времени, ошибкам и стоимости поддержки. Если выигрывает скрипт, на нём и останавливаемся.</p>
-          <p><a class="btn btn-primary" href="/brief/" target="_blank" rel="noopener noreferrer" aria-label="Заполнить бриф (новая вкладка)">Заполнить бриф ↗</a> <a class="btn btn-secondary" href="#practice">Посмотреть инженерный разбор</a></p>
+          <p class="lead">Опишите один пример: что делает сотрудник и на каком шаге теряется время. В ответ предложу первый тест — что попробовать без ИИ и по какому признаку решать, нужна ли модель.</p>
+          <p class="offer-note"><strong>Первый разбор — бесплатно.</strong> Достаточно фразы или голосового, без брифа и созвона.</p>
+          <div class="entry-actions"><a class="btn btn-primary" href={telegramUrl}>Описать задачу в Telegram ↗</a><a href="#first-check">Подобрать первый тест ↓</a></div>
         </div>
-        <aside class="hero-aside">
-          <div class="hero-diagram" aria-hidden="true">
-            <svg viewBox="0 0 360 118" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M58 52 H138" stroke="var(--cobalt)" stroke-width="1.75" stroke-dasharray="4 3"/>
-              <path d="M222 52 H298" stroke="var(--signal)" stroke-width="1.75"/>
-              <path d="M180 78 V98 H298" stroke="var(--line-strong)" stroke-width="1.25" stroke-dasharray="3 3"/>
-              <rect x="8" y="30" width="84" height="44" rx="6" fill="var(--bg-paper)" stroke="var(--line-strong)" stroke-width="1.25"/>
-              <text x="50" y="49" text-anchor="middle" fill="var(--ink)" font-family="var(--font-sans)" font-size="11" font-weight="600">Задача</text>
-              <text x="50" y="63" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="9">как сейчас</text>
-
-              <rect x="132" y="24" width="96" height="54" rx="6" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.5"/>
-              <text x="180" y="47" text-anchor="middle" fill="var(--cobalt)" font-family="var(--font-sans)" font-size="11.5" font-weight="700">Сравнение</text>
-              <text x="180" y="63" text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)" font-size="9">с ИИ и без</text>
-
-              <rect x="268" y="30" width="84" height="44" rx="6" fill="var(--signal-soft)" stroke="var(--signal)" stroke-width="1.25"/>
-              <text x="310" y="49" text-anchor="middle" fill="var(--signal)" font-family="var(--font-sans)" font-size="11" font-weight="600">Решение</text>
-              <text x="310" y="63" text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)" font-size="9">что оставить</text>
-
-              <circle cx="180" cy="98" r="3.5" fill="var(--bg-surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
-              <text x="239" y="111" text-anchor="middle" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="8.5">остановить пилот</text>
-            </svg>
-            <div class="hero-diagram-caption">
-              <span>схема работы</span>
-              <span>от задачи к выбору решения</span>
-            </div>
-          </div>
-          <div class="hero-meta">
-            <strong>Что внутри базы знаний</strong>
-            <p>6 практических материалов: чеклист приёмки пилота из 9 пунктов, разбор роли FDE, 15 шагов обучения, словарь терминов и срез рынка на декабрь 2026 года.</p>
-          </div>
+        <aside class="hero-meta sample-reply">
+          <p class="eyebrow">Пример ответа инженера</p>
+          <h2>«После сбоя ищем старое исправление. Нужен ИИ?»</h2>
+          <p>Возьмите десять последних сбоев. Найдите исправления обычным поиском по названию теста и первой строке ошибки. Измерьте время до полезной ссылки, а не до появления выдачи.</p>
+          <p>Если ссылка находится быстро, выведите её в отчёт сборки. Если одинаковый сбой описывают разными словами, сравните поиск по смыслу на тех же примерах.</p>
+          <a href="#practice">Подробный учебный разбор →</a>
         </aside>
       </div>
+    </div>
+  </section>
 
+  <FirstCheck />
+
+  <section class="band band-tint">
+    <div class="wrap">
       <div class="doors-grid">
         <article id="for-managers" class="door-card">
           <div class="door-head-row">
@@ -99,7 +83,7 @@ const phases = [
             <li><a href="/library/role/#где-проходит-граница-ответственности">Определить, за что отвечает FDE <span>Роли команды</span></a></li>
           </ul>
           <div>
-            <a class="btn btn-primary" href="/brief/" target="_blank" rel="noopener noreferrer" aria-label="Заполнить бриф (новая вкладка)">Заполнить бриф ↗</a>
+            <a class="btn btn-primary" href={telegramUrl}>Описать задачу в Telegram ↗</a>
           </div>
         </article>
 
@@ -234,14 +218,14 @@ const phases = [
     <div class="wrap">
       <div class="brief-box">
         <div>
-          <p class="eyebrow">Перед первым разговором</p>
-          <h2>Бриф на разбор AI-пилота</h2>
-          <p>Шесть коротких вопросов: кто делает задачу руками сейчас, на чём спотыкается прототип, какая ошибка недопустима и кто примет систему в работу. Секретные данные и доступы не нужны.</p>
-          <p>Предпочитаете начать без брифа? <a href={telegramUrl}>Написать в Telegram · @{telegramUsername}</a></p>
+          <p class="eyebrow">Формат работы</p>
+          <h2>Совет — бесплатно. Проверка на ваших данных — отдельно.</h2>
+          <p>Для одной задачи бесплатно предложу проверку, которую вы можете провести сами. Не присылайте переписку клиентов, закрытые документы и доступы — достаточно обезличенного примера.</p>
+          <p>Если поручите проверку мне, заранее согласуем объём и стоимость. Сравню варианты на ваших примерах и отдам результаты: время, ошибки, затраты на поддержку и рекомендацию — внедрять, оставить простой вариант или остановиться. Разработка и интеграция не обязательны.</p>
         </div>
         <div class="brief-actions">
-          <a class="btn btn-primary" href="/brief/" target="_blank" rel="noopener noreferrer" aria-label="Заполнить бриф (новая вкладка)">Заполнить бриф ↗</a>
-          <span class="brief-note">Форма откроется в новой вкладке. Сообщение вы проверите и отправите в Telegram.</span>
+          <a class="btn btn-primary" href={telegramUrl}>Написать @{telegramUsername} в Telegram ↗</a>
+          <span class="brief-note">Уже обсудили задачу? <a href="/brief/">Дополнить разбор брифом</a>.</span>
         </div>
       </div>
     </div>

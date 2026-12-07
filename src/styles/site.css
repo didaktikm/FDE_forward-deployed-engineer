@@ -288,6 +288,24 @@ h3 { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem); font-weight: 600; }
   text-decoration: none;
 }
 
+/* First contact and self-serve checks */
+.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.15rem; margin-block-start: 1.15rem; }
+.offer-note { color: var(--ink); }
+.sample-reply h2 { font-size: clamp(1.25rem, 1rem + 1vw, 1.65rem); margin-block: .55rem; }
+.sample-reply p:not(.eyebrow) { margin-block: .65rem; font-size: 1rem; }
+.first-check { scroll-margin-block-start: 5rem; }
+.first-check-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.25rem clamp(1.25rem, 4vw, 4rem); }
+.check-options details { border-bottom: 1px solid var(--line); }
+.check-options details:first-child { border-top: 1px solid var(--line); }
+.check-options summary { padding: .95rem .3rem; cursor: pointer; color: var(--cobalt); font-weight: 600; }
+.check-options summary:hover { text-decoration: underline; }
+.test-answer { padding: 0 .4rem 1.2rem; max-width: 64ch; }
+.test-answer p { margin: 0 0 .65rem; }
+@media (max-width: 60em) {
+  .first-check-grid { grid-template-columns: minmax(0, 1fr); }
+  .first-check { scroll-margin-block-start: 9rem; }
+}
+
 /* Hero & Two-Door Portal */
 .portal-hero {
   position: relative;
