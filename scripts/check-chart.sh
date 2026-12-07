@@ -22,7 +22,12 @@ reject() {
     exit 1
   fi
   # A broken template or CLI error is not a successful schema test.
-  grep -Fq -- "$field" "$tmp/error" || { printf 'Unexpected error: %s\n' "$(<"$tmp/error")" >&2; exit 1; }
+  # Helm 3.18 reports dotted paths; newer Helm 3 uses JSON pointers.
+  local pointer
+  pointer=$(printf '/%s' "$field" | tr '.' '/')
+  if ! grep -Fq 'schema' "$tmp/error" || ! grep -Fq -e "$field" -e "$pointer" "$tmp/error"; then
+    printf 'Unexpected error: %s\n' "$(<"$tmp/error")" >&2; exit 1
+  fi
 }
 
 helm lint --strict "$chart"
