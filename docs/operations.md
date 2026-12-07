@@ -25,24 +25,22 @@ Smoke-тест выбирает свободный локальный порт, 
 
 ## Что перенесено из power-motors.ru
 
-[Эталонные workflows](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/.github/workflows) и [chart](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/charts/power-motors) используются как образец процесса, а не как источник паролей или адресов инфраструктуры. Общая схема: проверки → образ GHCR → развёртывание chart из Git по digest → проверка rollout. Для одного статического сервиса не нужны матрица приложений, бот и постоянный том. В отличие от эталона, push может выпустить образ, **но не выкатывает сайт в кластер**.
+[Эталонные workflows](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/.github/workflows) и [chart](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/charts/power-motors) используются как образец процесса, а не как источник паролей или адресов инфраструктуры. Общая схема: проверки → образ GHCR → развёртывание chart из Git по digest → проверка rollout. Для одного статического сервиса не нужны матрица приложений, бот и постоянный том. Из `main` все три этапа выполняются последовательно в одном workflow.
 
 ## GitHub Actions → GHCR
 
-Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разрешите Actions и выдачу `GITHUB_TOKEN` права `packages: write` для публикации. Если пакет уже существует, предоставьте целевому репозиторию право записи в его настройках. Не выдавайте write-токен заданиям pull request. Защитите `main`, `dev`/`Dev`, изменения `.github/workflows/` и `charts/`; выберите одно каноническое имя dev-ветки.
+Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разрешите Actions и выдачу `GITHUB_TOKEN` права `packages: write` для публикации. Если пакет уже существует, предоставьте целевому репозиторию право записи в его настройках. Не выдавайте write-токен заданиям pull request. Защитите `main` и проверяйте изменения `.github/workflows/` и `charts/`.
 
 | Событие | Результат |
 | --- | --- |
-| Pull request | Проверки и тестовый образ без отправки в registry или кластер |
-| Push `dev` или `Dev` | После проверок — dev-образ `dev-sha-<полный SHA>`, алиас `dev` |
-| Push `main` | Production-образ `prod-sha-<полный SHA>`, алиас `latest`, только после проверки контакта и публичной сборки |
-| Ручной deploy | Берёт образ текущей ревизии для разрешённой среды, проверяет его и передаёт в Helm по `@sha256:…`; алиасы не используются для выкладки |
+| Pull request или push `dev` | Только быстрая сборка Astro и проверка страниц и внутренних ссылок |
+| Push `main` или ручной запуск Site CI/CD из `main` | Проверки → сборка и публикация `prod-sha-<полный SHA>` в GHCR → Helm в `fdecraft` по digest из той же сборки |
 
 Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@didaktik`; имя владельца и личный кейс не обязательны. Форма `/brief/` не требует серверных ключей или Telegram-бота.
 
 ## Подготовка Kubernetes
 
-1. Администратор заранее создаёт namespace `fdecraft`. Подготовьте отдельный доверенный kubeconfig с правами только в этом namespace и явно указанным `context.namespace: fdecraft` в текущем контексте. Не используйте kubeconfig администратора или файл, ссылающийся на локальные сертификаты или утилиты, которых нет у раннера.
+1. Namespace `fdecraft` должен существовать. Workflow использует текущий контекст kubeconfig для выбора кластера, а namespace передаёт Helm явно через `--namespace fdecraft`. Менять namespace в kubeconfig не нужно. Учётные данные должны иметь права на релиз в `fdecraft`; параметр `--namespace` не ограничивает права самих учётных данных.
 2. В GitHub откройте **Settings → Secrets and variables → Actions → Secrets** и добавьте **Repository secret `KUBE_CONFIG_PROD`**. Значение — исходный многострочный YAML, без дополнительного Base64. GitHub Environments и Repository Variables не нужны. Через CLI: `gh secret set KUBE_CONFIG_PROD --repo didaktikm/FDE_forward-deployed-engineer < ./kubeconfig-prod.yaml`. Не сохраняйте kubeconfig в Git или Variables. Секрет уровня репозитория не ограничен веткой: выдавайте право записи только доверенным участникам и защищайте workflow.
 3. У deployment-учётной записи должны быть **namespace-scoped** права на объекты чарта (Deployment, Service и при включении Ingress), чтение состояния rollout и управление Helm release Secrets. У раннера должен быть сетевой доступ к API Kubernetes. Доступ к секретам namespace чувствителен: не смешивайте сайт с другими приложениями в этом namespace. Под приложения не подключается Kubernetes API-токен.
 4. Если GHCR-пакет приватный, заранее создайте registry pull Secret в нужном namespace и добавьте его **имя** в `imagePullSecrets` нужного файла значений (список строк). Токен Actions для push и кластерные учётные данные для pull — разные вещи.
@@ -50,7 +48,7 @@ Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разреши
 
 ## Установить, проверить и откатить
 
-После успешной сборки нужного SHA в `main` запустите в Actions **Deploy site by digest → Run workflow → main**. Только `main` допускается к ручному деплою. Namespace и имя Helm-релиза — `fdecraft`, Deployment и Service — `site-fdecraft`. Ветка `dev` может собирать образ для проверки, но не выкатывается в Kubernetes.
+Push в `main` запускает проверки, сборку образа и деплой. Для повторного запуска выберите **Actions → Site CI/CD → Run workflow → main**. Если любой этап упал, следующие не запускаются. Namespace и имя Helm-релиза — `fdecraft`, Deployment и Service — `site-fdecraft`.
 
 Для оператора с настроенным контекстом, вместо Actions (пример production):
 
