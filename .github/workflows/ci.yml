@@ -42,12 +42,12 @@ jobs:
         with:
           version: v3.22.2
           checksum-policy: required
-      - name: Select build mode (PRs and manual checks never publish)
+      - name: Select build mode (manual production build only on main)
         id: mode
         run: |
           stage=preview; public=0
           case "$GITHUB_EVENT_NAME:$GITHUB_REPOSITORY:$GITHUB_REF" in
-            push:didaktikm/FDE_forward-deployed-engineer:refs/heads/main) stage=prod; public=1 ;;
+            push:didaktikm/FDE_forward-deployed-engineer:refs/heads/main|workflow_dispatch:didaktikm/FDE_forward-deployed-engineer:refs/heads/main) stage=prod; public=1 ;;
             push:didaktikm/FDE_forward-deployed-engineer:refs/heads/dev|push:didaktikm/FDE_forward-deployed-engineer:refs/heads/Dev) stage=dev ;;
           esac
           printf 'stage=%s\npublic=%s\n' "$stage" "$public" >> "$GITHUB_OUTPUT"
@@ -72,7 +72,7 @@ jobs:
           bash scripts/smoke-container.sh fdecraft:ci
       - name: Save the tested image, without rebuilding
         id: archive
-        if: github.event_name == 'push' && !github.event.deleted && steps.mode.outputs.stage != 'preview'
+        if: ${{ !github.event.deleted && steps.mode.outputs.stage != 'preview' }}
         run: |
           docker image save fdecraft:ci -o "$RUNNER_TEMP/site.tar"
           printf 'image-id=%s\n' "$(docker image inspect -f '{{.Id}}' fdecraft:ci)" >> "$GITHUB_OUTPUT"
@@ -89,9 +89,10 @@ jobs:
     name: Publish tested image to GHCR
     needs: test
     if: >-
-      github.event_name == 'push' && !github.event.deleted &&
+      !github.event.deleted &&
       github.repository == 'didaktikm/FDE_forward-deployed-engineer' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/Dev') &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/Dev'))) &&
       needs.test.outputs.artifact-id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
