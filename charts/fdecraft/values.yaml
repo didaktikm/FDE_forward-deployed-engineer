@@ -17,6 +17,8 @@ ingress:
   enabled: false
   className: traefik
   host: ""
+  clusterIssuer: ""
+  httpsRedirect: false
   tls:
     enabled: false
     # With TLS enabled, reference an existing kubernetes.io/tls Secret.

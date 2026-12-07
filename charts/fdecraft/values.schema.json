@@ -37,6 +37,8 @@
         "enabled": {"type": "boolean"},
         "className": {"$ref": "#/definitions/dnsName"},
         "host": {"anyOf": [{"const": ""}, {"$ref": "#/definitions/dnsName"}]},
+        "clusterIssuer": {"anyOf": [{"const": ""}, {"$ref": "#/definitions/dnsName"}]},
+        "httpsRedirect": {"type": "boolean"},
         "tls": {
           "type": "object", "additionalProperties": false, "required": ["enabled", "secretName"],
           "properties": {
@@ -53,6 +55,10 @@
         {
           "if": {"properties": {"tls": {"properties": {"enabled": {"const": true}}}}},
           "then": {"properties": {"enabled": {"const": true}, "tls": {"properties": {"secretName": {"minLength": 1}}}}}
+        },
+        {
+          "if": {"required": ["httpsRedirect"], "properties": {"httpsRedirect": {"const": true}}},
+          "then": {"properties": {"className": {"const": "traefik"}, "tls": {"properties": {"enabled": {"const": true}}}}}
         }
       ]
     }
