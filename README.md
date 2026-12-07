@@ -38,6 +38,7 @@ docker compose down
 | `charts/fdecraft/` | Helm chart v3: Deployment, Service и опциональный Ingress, значения dev/prod |
 | `.github/workflows/` | Проверки, сборка и выпуск Docker-образа, деплой в Kubernetes |
 | `scripts/` | Проверки страниц/контейнера/chart, упаковка автономного предпросмотра |
+| [`DESIGN.md`](DESIGN.md) | Как оформлять рабочие разборы и проверять, что понятны решение инженера и первый шаг заказчика |
 | `docs/` | [Сборка, CI, доступы, Kubernetes и откат](docs/operations.md), редакционные материалы |
 
 Исходный ориентир для поставки — [power-motors.ru, ревизия 4b44442](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7). Используются GitHub Actions, GHCR, SHA-теги и автоматическое развёртывание по digest после успешной сборки из `main` в namespace `fdecraft`. Бот, его хранилище и конфигурация другого сайта сюда не перенесены.

@@ -31,15 +31,12 @@ const tracks = [
       </div>
     </header>
 
-    {tracks.map((track, idx) => {
+    {tracks.map(track => {
       const items = pages.filter(p => p.track === track.id);
       return (
         <section id={track.id} class="track-section" data-track-section={track.id}>
           <div class="track-head">
-            <div>
-              <p class="eyebrow">Маршрут 0{idx + 1}</p>
-              <h2>{track.name}</h2>
-            </div>
+            <h2>{track.name}</h2>
             <p>{track.aim}</p>
           </div>
           <div class="atlas-grid">

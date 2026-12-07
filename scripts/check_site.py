@@ -57,8 +57,12 @@ def verify(root):
     assert 'brief/index.html' in pages and not (root/'brief.txt').exists()
     brief = pages['brief/index.html']
     assert {f'answer-{i}' for i in range(1, 7)} <= brief.ids
-    brief_refs = {urljoin('/index.html', ref) for ref in pages['index.html'].refs}
-    assert brief_refs & {'/brief/', '/brief/index.html'}
+    home = pages['index.html']
+    assert {'first-check', 'practice', 'brief', 'for-managers', 'for-engineers'} <= home.ids
+    home_refs = {urljoin('/index.html', ref) for ref in home.refs}
+    assert home_refs & {'/brief/', '/brief/index.html'}
+    drafts = {ref for ref in home_refs if urlsplit(ref).hostname == 't.me' and urlsplit(ref).query}
+    assert len(drafts) == 3 and all(ref.split('?', 1)[0] in home_refs for ref in drafts), 'Telegram drafts and direct contact'
     for src, resource in [('brief/index.html', '/brief-form.js'), ('rights/index.html', '/licenses/Apache-2.0.txt')]:
         assert resource in {urljoin('/' + src, ref) for ref in pages[src].refs}, (src, resource)
     print(f'{len(pages)} HTML pages, {checked} internal references, release={public}: OK')

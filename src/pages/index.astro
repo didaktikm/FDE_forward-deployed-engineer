@@ -1,254 +1,62 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import FirstCheck from '../components/FirstCheck.astro';
-import { pages, telegramUsername, telegramUrl } from '../data/site.mjs';
-
-const phases = [
-  {
-    label: 'Фаза I · Фундамент',
-    title: 'Основы, LLM и промпты',
-    steps: [
-      ['Шаг 0. Что нужно знать с самого начала', 'шаг-0-что-нужно-знать-с-самого-начала'],
-      ['Шаг 1. Основы ИИ и машинного обучения', 'шаг-1-основы-ии-и-машинного-обучения'],
-      ['Шаг 2. Как работают большие языковые модели', 'шаг-2-как-работают-большие-языковые-модели'],
-      ['Шаг 3. Как выбрать модель для заказчика', 'шаг-3-как-выбрать-модель-для-заказчика'],
-      ['Шаг 4. Проектирование промптов и контекста', 'шаг-4-проектирование-промптов-и-контекста']
-    ]
-  },
-  {
-    label: 'Фаза II · Системы и качество',
-    title: 'RAG, агенты и оценка',
-    steps: [
-      ['Шаг 5. RAG на данных заказчика', 'шаг-5-rag-на-данных-заказчика'],
-      ['Шаг 6. ИИ-агенты и подключение инструментов', 'шаг-6-ии-агенты-и-подключение-инструментов'],
-      ['Шаг 7. Разработка агентов и прототипирование', 'шаг-7-разработка-агентов-и-быстрое-прототипирование-с-агентами-для-программирования'],
-      ['Шаг 8. Оценка и наблюдаемость систем', 'шаг-8-оценка-и-наблюдаемость-как-показать-заказчику-пользу-системы'],
-      ['Шаг 9. Безопасность, защита и доверие к ИИ', 'шаг-9-безопасность-защита-и-доверие-к-ии']
-    ]
-  },
-  {
-    label: 'Фаза III · Эксплуатация и карьера',
-    title: 'Продакшн, голос и найм',
-    steps: [
-      ['Шаг 10. Задержка и стоимость в эксплуатации', 'шаг-10-задержка-и-стоимость-в-эксплуатации'],
-      ['Шаг 11. Дообучение и адаптация моделей', 'шаг-11-дообучение-и-адаптация-моделей'],
-      ['Шаг 12. Проектирование и инфраструктура ИИ', 'шаг-12-проектирование-и-инфраструктура-ии-систем'],
-      ['Шаг 13. Голосовой ИИ-агент реального времени', 'шаг-13-задача-заказчика-голосовой-ии-агент-реального-времени'],
-      ['Шаг 14. Подготовка к собеседованиям на FDE', 'шаг-14-подготовка-к-собеседованиям-на-позицию-fde']
-    ]
-  }
-];
+import { telegramUsername, telegramUrl } from '../data/site.mjs';
 ---
 <Shell
   title="Нужен ли здесь ИИ? Инженерный разбор задачи"
-  description="Бесплатный первый разбор задачи с инженером в Telegram или самостоятельный тест без регистрации. Сравните ИИ с простым решением до затрат на внедрение."
+  description="Опишите одну рабочую задачу и получите бесплатный первый тест. На учебном примере разбираем, когда пробовать модель, а когда достаточно обычного поиска."
 >
-  <section class="portal-hero">
-    <div class="wrap">
-      <div class="hero-header">
-        <div>
-          <p class="eyebrow">FDE Craft · Независимая инженерная практика</p>
-          <h1>Нужен ли здесь ИИ? Проверим на вашей задаче.</h1>
-          <p class="lead">Опишите один пример: что делает сотрудник и на каком шаге теряется время. В ответ предложу первый тест — что попробовать без ИИ и по какому признаку решать, нужна ли модель.</p>
-          <p class="offer-note"><strong>Первый разбор — бесплатно.</strong> Достаточно фразы или голосового, без брифа и созвона.</p>
-          <div class="entry-actions"><a class="btn btn-primary" href={telegramUrl}>Описать задачу в Telegram ↗</a><a href="#first-check">Подобрать первый тест ↓</a></div>
-        </div>
-        <aside class="hero-meta sample-reply">
-          <p class="eyebrow">Пример ответа инженера</p>
-          <h2>«После сбоя ищем старое исправление. Нужен ИИ?»</h2>
-          <p>Возьмите десять последних сбоев. Найдите исправления обычным поиском по названию теста и первой строке ошибки. Измерьте время до полезной ссылки, а не до появления выдачи.</p>
-          <p>Если ссылка находится быстро, выведите её в отчёт сборки. Если одинаковый сбой описывают разными словами, сравните поиск по смыслу на тех же примерах.</p>
-          <a href="#practice">Подробный учебный разбор →</a>
-        </aside>
+  <div class="wrap opening">
+    <header class="invitation">
+      <h1>Нужен ли здесь ИИ?</h1>
+      <p class="lead">Расскажите, на каком шаге теряется время. Я бесплатно предложу первый тест, который вы сможете провести сами.</p>
+      <div class="entry-actions">
+        <a class="btn btn-primary" href={telegramUrl}>Написать @{telegramUsername} в Telegram</a>
+        <a href="#first-check">Подобрать тест без переписки</a>
       </div>
-    </div>
-  </section>
+      <p class="contact-hint">Хватит фразы или голосового. Бриф и созвон не нужны.</p>
+    </header>
+
+    <section class="work-note" id="practice">
+      <p class="note-source">Учебный разбор. Данные условные.</p>
+      <h2>Тест упал. Где искать прошлое исправление?</h2>
+      <p>Дежурный быстро находит ошибку в журнале сборки. Время уходит на другое: найти прошлую задачу и проверить, подходит ли её решение.</p>
+      <table class="measurements">
+        <caption>Время дежурного на 100 сбоев, включая проверку ссылок</caption>
+        <thead><tr><th scope="col">Способ поиска</th><th scope="col">Время</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Скрипт точных совпадений</th><td>500 мин</td></tr>
+          <tr><th scope="row">Скрипт с моделью</th><td>350 мин</td></tr>
+          <tr><th scope="row">Скрипт с полнотекстовым поиском</th><td><strong>Пока не измерено</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="decision-note">Прежде чем покупать модель, я бы проверил обычный поиск на тех же сбоях. Считать надо время до полезной ссылки, а не до появления выдачи.</p>
+      <a href="/library/practice/#зафиксируйте-способ-сравнения-до-написания-интеграции">Как устроено сравнение</a>
+    </section>
+  </div>
 
   <FirstCheck />
 
-  <section class="band band-tint">
-    <div class="wrap">
-      <div class="doors-grid">
-        <article id="for-managers" class="door-card">
-          <div class="door-head-row">
-            <span class="door-kicker">Маршрут 01 · Руководителю и заказчику</span>
-            <svg class="door-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <h2>Оценить пилот и принять работу</h2>
-          <p>Перед запуском нужны три ответа: лучше ли модель обычного поиска, во сколько обойдётся её поддержка и сможет ли команда работать без подрядчика?</p>
-          <ul class="door-links">
-            <li><a href="/library/practice/#зафиксируйте-способ-сравнения-до-написания-интеграции">Сравнить ИИ с обычным поиском <span>Учебный пример</span></a></li>
-            <li><a href="/library/practice/#экономика-добавлять-ли-модель">Посчитать, окупится ли модель <span>Расчёт затрат</span></a></li>
-            <li><a href="/library/practice/#бланк-приёмки-пилота">Согласовать условия приёмки <span>Бланк из 9 пунктов</span></a></li>
-            <li><a href="/library/role/#где-проходит-граница-ответственности">Определить, за что отвечает FDE <span>Роли команды</span></a></li>
-          </ul>
-          <div>
-            <a class="btn btn-primary" href={telegramUrl}>Описать задачу в Telegram ↗</a>
-          </div>
-        </article>
-
-        <article id="for-engineers" class="door-card door-engineer">
-          <div class="door-head-row">
-            <span class="door-kicker">Маршрут 02 · Инженеру</span>
-            <svg class="door-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5 11 15m4.5-7.5L13 15"/></svg>
-          </div>
-          <h2>Разобраться в профессии и стеке</h2>
-          <p>Русский перевод дорожной карты из 15 шагов, словарь терминов из реальных вакансий и ссылки на первоисточники.</p>
-          <ul class="door-links">
-            <li><a href="/library/roadmap/">Дорожная карта: 15 шагов <span>От LLM до продакшна</span></a></li>
-            <li><a href="/library/glossary/">Словарь внедрения <span>Поиск терминов</span></a></li>
-            <li><a href="/library/market/">Рынок, спрос и зарплаты <span>4 региона</span></a></li>
-            <li><a href="/library/reading/">Книга Фань Бина и права <span>Библиография</span></a></li>
-          </ul>
-          <div>
-            <a class="btn btn-signal" href="/library/roadmap/">Открыть карту (15 шагов)</a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="practice" class="band band-tint">
-    <div class="wrap practice-split">
-      <div class="flow-box">
-        <div class="flow-title">
-          <span>Учебный пример · Инженер в команде разработки</span>
-          <span>Данные условные</span>
-        </div>
-        <div class="flow-nodes">
-          <div class="flow-step">
-            <strong>1. «Нам нужен ИИ, чтобы разбирать упавшие тесты»</strong>
-            <span>FDE разбирает неудачные сборки вместе с дежурным разработчиком. Больше всего времени уходит не на чтение лога, а на вопрос: «Мы уже видели эту ошибку? Где прошлое исправление?»</span>
-          </div>
-          <div class="flow-connector" aria-hidden="true">
-            <svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 0v15m-4-4 4 4 4-4"/></svg>
-          </div>
-          <div class="flow-step">
-            <strong>2. Сначала — поиск без ИИ</strong>
-            <span>Инженер связал журнал сборок с трекером задач. Скрипт убирает из сообщений время и номера запусков, затем ищет совпадение по тесту и тексту ошибки. На 100 учебных сбоях так нашлись 60 известных повторов.</span>
-          </div>
-          <div class="flow-connector" aria-hidden="true">
-            <svg width="120" height="20" viewBox="0 0 120 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M60 0v8M60 8H20v9m40-9h40v9"/></svg>
-          </div>
-          <div class="flow-branches">
-            <div class="flow-branch ok">
-              <strong>60 повторов: оставить скрипт</strong>
-              <span>В отчёте о сборке появляется ссылка на прошлое исправление. Вызывать модель здесь незачем.</span>
-            </div>
-            <div class="flow-branch stop">
-              <strong>40 остальных: испытать ИИ</strong>
-              <span>Когда текст ошибки изменился, поиск по смыслу предложил ещё 22 ссылки. Разработчики подтвердили 20 и отклонили две; в 18 случаях подсказки не было.</span>
-            </div>
-          </div>
-        </div>
-        <p><strong>Результат учебного разбора.</strong> Подсказка появляется прямо в отчёте о сборке. На 100 условных сбоях вариант с моделью занял 350 минут против 500 у скрипта точных совпадений, включая проверку неверных ссылок. Но полнотекстовый поиск ещё не измерен. Прежде чем платить за модель, проверяем, даст ли обычный поиск тот же результат дешевле. <a href="/library/practice/#экономика-добавлять-ли-модель">Расчёт и условия окупаемости →</a></p>
-      </div>
-
-      <div class="checklist-box" data-checklist>
-        <p class="eyebrow">Быстрая самопроверка</p>
-        <h3>Готов ли ваш пилот к интеграции?</h3>
-        <p>Отметьте условия, которые уже закрыты до написания интеграционного кода. Если не хватает хотя бы одного — в прод идти рано.</p>
-        <div class="check-items">
-          <label class="check-item"><input type="checkbox" /><span>Есть владелец процесса, который показал живую работу и редкие, но дорогие исключения.</span></label>
-          <label class="check-item"><input type="checkbox" /><span>Есть замер времени и стоимости задачи без ИИ. С ним можно сравнить вариант с моделью, включая проверку её подсказок.</span></label>
-          <label class="check-item"><input type="checkbox" /><span>Понятно, какая ошибка недопустима и в какой точке система обязана передать решение человеку.</span></label>
-          <label class="check-item"><input type="checkbox" /><span>Сотрудник заказчика знает, как выключить автоматизацию и вернуться к ручному процессу при сбое.</span></label>
-        </div>
-        <div class="check-verdict" data-verdict>Отметьте пункты выше, чтобы проверить готовность к теневому запуску.</div>
-        <p style="margin: 0.9rem 0 0; font-size: 0.88rem;"><a href="/library/practice/">Открыть полный бланк приёмки (9 критериев) →</a></p>
+  <section class="band" id="brief">
+    <div class="wrap note-section">
+      <h2>Что будет после первого теста?</h2>
+      <div class="next-step">
+        <p>Совет бесплатный. Если решите поручить мне проверку на ваших данных, заранее согласуем объём и цену. Я сравню варианты по времени, ошибкам и стоимости поддержки. Итогом может быть и решение оставить всё как есть.</p>
+        <p>Для первого сообщения достаточно обезличенного примера. Не присылайте переписку клиентов, закрытые документы и доступы.</p>
+        <a href={telegramUrl}>Написать @{telegramUsername} в Telegram</a>
+        <p class="contact-hint">Уже обсудили задачу? <a href="/brief/">Дополнить разбор брифом</a>.</p>
       </div>
     </div>
   </section>
 
   <section class="band">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2>Все 6 разделов базы знаний</h2>
-        </div>
-        <a href="/library/">Открыть каталог с фильтром по ролям →</a>
-      </div>
-
-      <div class="atlas-grid">
-        {pages.map(p => (
-          <article class="atlas-card">
-            <div class="atlas-top">
-              <span class={`atlas-badge ${p.track === 'engineer' ? 'is-engineer' : ''}`}>{p.kind}</span>
-              <span>{p.meta}</span>
-            </div>
-            <h3><a href={`/library/${p.slug}/`}>{p.title}</a></h3>
-            <p>{p.desc}</p>
-            <ul class="atlas-points">
-              {p.highlights.map(h => <li>{h}</li>)}
-            </ul>
-          </article>
-        ))}
-      </div>
+    <div class="wrap note-section">
+      <h2>Из справочника</h2>
+      <ul class="reading-links">
+        <li id="for-managers"><a href="/library/practice/#бланк-приёмки-пилота">Как принять работу подрядчика</a></li>
+        <li id="for-engineers"><a href="/library/role/">Как устроена профессия FDE</a></li>
+      </ul>
     </div>
   </section>
-
-  <section class="band band-ink">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Дорожная карта инженера · 15 шагов</p>
-          <h2>15 шагов к позиции Forward Deployed Engineer</h2>
-          <p class="section-sub">Нажмите на любой шаг, чтобы перейти к нужной теме и отмечать прогресс изучения прямо в браузере.</p>
-        </div>
-        <a class="btn btn-signal" href="/library/roadmap/">Открыть карту целиком</a>
-      </div>
-
-      <div class="roadmap-phases">
-        {phases.map(phase => (
-          <article class="phase-card">
-            <div class="phase-label">{phase.label}</div>
-            <h3>{phase.title}</h3>
-            <ul class="phase-list">
-              {phase.steps.map(([label, anchor]) => (
-                <li><a href={`/library/roadmap/#${anchor}`}>{label}</a></li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section id="brief" class="band">
-    <div class="wrap">
-      <div class="brief-box">
-        <div>
-          <p class="eyebrow">Формат работы</p>
-          <h2>Совет — бесплатно. Проверка на ваших данных — отдельно.</h2>
-          <p>Для одной задачи бесплатно предложу проверку, которую вы можете провести сами. Не присылайте переписку клиентов, закрытые документы и доступы — достаточно обезличенного примера.</p>
-          <p>Если поручите проверку мне, заранее согласуем объём и стоимость. Сравню варианты на ваших примерах и отдам результаты: время, ошибки, затраты на поддержку и рекомендацию — внедрять, оставить простой вариант или остановиться. Разработка и интеграция не обязательны.</p>
-        </div>
-        <div class="brief-actions">
-          <a class="btn btn-primary" href={telegramUrl}>Написать @{telegramUsername} в Telegram ↗</a>
-          <span class="brief-note">Уже обсудили задачу? <a href="/brief/">Дополнить разбор брифом</a>.</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <script is:inline>
-    (() => {
-      const box = document.querySelector('[data-checklist]');
-      if (!box) return;
-      const inputs = [...box.querySelectorAll('input[type="checkbox"]')];
-      const verdict = box.querySelector('[data-verdict]');
-      const update = () => {
-        const count = inputs.filter(i => i.checked).length;
-        verdict.classList.toggle('ready', count === inputs.length);
-        if (count === 0) {
-          verdict.textContent = 'Отметьте пункты выше, чтобы проверить готовность к теневому запуску.';
-        } else if (count < inputs.length) {
-          verdict.textContent = `Закрыто ${count} из ${inputs.length}: сначала снимите оставшиеся риски по бланку приёмки.`;
-        } else {
-          verdict.textContent = '4 из 4: базовые условия на месте — можно запускать пилот в теневом режиме.';
-        }
-      };
-      inputs.forEach(i => i.addEventListener('change', update));
-    })();
-  </script>
 </Shell>
