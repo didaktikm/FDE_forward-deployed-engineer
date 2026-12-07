@@ -1,8 +1,8 @@
 export const origin = 'https://fdecraft.ru';
 export const repo = 'https://github.com/didaktikm/FDE_forward-deployed-engineer';
-// Только согласованные публичные сведения. Без них сайт собирается как черновик.
-export const profile = { name: '', contact: '', caseStudy: null };
-// caseStudy: { title, context, contribution, result, evidence }, contact: mailto: или https:
+// Публичный контакт практики. Имя владельца на сайте не указывается.
+export const telegramUsername = 'didaktik';
+export const telegramUrl = `https://t.me/${telegramUsername}`;
 export const pages = [
   {
     slug: 'practice',
@@ -65,4 +65,4 @@ export const pages = [
     highlights: ['Ссылки на репозиторий и сайт автора', 'Условия лицензии и авторских прав', 'Как материалы связаны с базой знаний']
   }
 ];
-export const ready = Boolean(profile.name.trim() && /^(mailto:[^\s@]+@[^\s@]+|https:\/\/[^\s/]+(?:\/[^\s]*)?)$/u.test(profile.contact) && ['title','context','contribution','result','evidence'].every(key => profile.caseStudy?.[key]?.trim()));
+export const ready = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegramUsername);

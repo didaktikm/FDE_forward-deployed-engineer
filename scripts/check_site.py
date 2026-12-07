@@ -54,8 +54,12 @@ def verify(root):
                 assert unquote(url.fragment) in pages[to].ids, (src, ref, 'unknown anchor')
             checked += 1
     assert sitemap == advertised, (sitemap, advertised)
-    assert 'brief' in pages['index.html'].ids
-    for src, resource in [('index.html', '/brief.txt'), ('rights/index.html', '/licenses/Apache-2.0.txt')]:
+    assert 'brief/index.html' in pages and not (root/'brief.txt').exists()
+    brief = pages['brief/index.html']
+    assert {f'answer-{i}' for i in range(1, 7)} <= brief.ids
+    brief_refs = {urljoin('/index.html', ref) for ref in pages['index.html'].refs}
+    assert brief_refs & {'/brief/', '/brief/index.html'}
+    for src, resource in [('brief/index.html', '/brief-form.js'), ('rights/index.html', '/licenses/Apache-2.0.txt')]:
         assert resource in {urljoin('/' + src, ref) for ref in pages[src].refs}, (src, resource)
     print(f'{len(pages)} HTML pages, {checked} internal references, release={public}: OK')
 

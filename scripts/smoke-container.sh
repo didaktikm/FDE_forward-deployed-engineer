@@ -24,7 +24,8 @@ fetch -f "$base/" >"$tmp/home"
 grep -q 'Нужен ли здесь ИИ' "$tmp/home"
 fetch -fL "$base/library/practice" >"$tmp/article"
 grep -q 'Полнотекстовый\|полнотекстовый' "$tmp/article"
-for path in /library/ /icon.svg /brief.txt /licenses/Apache-2.0.txt /robots.txt /sitemap.xml; do
+[[ $(fetch -o /dev/null -w '%{http_code}' "$base/brief.txt") == 404 ]]
+for path in /library/ /icon.svg /brief/ /brief-form.js /licenses/Apache-2.0.txt /robots.txt /sitemap.xml; do
   fetch -f -o /dev/null "$base$path"
 done
 css=$(python3 -I -c 'from html.parser import HTMLParser

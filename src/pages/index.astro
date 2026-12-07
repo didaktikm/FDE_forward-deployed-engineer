@@ -1,6 +1,6 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import { pages, profile, ready } from '../data/site.mjs';
+import { pages, telegramUsername, telegramUrl } from '../data/site.mjs';
 
 const phases = [
   {
@@ -49,7 +49,7 @@ const phases = [
           <p class="eyebrow">FDE Craft · Независимая инженерная практика</p>
           <h1>Нужен ли здесь ИИ? Проверим на вашей задаче.</h1>
           <p class="lead">Вместе с вашей командой разбираю один рабочий процесс. Сравниваю действующий способ, обычную автоматизацию и вариант с ИИ — по времени, ошибкам и стоимости поддержки. Если выигрывает скрипт, на нём и останавливаемся.</p>
-          <p><a class="btn btn-primary" href={ready ? profile.contact : '#brief'}>{ready ? 'Обсудить задачу' : 'Подготовить бриф'}</a> <a class="btn btn-secondary" href="#practice">Посмотреть инженерный разбор</a></p>
+          <p><a class="btn btn-primary" href="/brief/" target="_blank" rel="noopener noreferrer" aria-label="Заполнить бриф (новая вкладка)">Заполнить бриф ↗</a> <a class="btn btn-secondary" href="#practice">Посмотреть инженерный разбор</a></p>
         </div>
         <aside class="hero-aside">
           <div class="hero-diagram" aria-hidden="true">
@@ -99,7 +99,7 @@ const phases = [
             <li><a href="/library/role/#где-проходит-граница-ответственности">Определить, за что отвечает FDE <span>Роли команды</span></a></li>
           </ul>
           <div>
-            <a class="btn btn-primary" href={ready ? profile.contact : '#brief'}>{ready ? 'Обсудить пилот' : 'Подготовить бриф на разбор'}</a>
+            <a class="btn btn-primary" href="/brief/" target="_blank" rel="noopener noreferrer" aria-label="Заполнить бриф (новая вкладка)">Заполнить бриф ↗</a>
           </div>
         </article>
 
@@ -237,12 +237,11 @@ const phases = [
           <p class="eyebrow">Перед первым разговором</p>
           <h2>Бриф на разбор AI-пилота</h2>
           <p>Шесть коротких вопросов: кто делает задачу руками сейчас, на чём спотыкается прототип, какая ошибка недопустима и кто примет систему в работу. Секретные данные и доступы не нужны.</p>
-          {ready && <p style="margin-top: 0.75rem; font-weight: 600;">Контакт: {profile.name}</p>}
+          <p>Предпочитаете начать без брифа? <a href={telegramUrl}>Написать в Telegram · @{telegramUsername}</a></p>
         </div>
         <div class="brief-actions">
-          {ready && <a class="btn btn-primary" href={profile.contact}>Обсудить пилот</a>}
-          <a class={ready ? 'btn btn-secondary' : 'btn btn-primary'} href="/brief.txt" download="fdecraft-brief.txt">Скачать бриф (.txt)</a>
-          <span class="brief-note">{ready ? 'Заполнять текстовый бриф необязательно.' : 'Локальный файл: сохраняется на вашем компьютере, сайт ничего не отправляет.'}</span>
+          <a class="btn btn-primary" href="/brief/" target="_blank" rel="noopener noreferrer" aria-label="Заполнить бриф (новая вкладка)">Заполнить бриф ↗</a>
+          <span class="brief-note">Форма откроется в новой вкладке. Сообщение вы проверите и отправите в Telegram.</span>
         </div>
       </div>
     </div>

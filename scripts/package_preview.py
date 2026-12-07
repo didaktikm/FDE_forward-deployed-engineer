@@ -8,8 +8,8 @@ from check_site import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
-FILES = ['README.md', 'THIRD_PARTY_NOTICES.md', '.gitignore', 'astro.config.mjs', 'package.json', 'bun.lock']
-DIRS = ['src', 'content', 'docs', 'public', 'scripts']
+FILES = ['README.md', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.dockerignore', 'Dockerfile', 'compose.yaml', 'astro.config.mjs', 'package.json', 'bun.lock']
+DIRS = ['src', 'content', 'docs', 'public', 'scripts', 'docker', 'charts', '.github/workflows']
 
 
 def relative_html(page):
@@ -26,7 +26,7 @@ def relative_html(page):
 
 if __name__ == '__main__':
     verify(DIST)
-    archive = ROOT/'fdecraft-editorial.zip'
+    archive = ROOT/'fdecraft-telegram-brief.zip'
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as z:
         for path in [*(ROOT/f for f in FILES), *(p for d in DIRS for p in (ROOT/d).rglob('*') if p.is_file() and p.suffix not in {'.pyc'} and not p.name.startswith('.'))]:
             z.write(path, 'fdecraft/'+path.relative_to(ROOT).as_posix())

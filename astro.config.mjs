@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import { origin, pages, ready } from './src/data/site.mjs';
 
-if (process.env.PUBLIC_RELEASE === '1' && !ready) throw new Error('Для публикации заполните имя, контакт и проверенный кейс в src/data/site.mjs');
+if (process.env.PUBLIC_RELEASE === '1' && !ready) throw new Error('Для публикации укажите корректный публичный Telegram username в src/data/site.mjs');
 // Markdown remains navigable as source files on GitHub; translate only local links for the web edition.
 function publicationLinks() {
   const known = new Set(pages.map(p => p.slug));

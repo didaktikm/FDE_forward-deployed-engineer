@@ -738,6 +738,19 @@ h3 { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem); font-weight: 600; }
 }
 .brief-note { font-size: 0.84rem; color: var(--ink-muted); }
 
+.brief-page { max-width: 48rem; }
+.brief-page h1 { margin-block-end: 1rem; }
+.brief-page .eyebrow { margin-top: 1.25rem; }
+.brief-field { border-top: 1px solid var(--line); padding-block: 1.25rem; }
+.brief-field label { font-weight: 650; }
+.brief-field p { margin: .35rem 0 .65rem; color: var(--ink-muted); }
+.brief-page textarea { display: block; width: 100%; padding: .7rem; font: inherit; line-height: 1.45; color: var(--ink); background: var(--bg-surface); border: 1px solid var(--line-strong); border-radius: var(--radius); resize: vertical; }
+.brief-page textarea:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+#draft-tools { border-top: 2px solid var(--cobalt); padding-block-start: 1rem; }
+#draft-tools > textarea { margin-block: .6rem; }
+.draft-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+#brief-status { font-weight: 600; }
+
 /* Library Catalog */
 .catalog-header {
   padding-block: clamp(2.2rem, 4vw, 3.4rem) 2rem;
