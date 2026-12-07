@@ -42,15 +42,15 @@ Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разреши
 
 ## Подготовка Kubernetes
 
-1. Администратор заранее создаёт два namespace: `dev-fdecraft` и `fdecraft`. Для каждого подготовьте отдельный доверенный kubeconfig, в котором namespace **явно указан у текущего контекста**. Не передавайте kubeconfig администратора, настройки `exec` из чужих файлов или чужие сертификаты.
-2. Создайте GitHub Environments `development` и `production`, ограничьте разрешённые ветки. Для `production` настройте required reviewers, если тариф это позволяет. В каждом Environment сохраните отдельный секрет `KUBE_CONFIG_B64` — base64 kubeconfig без переносов строк. Base64 — кодирование, не шифрование. Секреты не помещать в values, логи, issues или репозиторий.
+1. Администратор заранее создаёт namespace `fdecraft`. Подготовьте отдельный доверенный kubeconfig с правами только в этом namespace и явно указанным `context.namespace: fdecraft` в текущем контексте. Не используйте kubeconfig администратора или файл, ссылающийся на локальные сертификаты или утилиты, которых нет у раннера.
+2. В GitHub откройте **Settings → Secrets and variables → Actions → Secrets** и добавьте **Repository secret `KUBE_CONFIG_PROD`**. Значение — исходный многострочный YAML, без дополнительного Base64. GitHub Environments и Repository Variables не нужны. Через CLI: `gh secret set KUBE_CONFIG_PROD --repo didaktikm/FDE_forward-deployed-engineer < ./kubeconfig-prod.yaml`. Не сохраняйте kubeconfig в Git или Variables. Секрет уровня репозитория не ограничен веткой: выдавайте право записи только доверенным участникам и защищайте workflow.
 3. У deployment-учётной записи должны быть **namespace-scoped** права на объекты чарта (Deployment, Service и при включении Ingress), чтение состояния rollout и управление Helm release Secrets. У раннера должен быть сетевой доступ к API Kubernetes. Доступ к секретам namespace чувствителен: не смешивайте сайт с другими приложениями в этом namespace. Под приложения не подключается Kubernetes API-токен.
 4. Если GHCR-пакет приватный, заранее создайте registry pull Secret в нужном namespace и добавьте его **имя** в `imagePullSecrets` нужного файла значений (список строк). Токен Actions для push и кластерные учётные данные для pull — разные вещи.
-5. Ingress выключен. Для выхода на домен должны существовать Ingress controller, DNS и TLS Secret в namespace; сертификат выпускается отдельно. Задайте в соответствующем `values-*.yaml`: `ingress.enabled: true`, `ingress.className`, `ingress.host`, `ingress.tls.enabled: true` и `ingress.tls.secretName`. Production-хост — `fdecraft.ru`, dev — только отдельный домен. Чарт не меняет DNS и не выпускает сертификаты. Не открывайте черновик в интернет без дополнительного ограничения доступа.
+5. Для уже настроенного Traefik Ingress оставьте `ingress.enabled: false`: Helm не должен создавать второй маршрут для `fdecraft.ru`. Существующий Ingress должен вести на `site-fdecraft:80` в namespace `fdecraft`. Можно использовать тот же ClusterIssuer, что у другого сайта; сам сертификат должен покрывать `fdecraft.ru`, а TLS Secret — быть доступным Ingress. Чарт не меняет DNS и не выпускает сертификаты.
 
 ## Установить, проверить и откатить
 
-Рекомендуемый путь: после успешного CI для нужного SHA запустите в Actions ручной deploy из той же ветки. `main` соответствует `production` / `fdecraft`, `dev` или `Dev` — `development` / `dev-fdecraft`. Имя Helm-релиза в обоих namespace — `fdecraft`, Deployment и Service — `site-fdecraft`.
+После успешной сборки нужного SHA в `main` запустите в Actions **Deploy site by digest → Run workflow → main**. Только `main` допускается к ручному деплою. Namespace и имя Helm-релиза — `fdecraft`, Deployment и Service — `site-fdecraft`. Ветка `dev` может собирать образ для проверки, но не выкатывается в Kubernetes.
 
 Для оператора с настроенным контекстом, вместо Actions (пример production):
 
@@ -69,7 +69,7 @@ kubectl -n "$NS" port-forward svc/site-fdecraft 18080:80
 # В другом терминале: curl -fsS http://127.0.0.1:18080/healthz
 ```
 
-Для dev используйте `NS=dev-fdecraft`, `values-dev.yaml` и digest dev-образа. Локальный тег `fdecraft:local` из Docker Desktop не появляется в удалённом кластере автоматически.
+Локальный тег `fdecraft:local` из Docker Desktop не появляется в удалённом кластере автоматически.
 
 При `ImagePullBackOff` проверьте доступность digest, архитектуру ноды и pull Secret. Если Pod не готов — `kubectl -n "$NS" describe pod <pod>` и `kubectl -n "$NS" logs deployment/site-fdecraft -c site`. Если Service отвечает, а домен нет — проверьте ingress class, TLS и DNS. Для возврата к предыдущему релизу выберите рабочую ревизию из `helm history fdecraft -n "$NS"`, затем выполните `helm rollback fdecraft <ревизия> -n "$NS" --wait --timeout 5m` и повторите проверку HTTP. Старую ревизию образа нельзя удалять из GHCR до истечения окна отката.
 

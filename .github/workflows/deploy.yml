@@ -1,8 +1,7 @@
 name: Deploy site by digest
 
 on:
-  # Select the branch in GitHub's Run workflow dialog. No user-supplied image,
-  # credentials, stage or values file may override the branch-to-stage mapping.
+  # Select main in GitHub's Run workflow dialog. No arbitrary image or values file.
   workflow_dispatch:
 
 permissions:
@@ -23,26 +22,16 @@ jobs:
     permissions:
       packages: read
     outputs:
-      environment: ${{ steps.route.outputs.environment }}
-      stage: ${{ steps.route.outputs.stage }}
-      namespace: ${{ steps.route.outputs.namespace }}
       image: ${{ steps.resolve.outputs.image }}
     steps:
-      - name: Require exact trusted repository and branch
-        id: route
+      - name: Require the production branch in the trusted repository
         run: |
-          [[ "$GITHUB_REPOSITORY" == didaktikm/FDE_forward-deployed-engineer ]] || { printf 'Unexpected repository\n' >&2; exit 1; }
-          case "$GITHUB_REF" in
-            refs/heads/main) environment=production; stage=prod; namespace=fdecraft ;;
-            refs/heads/dev|refs/heads/Dev) environment=development; stage=dev; namespace=dev-fdecraft ;;
-            *) printf 'Select main, dev or Dev (not a tag).\n' >&2; exit 1 ;;
-          esac
-          printf 'environment=%s\nstage=%s\nnamespace=%s\n' "$environment" "$stage" "$namespace" >> "$GITHUB_OUTPUT"
+          [[ "$GITHUB_REPOSITORY" == didaktikm/FDE_forward-deployed-engineer && "$GITHUB_REF" == refs/heads/main ]] || { printf 'Select main in the FDE Craft repository.\n' >&2; exit 1; }
       - name: Resolve SHA tag once and verify labels on the digest
         id: resolve
         env:
           GH_TOKEN: ${{ github.token }}
-          STAGE: ${{ steps.route.outputs.stage }}
+          STAGE: prod
         run: |
           set -euo pipefail
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
@@ -60,13 +49,12 @@ jobs:
           printf 'Verified %s → %s\n' "$tag" "$ref" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    name: Helm upgrade (${{ needs.resolve.outputs.environment }})
+    name: Helm upgrade (production)
     needs: resolve
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment: ${{ needs.resolve.outputs.environment }}
     concurrency:
-      group: fdecraft-deploy-${{ needs.resolve.outputs.environment }}
+      group: fdecraft-deploy-production
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,23 +67,22 @@ jobs:
           checksum-policy: required
       - name: Install or upgrade in the pre-provisioned namespace
         env:
-          KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
-          NAMESPACE: ${{ needs.resolve.outputs.namespace }}
-          STAGE: ${{ needs.resolve.outputs.stage }}
+          KUBE_CONFIG_PROD: ${{ secrets.KUBE_CONFIG_PROD }}
+          NAMESPACE: fdecraft
           SITE_IMAGE: ${{ needs.resolve.outputs.image }}
         run: |
           set -euo pipefail
-          : "${KUBE_CONFIG_B64:?Set KUBE_CONFIG_B64 in the selected GitHub environment}"
+          : "${KUBE_CONFIG_PROD:?Set repository secret KUBE_CONFIG_PROD to the raw kubeconfig YAML}"
           umask 077
           KUBECONFIG=$(mktemp "$RUNNER_TEMP/kubeconfig.XXXXXX"); export KUBECONFIG
           trap 'rm -f -- "$KUBECONFIG"' EXIT
-          printf '%s' "$KUBE_CONFIG_B64" | base64 --decode > "$KUBECONFIG"
-          unset KUBE_CONFIG_B64
+          printf '%s\n' "$KUBE_CONFIG_PROD" > "$KUBECONFIG"
+          unset KUBE_CONFIG_PROD
           # This local check catches mis-wiring; Kubernetes RBAC must enforce scope.
           current=$(kubectl config view --minify -o 'jsonpath={.contexts[0].context.namespace}')
           [[ "$current" == "$NAMESPACE" ]] || { printf 'Wrong kubeconfig namespace\n' >&2; exit 1; }
           helm upgrade --install fdecraft charts/fdecraft \
-            --namespace "$NAMESPACE" -f "charts/fdecraft/values-$STAGE.yaml" \
+            --namespace "$NAMESPACE" -f charts/fdecraft/values-prod.yaml \
             --set-string "images.site=$SITE_IMAGE" --reset-values \
             --atomic --wait --timeout 5m --history-max 10
           kubectl --namespace "$NAMESPACE" rollout status deployment/site-fdecraft --timeout=2m

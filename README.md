@@ -40,7 +40,7 @@ docker compose down
 | `scripts/` | Проверки страниц/контейнера/chart, упаковка автономного предпросмотра |
 | `docs/` | [Сборка, CI, доступы, Kubernetes и откат](docs/operations.md), редакционные материалы |
 
-Исходный ориентир для поставки — [power-motors.ru, ревизия 4b44442](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7). Используются GitHub Actions, GHCR, SHA-теги, развёртывание по digest и отдельные Kubernetes-среды. Бот, его хранилище и конфигурация другого сайта сюда не перенесены.
+Исходный ориентир для поставки — [power-motors.ru, ревизия 4b44442](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7). Используются GitHub Actions, GHCR, SHA-теги и ручное развёртывание по digest из `main` в namespace `fdecraft`. Бот, его хранилище и конфигурация другого сайта сюда не перенесены.
 
 ## Перед публичным выпуском
 
