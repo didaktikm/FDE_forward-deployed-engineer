@@ -1,0 +1,76 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { author, telegramUsername, telegramUrl } from '../data/site.mjs';
+if (author.bio.length === 0) return Astro.redirect('/');
+const path = [
+  ['FreeBSD и jail-ы', 'Начало пути: серверы на FreeBSD и изоляция сервисов в jail-ах.'],
+  ['Сети и Linux', 'Корпоративные сети и Linux-инфраструктура, на которой живёт бизнес.'],
+  ['DevOps', 'Пришёл в профессию на её заре в России.'],
+  ['Масштаб', 'Федеральные проекты, системы для банка из топ-3, Big Data-кластеры на сотни ядер и 30+ петабайт.'],
+  ['Руководство', 'Около 10 лет во главе инженерных подразделений: DevOps, эксплуатация и всё, что заканчивается на Ops.']
+];
+const ways = [
+  ['Напрямую', 'Вы говорите с тем, кто реализует решение. Без посредников и потерь на передаче требований.'],
+  ['На месте', 'Погружаюсь в ваши процессы там, где идёт работа, а не по пересказу в созвоне.'],
+  ['Бизнес → инженерия', 'Перевожу задачу бизнеса в инженерное решение, которое можно построить и проверить.'],
+  ['До результата', 'Сопровождаю внедрение, пока эффект не станет измеримым, а команда не начнёт пользоваться сама.']
+];
+const { user, domain } = author.email;
+---
+<Shell title="Об авторе: практикующий Forward Deployed Engineer" description="25+ лет в IT: от FreeBSD и Linux-инфраструктуры к DevOps, Big Data и руководству инженерными командами. Внедрение напрямую, на месте, до измеримого результата.">
+
+<section class="band hero pf-hero" aria-labelledby="h1">
+  <div class="w pf-top">
+    {author.photo && <img class="pf-photo" src={author.photo} alt={author.name ? `${author.name}, ${author.role}` : "Фото автора справочника"} width="800" height="1000" fetchpriority="high" />}
+    <div>
+      <p class="eb">Об авторе</p>
+      <h1 id="h1">{author.headline}</h1>
+      {author.name && <p class="pf-by"><b>{author.name}</b><span>{author.role}</span></p>}
+      <p class="lead">{author.bio[0]}</p>
+      <div class="chips" aria-label="Опыт в цифрах">{author.facts.map(([v, t]) => <span class="chip"><b>{v}</b>{t}</span>)}</div>
+      <div class="cta"><a class="btn p" href={telegramUrl}>Написать в Telegram</a><a class="btn s" href="#contact">Все контакты</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="path-h" style="padding-top:0">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Путь</p><h2 id="path-h">От железа и сетей к внедрению на стороне заказчика</h2></div><p>Каждый этап добавлял ответственности за то, что система работает не на стенде, а у людей.</p></div>
+    <ol class="route pf-route">
+      {path.map(([t, d], i) => <li class="st"><div class="dot">{i + 1}</div><h3>{t}</h3><p>{d}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<section class="band rel" aria-labelledby="way-h" style="border-block:1px solid #2e2c28;background:radial-gradient(70% 80% at 100% 0%,rgba(205,184,148,.08),transparent 60%)">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Как я работаю</p><h2 id="way-h">Без посредников и потерь на передаче</h2></div><p>{author.bio[1]}</p></div>
+    <div class="pf-ways">
+      {ways.map(([t, d], i) => <div class="panel gb"><span class="pf-n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact" aria-labelledby="ct-h">
+  <div class="w"><div class="panel gb pf-contact">
+    <div>
+      <p class="eb">Контакты</p>
+      <h2 id="ct-h">Обсудим вашу задачу</h2>
+      <p>Опишите, что не получается довести до работы. Отвечаю сам. Если не уверены, нужен ли вам FDE, пройдите <a href="/#quiz">квиз за минуту</a>.</p>
+    </div>
+    <div class="pf-links">
+      <a class="btn p" href={telegramUrl}><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.4zM9.6 14.2l8.5-7.6c.4-.3-.1-.5-.6-.2L7.9 13.1"/></svg>Telegram @{telegramUsername}</a>
+      <a class="btn s pf-mail" data-u={[...user].reverse().join('')} data-d={[...domain].reverse().join('')} href="#contact"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Почта: включите JavaScript</span></a>
+    </div>
+  </div></div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll('.pf-mail').forEach(a => {
+    const r = s => [...s].reverse().join('');
+    const addr = r(a.dataset.u) + '@' + r(a.dataset.d);
+    a.href = 'mailto:' + addr;
+    a.querySelector('span').textContent = addr;
+  });
+</script>
+</Shell>

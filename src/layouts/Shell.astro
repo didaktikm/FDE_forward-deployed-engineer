@@ -46,7 +46,7 @@ const path = Astro.url.pathname;
         <a class="l" href="/library/market/" aria-current={path === '/library/market/' ? 'page' : undefined}>Рынок</a>
         <a class="l" href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Справочник</a>
         <a class="l" href="/#engineers">Инженерам</a>
-        {author.bio.length > 0 && <a class="l" href="/#about">Об авторе</a>}
+        {author.bio.length > 0 && <a class="l" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
         <a class="btn btn-primary sm" href="/#quiz">Нужен ли FDE вам?</a>
       </nav>
     </div>
