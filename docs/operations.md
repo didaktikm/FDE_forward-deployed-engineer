@@ -96,7 +96,7 @@ kubectl -n dev-fdecraft create secret generic fdecraft-telegram \
 unset TG_TOKEN TG_CHAT
 ```
 
-4. Для dev relay уже включён в `values-dev.yaml`. Для production после проверки на dev создайте такой же Secret в `fdecraft` и поставьте `relay.enabled: true` в `values-prod.yaml`.
+4. Relay включён в `values-dev.yaml` и `values-prod.yaml`. Для production Secret создаётся так же, но в namespace `fdecraft`.
 5. Проверка после выкладки: `kubectl -n dev-fdecraft logs deploy/site-fdecraft-relay` должно показать `lead-relay listening`, затем пройдите квиз на dev.fdecraft.ru.
 
 Без Secret выкладка с включённым relay не пройдёт (`--atomic` откатит релиз), поэтому сначала Secret, потом деплой.
