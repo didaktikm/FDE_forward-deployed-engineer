@@ -20,7 +20,7 @@
   --cond: 'Roboto Condensed', 'Arial Narrow', 'Onest', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  /* Имена из прежней системы, на которые опираются страницы справочника */
+  /* Имена из прежней системы, на которые опираются страницы методологии */
   --bg-paper: var(--bg);
   --bg-surface: var(--panel);
   --bg-tint: var(--panel2);
@@ -103,7 +103,7 @@ h3 { font-size: 19px; line-height: 1.3; }
 .footer-grid a:hover { color: var(--amb2); }
 .footer-grid p a { display: inline; color: var(--amb2); }
 
-/* Каталог и карточки справочника */
+/* Каталог и карточки методологии */
 .atlas-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -157,7 +157,7 @@ h3 { font-size: 19px; line-height: 1.3; }
 .atlas-points li::before { content: "— "; color: var(--cobalt); }
 
 
-/* Страницы справочника */
+/* Страницы методологии */
 .catalog-header {
   padding-block: clamp(2.2rem, 4vw, 3.4rem) 2rem;
   border-bottom: 1px solid var(--line);

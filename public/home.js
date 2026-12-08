@@ -59,7 +59,7 @@ function result(){
   if(adv.length<2)adv.push('Начните с одной операции, а не со всей компании: так эффект видно через недели, а не месяцы.');
   qb.innerHTML=prog(Q.length)+`<div class="lvl"><div class="ring" style="--v:${v}"><span>${v}</span></div><div><p class="qn">Готовность к внедрению</p><h3 style="margin:4px 0 0">${lvl}</h3></div></div><ol class="adv">${adv.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ol>
   <div class="qnav" style="justify-content:flex-start"><a class="btn p" id="talk" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a><button type="button" class="btn s sm" id="redo">Пройти заново</button></div>
-  <p class="qn" style="margin-top:14px">Кнопка откроет чат с автором справочника и готовым текстом ваших ответов: отправите его сами. Ответы без контактов также анонимно уходят автору, чтобы видеть, с чем приходят люди. Сайт не собирает персональные данные.</p>`;
+  <p class="qn" style="margin-top:14px">Кнопка откроет чат с автором методологии и готовым текстом ваших ответов: отправите его сами. Ответы без контактов также анонимно уходят автору, чтобы видеть, с чем приходят люди. Сайт не собирает персональные данные.</p>`;
   const text=['Здравствуйте! Прошёл квиз на fdecraft.ru.',`Готовность: ${v} из 100`,...Q.map((q,i)=>`${q.q} ${q.o[A[i]]}`),'Хочу обсудить задачу.'].join('\n');
   document.getElementById('talk').href=qb.dataset.contact+'?text='+encodeURIComponent(text);
   document.getElementById('redo').onclick=()=>{A.fill(null);step=0;show()};
