@@ -40,7 +40,7 @@ const Q=[
  {q:'Кто будет внедрять?',o:['Своя команда с опытом ML/LLM','Разработчики без такого опыта','Подрядчик','Пока некому'],n:'Итог работы FDE в том, что ваша команда сама поддерживает систему после его ухода.',l:'Границы роли FDE',h:'/library/role/'},
  {q:'Когда нужен результат?',o:['В течение месяца','В этом квартале','В этом году','Просто изучаем'],n:'Вакансий FDE в США за январь–июль 2026 года в 26 раз больше, чем за весь 2024-й.',l:'Рынок и зарплаты',h:'/library/market/'}
 ];
-const A=Array(Q.length).fill(null);let step=0,lastScore=0;const qb=document.getElementById('qbox');
+const A=Array(Q.length).fill(null);let step=0;const qb=document.getElementById('qbox');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const prog=k=>`<div class="prog" aria-hidden="true">${Q.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
 function show(){
@@ -49,7 +49,7 @@ function show(){
 }
 function result(){
   const s=[[3,3,0,1][A[1]]??0,[3,2,2,0][A[2]],[3,1,0][A[3]],[3,1,2,0][A[4]]];
-  const v=Math.round(s.reduce((x,y)=>x+y,0)/12*100);lastScore=v;
+  const v=Math.round(s.reduce((x,y)=>x+y,0)/12*100);
   const lvl=v>=67?'Проект готов к внедрению':v>=40?'Основа есть, нужно закрыть пробелы':'Начните с подготовки';
   const adv=[];
   if(A[3]!==0)adv.push('Замерьте, сколько стоит задача сейчас: время, ошибки, деньги. Без этого пользу ИИ не доказать.');
@@ -58,29 +58,12 @@ function result(){
   if(A[1]===1)adv.push('Пилот застрял: проверьте, есть ли владелец процесса и критерий, при котором пилот принимают или закрывают.');
   if(adv.length<2)adv.push('Начните с одной операции, а не со всей компании: так эффект видно через недели, а не месяцы.');
   qb.innerHTML=prog(Q.length)+`<div class="lvl"><div class="ring" style="--v:${v}"><span>${v}</span></div><div><p class="qn">Готовность к внедрению</p><h3 style="margin:4px 0 0">${lvl}</h3></div></div><ol class="adv">${adv.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ol>
-  <form id="lead" novalidate><p style="font-weight:600">Хотите обсудить задачу? Оставьте контакт, отвечу в Telegram или на почту.</p>
-  <div class="two"><div class="fld"><label for="tg">Telegram</label><input id="tg" name="tg" placeholder="@username" autocomplete="off"></div><div class="fld"><label for="em">или почта</label><input id="em" name="em" type="email" placeholder="name@company.ru" autocomplete="email"></div></div>
-  <div class="two"><div class="fld"><label for="nm">Имя, по желанию</label><input id="nm" name="nm" autocomplete="name"></div><div class="fld"><label for="ts">Задача одной фразой, по желанию</label><input id="ts" name="ts" maxlength="200"></div></div>
-  <div class="hp" aria-hidden="true"><label for="website">Не заполняйте</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-  <label class="chk"><input type="checkbox" id="ok"> <span>Согласен на обработку персональных данных по <a href="/privacy/" target="_blank" rel="noopener">политике</a></span></label>
-  <p class="err" id="er" role="alert"></p>
-  <div class="qnav"><button type="button" class="btn s sm" id="redo">Пройти заново</button><button class="btn p" type="submit">Отправить</button></div></form>`;
+  <div class="qnav" style="justify-content:flex-start"><a class="btn p" id="talk" target="_blank" rel="noopener noreferrer">Обсудить в Telegram</a><button type="button" class="btn s sm" id="redo">Пройти заново</button></div>
+  <p class="qn" style="margin-top:14px">Кнопка откроет чат с автором справочника и готовым текстом ваших ответов: отправите его сами. Ответы без контактов также анонимно уходят автору, чтобы видеть, с чем приходят люди. Сайт не собирает персональные данные.</p>`;
+  const text=['Здравствуйте! Прошёл квиз на fdecraft.ru.',`Готовность: ${v} из 100`,...Q.map((q,i)=>`${q.q} ${q.o[A[i]]}`),'Хочу обсудить задачу.'].join('\n');
+  document.getElementById('talk').href=qb.dataset.contact+'?text='+encodeURIComponent(text);
   document.getElementById('redo').onclick=()=>{A.fill(null);step=0;show()};
-  document.getElementById('lead').onsubmit=async e=>{e.preventDefault();const f=e.target,tg=f.tg.value.trim(),em=f.em.value.trim(),er=document.getElementById('er');
-    if(!tg&&!em){er.textContent='Укажите Telegram или почту.';return}
-    if(tg&&!/^@?[A-Za-z0-9_]{5,32}$/.test(tg)){er.textContent='Telegram: имя пользователя из латинских букв, цифр и _, от 5 символов.';return}
-    if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='Проверьте адрес почты.';return}
-    if(!document.getElementById('ok').checked){er.textContent='Нужно согласие на обработку персональных данных.';return}
-    const btn=f.querySelector('[type=submit]');btn.disabled=true;er.textContent='Отправляю…';
-    const payload={answers:A,telegram:tg,email:em,name:f.nm.value.trim(),task:f.ts.value.trim(),score:lastScore,website:f.website.value};
-    let ok=false;
-    try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);const r=await fetch(qb.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});clearTimeout(t);ok=r.ok}catch{}
-    if(ok){qb.innerHTML=prog(Q.length)+`<h3>Спасибо, заявка отправлена</h3><p style="color:var(--mute);margin-top:12px">Отвечу на ${esc(tg||em)}. Пока можно почитать <a href="/library/">справочник</a>.</p><div class="qnav"><button type="button" class="btn s sm" id="redo2">Пройти заново</button></div>`;
-      document.getElementById('redo2').onclick=()=>{A.fill(null);step=0;show()};return}
-    btn.disabled=false;
-    const text=['FDE Craft — квиз',...Q.map((q,i)=>`${q.q} ${q.o[A[i]]}`),tg&&`Telegram: ${tg}`,em&&`Почта: ${em}`,f.nm.value.trim()&&`Имя: ${f.nm.value.trim()}`,f.ts.value.trim()&&`Задача: ${f.ts.value.trim()}`].filter(Boolean).join('\n');
-    const url=new URL(qb.dataset.contact);url.searchParams.set('text',text);
-    er.innerHTML=`Не получилось отправить автоматически. <a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Отправить ответы в Telegram</a> — откроется чат с готовым текстом.`;};
+  try{fetch(qb.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:A}),keepalive:true}).catch(()=>{})}catch{}
 }
 qb.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){A[step]=+o.dataset.i;show();qb.querySelector('#next')?.focus();return}
   if(e.target.id==='next'&&A[step]!==null){if(step<Q.length-1){step++;show()}else result()}

@@ -71,7 +71,10 @@ export const ready = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegramUsername);
 // photo — путь к файлу в public/, например '/author.jpg'.
 export const author = { name: '', photo: '', bio: [], facts: [] };
 
-// Оператор персональных данных для политики обработки (ФИО или ИП).
-// Без него публичная сборка не проходит: квиз собирает контакты.
+// Квиз не собирает контакты: человек сам пишет в Telegram кнопкой с готовым текстом,
+// а на сервер уходят только анонимные ответы. Если когда-нибудь сайт начнёт собирать
+// персональные данные, поставьте true и укажите оператора (ФИО или ИП):
+// без него публичная сборка не пройдёт.
+export const collectsPersonalData = false;
 export const operator = { name: '', contact: telegramUrl };
-export const operatorReady = operator.name.trim().length > 0;
+export const operatorReady = !collectsPersonalData || operator.name.trim().length > 0;

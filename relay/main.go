@@ -1,5 +1,5 @@
-// lead-relay принимает ответы квиза с сайта и пересылает их одним сообщением в Telegram.
-// Токен бота читается только из окружения процесса; на диск ничего не пишется.
+// lead-relay принимает анонимные ответы квиза с сайта и пересылает их одним сообщением в Telegram.
+// Контакты и свободный текст не принимаются. Токен бота читается только из окружения; на диск ничего не пишется.
 package main
 
 import (
@@ -15,12 +15,10 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"regexp"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
-	"unicode/utf8"
 )
 
 type question struct {
@@ -38,18 +36,10 @@ var questions = []question{
 	{"Когда нужен результат?", []string{"В течение месяца", "В этом квартале", "В этом году", "Просто изучаем"}},
 }
 
-var (
-	reTelegram = regexp.MustCompile(`^@?[A-Za-z0-9_]{5,32}$`)
-	reEmail    = regexp.MustCompile(`^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$`)
-)
-
+// Только номера выбранных вариантов. Любые другие поля отклоняются,
+// чтобы на сервер не попали контакты или свободный текст.
 type lead struct {
-	Answers  []int  `json:"answers"`
-	Telegram string `json:"telegram"`
-	Email    string `json:"email"`
-	Name     string `json:"name"`
-	Task     string `json:"task"`
-	Website  string `json:"website"` // поле-ловушка: люди его не видят
+	Answers []int `json:"answers"`
 }
 
 type config struct {
@@ -126,22 +116,6 @@ func (l *limiter) allow(ip string, now time.Time) bool {
 	return true
 }
 
-func clean(s string, max int) string {
-	s = strings.Map(func(r rune) rune {
-		if r == '\n' || r == '\t' {
-			return ' '
-		}
-		if r < 32 || r == 0x7f {
-			return -1
-		}
-		return r
-	}, strings.TrimSpace(s))
-	if utf8.RuneCountInString(s) > max {
-		s = string([]rune(s)[:max])
-	}
-	return s
-}
-
 func validate(in *lead) error {
 	if len(in.Answers) != len(questions) {
 		return errors.New("answers")
@@ -151,17 +125,6 @@ func validate(in *lead) error {
 			return errors.New("answers")
 		}
 	}
-	in.Telegram, in.Email = strings.TrimSpace(in.Telegram), strings.TrimSpace(in.Email)
-	if in.Telegram == "" && in.Email == "" {
-		return errors.New("contact")
-	}
-	if in.Telegram != "" && !reTelegram.MatchString(in.Telegram) {
-		return errors.New("telegram")
-	}
-	if in.Email != "" && !reEmail.MatchString(in.Email) {
-		return errors.New("email")
-	}
-	in.Name, in.Task = clean(in.Name, 80), clean(in.Task, 200)
 	return nil
 }
 
@@ -173,34 +136,22 @@ func assess(a []int) (score int, label string, cold bool) {
 	stage, when := a[1], a[5]
 	switch {
 	case stage <= 1 && when <= 1:
-		return score, "🔥 Горячая заявка", false
+		return score, "🔥 Горячий", false
 	case when == 3 || stage == 2:
-		return score, "❄️ Холодная заявка", true
+		return score, "❄️ Холодный", true
 	default:
-		return score, "Тёплая заявка", false
+		return score, "Тёплый", false
 	}
 }
 
 func message(in lead) (string, bool) {
 	score, label, cold := assess(in.Answers)
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s · FDE Craft\nГотовность: %d из 100\n\n", label, score)
+	fmt.Fprintf(&b, "%s · квиз FDE Craft\nГотовность: %d из 100\n\n", label, score)
 	for i, q := range questions {
 		fmt.Fprintf(&b, "%d. %s\n— %s\n", i+1, q.Text, q.Options[in.Answers[i]])
 	}
-	b.WriteString("\nКонтакт:")
-	if in.Telegram != "" {
-		fmt.Fprintf(&b, " Telegram @%s", strings.TrimPrefix(in.Telegram, "@"))
-	}
-	if in.Email != "" {
-		fmt.Fprintf(&b, " %s", in.Email)
-	}
-	if in.Name != "" {
-		fmt.Fprintf(&b, "\nИмя: %s", in.Name)
-	}
-	if in.Task != "" {
-		fmt.Fprintf(&b, "\nЗадача: %s", in.Task)
-	}
+	b.WriteString("\nАнонимно, без контактов. Если человек захочет обсудить задачу, он напишет в Telegram сам.")
 	return b.String(), cold
 }
 
@@ -252,13 +203,10 @@ func (s *server) lead(w http.ResponseWriter, r *http.Request) {
 		ip, _, _ = net.SplitHostPort(r.RemoteAddr)
 	}
 	var in lead
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10))
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<10))
+	dec.DisallowUnknownFields()
 	if err := dec.Decode(&in); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
-		return
-	}
-	if in.Website != "" { // бот заполнил ловушку: отвечаем как обычно и ничего не шлём
-		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if err := validate(&in); err != nil {

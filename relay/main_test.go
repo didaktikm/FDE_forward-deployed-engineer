@@ -32,7 +32,7 @@ func post(s *server, key, body string) int {
 	return w.Code
 }
 
-const good = `{"answers":[1,1,2,0,1,0],"telegram":"@test_user","email":"","name":"Анна","task":"Поиск"}`
+const good = `{"answers":[1,1,2,0,1,0]}`
 
 func TestLead(t *testing.T) {
 	s, _, calls := newTest(t, 200)
@@ -43,11 +43,10 @@ func TestLead(t *testing.T) {
 	}{
 		{"no key", "", good, 403},
 		{"ok", k, good, 204},
-		{"honeypot", k, `{"answers":[1,1,2,0,1,0],"telegram":"@test_user","website":"x"}`, 204},
-		{"no contact", k, `{"answers":[1,1,2,0,1,0]}`, 422},
-		{"bad answer", k, `{"answers":[9,1,2,0,1,0],"email":"a@b.ru"}`, 422},
-		{"short answers", k, `{"answers":[1],"email":"a@b.ru"}`, 422},
-		{"bad email", k, `{"answers":[1,1,2,0,1,0],"email":"nope"}`, 422},
+		{"contact rejected", k, `{"answers":[1,1,2,0,1,0],"email":"a@b.ru"}`, 400},
+		{"free text rejected", k, `{"answers":[1,1,2,0,1,0],"task":"x"}`, 400},
+		{"bad answer", k, `{"answers":[9,1,2,0,1,0]}`, 422},
+		{"short answers", k, `{"answers":[1]}`, 422},
 		{"garbage", k, `{`, 400},
 	}
 	for _, c := range cases {
@@ -85,10 +84,10 @@ func TestAssess(t *testing.T) {
 		label string
 		cold  bool
 	}{
-		{[]int{0, 1, 0, 0, 0, 0}, "Горячая", false},
-		{[]int{0, 2, 0, 0, 0, 0}, "Холодная", true},
-		{[]int{0, 0, 0, 0, 0, 3}, "Холодная", true},
-		{[]int{0, 3, 0, 0, 0, 2}, "Тёплая", false},
+		{[]int{0, 1, 0, 0, 0, 0}, "Горячий", false},
+		{[]int{0, 2, 0, 0, 0, 0}, "Холодный", true},
+		{[]int{0, 0, 0, 0, 0, 3}, "Холодный", true},
+		{[]int{0, 3, 0, 0, 0, 2}, "Тёплый", false},
 	}
 	for _, c := range cases {
 		score, label, cold := assess(c.a)
@@ -101,17 +100,9 @@ func TestAssess(t *testing.T) {
 	}
 }
 
-func TestMessageCleansInput(t *testing.T) {
-	in := lead{Answers: []int{0, 0, 0, 0, 0, 0}, Email: "a@b.ru", Name: "Имя\nс\u0007переносом", Task: strings.Repeat("я", 500)}
-	if err := validate(&in); err != nil {
-		t.Fatal(err)
-	}
-	text, _ := message(in)
-	if strings.Contains(text, "\u0007") || strings.Contains(text, "Имя\nс") {
-		t.Error("control characters leaked")
-	}
-	i := strings.Index(text, "Задача: ")
-	if i < 0 || len([]rune(text[i+len("Задача: "):])) != 200 {
-		t.Error("task not truncated to 200 characters")
+func TestMessageIsAnonymous(t *testing.T) {
+	text, cold := message(lead{Answers: []int{0, 2, 0, 0, 0, 3}})
+	if !cold || !strings.Contains(text, "Анонимно") || !strings.Contains(text, "Только идея") {
+		t.Errorf("unexpected message: %v %q", cold, text)
 	}
 }

@@ -39,7 +39,7 @@ def verify(root):
     for src, page in pages.items():
         assert page.lang == 'ru' and page.h1 == 1, (src, page.lang, page.h1)
         canonical = 'https://fdecraft.ru/' + src.removesuffix('index.html')
-        if public and src != '404.html':
+        if public and src not in ('404.html', 'brief/index.html'):
             assert page.canon == [canonical] and page.robots == 'index,follow', src
             advertised.add(canonical)
         else: assert page.robots == 'noindex,nofollow', src
