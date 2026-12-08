@@ -24,7 +24,9 @@ const path = Astro.url.pathname;
   <meta name="robots" content={published && !noindex ? 'index,follow' : 'noindex,nofollow'} />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#1c1b19" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   {published && !noindex && <link rel="canonical" href={url} />}
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:site_name" content="FDE Craft" />
