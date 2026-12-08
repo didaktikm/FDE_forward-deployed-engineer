@@ -44,7 +44,7 @@ const path = Astro.url.pathname;
         <a class="l" href="/#how">Как работает</a>
         <a class="l" href="/#roles">Роли</a>
         <a class="l" href="/library/market/" aria-current={path === '/library/market/' ? 'page' : undefined}>Рынок</a>
-        <a class="l" href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Справочник</a>
+        <a class="l" href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Методология</a>
         <a class="l" href="/#engineers">Инженерам</a>
         {author.bio.length > 0 && <a class="l" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
         <a class="btn btn-primary sm" href="/#quiz">Нужен ли FDE вам?</a>
@@ -56,10 +56,10 @@ const path = Astro.url.pathname;
     <div class="wrap footer-grid">
       <div>
         <strong>FDE Craft</strong>
-        <p>Русскоязычный справочник о профессии Forward Deployed Engineer. Сайт ведёт практикующий FDE: обсудить вашу задачу можно в Telegram <a href={telegramUrl}>@{telegramUsername}</a>.</p>
+        <p>Открытая русскоязычная методология Forward Deployed Engineering. Сайт ведёт практикующий FDE: обсудить вашу задачу можно в Telegram <a href={telegramUrl}>@{telegramUsername}</a>.</p>
       </div>
       <div>
-        <strong>Справочник</strong>
+        <strong>Методология</strong>
         <a href="/library/role/">Кто такой FDE</a>
         <a href="/library/practice/">От пилота до эксплуатации</a>
         <a href="/library/market/">Рынок и зарплаты</a>

@@ -4,20 +4,20 @@ import { author, telegramUsername, telegramUrl } from '../data/site.mjs';
 const hasAuthor = author.bio.length > 0;
 ---
 <Shell
-  title="Forward Deployed Engineer: справочник о профессии"
+  title="Forward Deployed Engineer: методология и профессия"
   description="Кто такой Forward Deployed Engineer, как он доводит ИИ от пилота до работы, чем отличается от других ролей и что происходит на рынке. Квиз: нужен ли FDE вашей компании."
 >
 
 <section class="band hero" aria-labelledby="h1">
   <svg class="bgfx" id="bgfx" aria-hidden="true"></svg>
   <div class="w">
-    <p class="eb">Открытый справочник о профессии на русском</p>
+    <p class="eb">Открытая методология FDE на русском</p>
     <h1 id="h1"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="6" fill="#f5a524"/><g stroke="#f5a524" stroke-width="3" stroke-linecap="round"><path d="M3 9c8 0 9 11 11 11M3 31c8 0 9-11 11-11"/><path d="M26 20c2 0 3-11 11-11M26 20c2 0 3 11 11 11" stroke-opacity=".55"/></g></svg>Forward Deployed Engineer</h1>
     <p class="sub">Инженер, который доводит ИИ от пилота до работы внутри компании.</p>
     <p class="lead">Не консультант и не продавец. FDE приходит в процессы заказчика, пишет код на его данных и в его системах и остаётся, пока команда не начнёт пользоваться результатом сама. В мире это одна из самых быстрорастущих инженерных ролей, в России о ней пока почти не говорят.</p>
     <div class="cta"><a class="btn p" href="#quiz">Нужен ли FDE вам? · 1 минута</a><a class="btn s" href="#how">Как устроена профессия</a></div>
     <hr class="rule">
-    <p class="eb" style="color:var(--mute)">В справочнике</p>
+    <p class="eb" style="color:var(--mute)">В методологии</p>
     <div class="topics"><a href="/library/role/">Кто такой FDE</a><a href="#how">Как идёт внедрение</a><a href="#roles">FDE и другие роли</a><a href="/library/market/">Рынок и зарплаты</a><a href="/library/glossary/">Словарь</a></div>
     <div class="chips" aria-label="Профессия в цифрах"><span class="chip"><b>2009</b>роль уже есть в Palantir</span><span class="chip"><b>×26</b>рост вакансий в США с 2024 года</span><span class="chip"><b>68%</b>вакансий Китая в 4 технохабах</span><span class="chip"><b>4</b>региона в обзоре рынка</span></div>
   </div>
@@ -139,12 +139,12 @@ const hasAuthor = author.bio.length > 0;
 
 <section class="band" id="library" aria-labelledby="lib-h">
   <div class="w">
-    <div class="sec-h"><div><p class="eb">Справочник</p><h2 id="lib-h">Справочник</h2></div><p>Материалы с источниками: что за профессия, как принимать пилот и что происходит на рынке. <a href="/library/">Весь каталог →</a></p></div>
+    <div class="sec-h"><div><p class="eb">Методология</p><h2 id="lib-h">Материалы методологии</h2></div><p>Материалы с источниками: что за профессия, как принимать пилот и что происходит на рынке. <a href="/library/">Весь каталог →</a></p></div>
     <div class="lib">
       <a class="panel card big gb" href="/library/role/"><small>Разбор роли · 7 мин</small><h3>Кто такой Forward Deployed Engineer</h3><p>История от Palantir и Airbus до OpenAI, границы ответственности и три вопроса для первой встречи с подрядчиком.</p><span>Читать →</span></a>
       <a class="panel card" href="/library/practice/"><small>Практикум · 8 мин</small><h3>От пилота до эксплуатации</h3><p>Теневой режим, бланк приёмки из 9 пунктов, экономика модели.</p><span>Читать →</span></a>
       <a class="panel card" href="/library/market/"><small>Исследование · 8 мин</small><h3>Рынок и зарплаты</h3><p>США, Китай, Европа и Япония: как читать цифры и не обмануться.</p><span>Читать →</span></a>
-      <a class="panel card" href="/library/glossary/"><small>Справочник · 6 мин</small><h3>Словарь внедрения</h3><p>RAG, агенты, evals и другие термины простыми словами.</p><span>Читать →</span></a>
+      <a class="panel card" href="/library/glossary/"><small>Словарь · 6 мин</small><h3>Словарь внедрения</h3><p>RAG, агенты, evals и другие термины простыми словами.</p><span>Читать →</span></a>
       <a class="panel card" href="/rights/"><small>Источники</small><h3>Источники и права</h3><p>Откуда материалы, лицензии и статус переводов.</p><span>Открыть →</span></a>
     </div>
   </div>
@@ -153,7 +153,7 @@ const hasAuthor = author.bio.length > 0;
 {hasAuthor && (
 <section class="band" id="about" aria-labelledby="ab-h" style="padding-top:0">
   <div class="w ab">
-    {author.photo ? <img class="ph-img" src={author.photo} alt={author.name ? `${author.name}, ${author.role}` : "Фото автора справочника"} width="800" height="1000" loading="lazy" decoding="async" /> : null}
+    {author.photo ? <img class="ph-img" src={author.photo} alt={author.name ? `${author.name}, ${author.role}` : "Фото автора методологии"} width="800" height="1000" loading="lazy" decoding="async" /> : null}
     <div>
       <p class="eb">Об авторе</p>
       <h2 id="ab-h">{author.headline}</h2>
