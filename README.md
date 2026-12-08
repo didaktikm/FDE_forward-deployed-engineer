@@ -36,16 +36,17 @@ docker compose down
 | `src/data/site.mjs`, `astro.config.mjs` | Реестр материалов и профиль, преобразование ссылок и проверка публичного релиза |
 | `Dockerfile`, `docker/Caddyfile`, `compose.yaml` | Сборка статического сайта, раздача HTTP и локальный запуск |
 | `charts/fdecraft/` | Helm chart v3: Deployment, Service и опциональный Ingress, значения dev/prod |
-| `.github/workflows/` | Проверки, сборка и выпуск Docker-образа, ручной деплой |
+| `.github/workflows/` | Проверки, сборка и выпуск Docker-образа, деплой в Kubernetes |
 | `scripts/` | Проверки страниц/контейнера/chart, упаковка автономного предпросмотра |
+| [`DESIGN.md`](DESIGN.md) | Как оформлять рабочие разборы и проверять, что понятны решение инженера и первый шаг заказчика |
 | `docs/` | [Сборка, CI, доступы, Kubernetes и откат](docs/operations.md), редакционные материалы |
 
-Исходный ориентир для поставки — [power-motors.ru, ревизия 4b44442](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7). Используются GitHub Actions, GHCR, SHA-теги, развёртывание по digest и отдельные Kubernetes-среды. Бот, его хранилище и конфигурация другого сайта сюда не перенесены.
+Исходный ориентир для поставки — [power-motors.ru, ревизия 4b44442](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7). Используются GitHub Actions, GHCR, SHA-теги и автоматическое развёртывание по digest после успешной сборки из `main` в namespace `fdecraft`. Бот, его хранилище и конфигурация другого сайта сюда не перенесены.
 
 ## Перед публичным выпуском
 
 1. Публичный контакт — Telegram `@didaktik` (`telegramUsername` в `src/data/site.mjs`). Сайт не собирает персональные данные: квиз отправляет через под `lead-relay` только анонимные ответы, а связаться человек может кнопкой «Обсудить в Telegram». Настройка бота и Secret — в [руководстве эксплуатации](docs/operations.md#квиз-и-пересылка-ответов-в-telegram). Старый адрес `/brief/` ведёт на квиз.
 2. Проверьте `PUBLIC_RELEASE=1 bun run build && bun run verify`. Без корректного Telegram username команда намеренно завершается ошибкой. `PUBLIC_RELEASE` задаётся **при сборке**, не при запуске контейнера. `noindex` и `robots.txt` не ограничивают доступ к черновику.
-3. Настройте права GitHub и Kubernetes по [руководству эксплуатации](docs/operations.md). TLS-сертификаты, kubeconfig, DNS и реальный кластер в репозиторий не входят. Публикация образа не означает публикацию сайта.
+3. Настройте права GitHub и Kubernetes по [руководству эксплуатации](docs/operations.md). TLS-сертификаты, kubeconfig, DNS и реальный кластер в репозиторий не входят. Успешная публикация образа запускает отдельный этап Helm; проверяйте его статус в Actions.
 
 Редакторам: [проверка исходных материалов](docs/editorial-fde-sources.md), [аудит перевода](docs/roadmap-audit.md), [атрибуция](THIRD_PARTY_NOTICES.md) и [неотправленное письмо правообладателю](docs/permission-request.md). Новые учебные примеры обозначайте явно; не помещайте в Git закрытые документы и клиентскую переписку.

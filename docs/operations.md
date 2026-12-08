@@ -25,32 +25,30 @@ Smoke-тест выбирает свободный локальный порт, 
 
 ## Что перенесено из power-motors.ru
 
-[Эталонные workflows](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/.github/workflows) и [chart](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/charts/power-motors) используются как образец процесса, а не как источник паролей или адресов инфраструктуры. Общая схема: проверки → образ GHCR → развёртывание chart из Git по digest → проверка rollout. Для одного статического сервиса не нужны матрица приложений, бот и постоянный том. В отличие от эталона, push может выпустить образ, **но не выкатывает сайт в кластер**.
+[Эталонные workflows](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/.github/workflows) и [chart](https://github.com/didaktikm/power-motors.ru/tree/4b44442b6736d47052566e031d5d2541d21c18a7/charts/power-motors) используются как образец процесса, а не как источник паролей или адресов инфраструктуры. Общая схема: проверки → образ GHCR → развёртывание chart из Git по digest → проверка rollout. Для одного статического сервиса не нужны матрица приложений, бот и постоянный том. Из `main` все три этапа выполняются последовательно в одном workflow.
 
 ## GitHub Actions → GHCR
 
-Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разрешите Actions и выдачу `GITHUB_TOKEN` права `packages: write` для публикации. Если пакет уже существует, предоставьте целевому репозиторию право записи в его настройках. Не выдавайте write-токен заданиям pull request. Защитите `main`, `dev`/`Dev`, изменения `.github/workflows/` и `charts/`; выберите одно каноническое имя dev-ветки.
+Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разрешите Actions и выдачу `GITHUB_TOKEN` права `packages: write` для публикации. Если пакет уже существует, предоставьте целевому репозиторию право записи в его настройках. Не выдавайте write-токен заданиям pull request. Защитите `main` и проверяйте изменения `.github/workflows/` и `charts/`.
 
 | Событие | Результат |
 | --- | --- |
-| Pull request | Проверки и тестовый образ без отправки в registry или кластер |
-| Push `dev` или `Dev` | После проверок — dev-образ `dev-sha-<полный SHA>`, алиас `dev` |
-| Push `main` | Production-образ `prod-sha-<полный SHA>`, алиас `latest`, только после проверки контакта и публичной сборки |
-| Ручной deploy | Берёт образ текущей ревизии для разрешённой среды, проверяет его и передаёт в Helm по `@sha256:…`; алиасы не используются для выкладки |
+| Pull request или push `dev` | Только быстрая сборка Astro и проверка страниц и внутренних ссылок |
+| Push `main` или ручной запуск Site CI/CD из `main` | Проверки → сборка и публикация `prod-sha-<полный SHA>` в GHCR → Helm в `fdecraft` по digest из той же сборки |
 
-Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@didaktik`; имя владельца и личный кейс не обязательны. Форма `/brief/` не требует серверных ключей или Telegram-бота.
+Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@didaktik`; имя владельца и личный кейс не обязательны. Адрес `/brief/` ведёт на квиз; пересылку ответов в Telegram см. ниже.
 
 ## Подготовка Kubernetes
 
-1. Администратор заранее создаёт два namespace: `dev-fdecraft` и `fdecraft`. Для каждого подготовьте отдельный доверенный kubeconfig, в котором namespace **явно указан у текущего контекста**. Не передавайте kubeconfig администратора, настройки `exec` из чужих файлов или чужие сертификаты.
-2. Создайте GitHub Environments `development` и `production`, ограничьте разрешённые ветки. Для `production` настройте required reviewers, если тариф это позволяет. В каждом Environment сохраните отдельный секрет `KUBE_CONFIG_B64` — base64 kubeconfig без переносов строк. Base64 — кодирование, не шифрование. Секреты не помещать в values, логи, issues или репозиторий.
+1. Namespace `fdecraft` должен существовать. Workflow использует текущий контекст kubeconfig для выбора кластера, а namespace передаёт Helm явно через `--namespace fdecraft`. Менять namespace в kubeconfig не нужно. Учётные данные должны иметь права на релиз в `fdecraft`; параметр `--namespace` не ограничивает права самих учётных данных.
+2. В GitHub откройте **Settings → Secrets and variables → Actions → Secrets** и добавьте **Repository secret `KUBE_CONFIG_PROD`**. Значение — исходный многострочный YAML, без дополнительного Base64. GitHub Environments и Repository Variables не нужны. Через CLI: `gh secret set KUBE_CONFIG_PROD --repo didaktikm/FDE_forward-deployed-engineer < ./kubeconfig-prod.yaml`. Не сохраняйте kubeconfig в Git или Variables. Секрет уровня репозитория не ограничен веткой: выдавайте право записи только доверенным участникам и защищайте workflow.
 3. У deployment-учётной записи должны быть **namespace-scoped** права на объекты чарта (Deployment, Service и при включении Ingress), чтение состояния rollout и управление Helm release Secrets. У раннера должен быть сетевой доступ к API Kubernetes. Доступ к секретам namespace чувствителен: не смешивайте сайт с другими приложениями в этом namespace. Под приложения не подключается Kubernetes API-токен.
 4. Если GHCR-пакет приватный, заранее создайте registry pull Secret в нужном namespace и добавьте его **имя** в `imagePullSecrets` нужного файла значений (список строк). Токен Actions для push и кластерные учётные данные для pull — разные вещи.
-5. Ingress выключен. Для выхода на домен должны существовать Ingress controller, DNS и TLS Secret в namespace; сертификат выпускается отдельно. Задайте в соответствующем `values-*.yaml`: `ingress.enabled: true`, `ingress.className`, `ingress.host`, `ingress.tls.enabled: true` и `ingress.tls.secretName`. Production-хост — `fdecraft.ru`, dev — только отдельный домен. Чарт не меняет DNS и не выпускает сертификаты. Не открывайте черновик в интернет без дополнительного ограничения доступа.
+5. В production Helm создаёт Traefik Ingress для `fdecraft.ru` к `site-fdecraft:80` и отдельный HTTP → HTTPS редирект. В кластере должны быть Traefik с точками входа `web` / `websecure` и CRD `Middleware`, cert-manager и готовый ClusterIssuer `letsencrypt-prod`. cert-manager выпустит сертификат в отдельный TLS Secret `fdecraft-tls` в namespace `fdecraft`. Секрет соседнего сайта не используется; DNS чарт не меняет. Перед применением убедитесь, что для `fdecraft.ru` нет другого Ingress, созданного вне этого релиза.
 
 ## Установить, проверить и откатить
 
-Рекомендуемый путь: после успешного CI для нужного SHA запустите в Actions ручной deploy из той же ветки. `main` соответствует `production` / `fdecraft`, `dev` или `Dev` — `development` / `dev-fdecraft`. Имя Helm-релиза в обоих namespace — `fdecraft`, Deployment и Service — `site-fdecraft`.
+Push в `main` запускает проверки, сборку образа и деплой. Для повторного запуска выберите **Actions → Site CI/CD → Run workflow → main**. Если любой этап упал, следующие не запускаются. Namespace и имя Helm-релиза — `fdecraft`, Deployment и Service — `site-fdecraft`.
 
 Для оператора с настроенным контекстом, вместо Actions (пример production):
 
@@ -69,7 +67,7 @@ kubectl -n "$NS" port-forward svc/site-fdecraft 18080:80
 # В другом терминале: curl -fsS http://127.0.0.1:18080/healthz
 ```
 
-Для dev используйте `NS=dev-fdecraft`, `values-dev.yaml` и digest dev-образа. Локальный тег `fdecraft:local` из Docker Desktop не появляется в удалённом кластере автоматически.
+Локальный тег `fdecraft:local` из Docker Desktop не появляется в удалённом кластере автоматически.
 
 При `ImagePullBackOff` проверьте доступность digest, архитектуру ноды и pull Secret. Если Pod не готов — `kubectl -n "$NS" describe pod <pod>` и `kubectl -n "$NS" logs deployment/site-fdecraft -c site`. Если Service отвечает, а домен нет — проверьте ingress class, TLS и DNS. Для возврата к предыдущему релизу выберите рабочую ревизию из `helm history fdecraft -n "$NS"`, затем выполните `helm rollback fdecraft <ревизия> -n "$NS" --wait --timeout 5m` и повторите проверку HTTP. Старую ревизию образа нельзя удалять из GHCR до истечения окна отката.
 

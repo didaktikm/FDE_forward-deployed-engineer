@@ -8,7 +8,7 @@ from check_site import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
-FILES = ['README.md', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.dockerignore', 'Dockerfile', 'compose.yaml', 'astro.config.mjs', 'package.json', 'bun.lock']
+FILES = ['README.md', 'DESIGN.md', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.dockerignore', 'Dockerfile', 'compose.yaml', 'astro.config.mjs', 'package.json', 'bun.lock']
 DIRS = ['src', 'content', 'docs', 'public', 'scripts', 'docker', 'charts', '.github/workflows']
 
 

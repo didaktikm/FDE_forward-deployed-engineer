@@ -1,0 +1,26 @@
+<section class="pilot-check" data-checklist>
+  <h2>Готов ли пилот к пробному запуску?</h2>
+  <p>Перед запуском в теневом режиме проверьте четыре условия. Это дополнение к бланку приёмки, а не разрешение на внедрение.</p>
+  <div class="check-items">
+    <label class="check-item"><input type="checkbox" />Владелец процесса показал живую работу и дорогие исключения.</label>
+    <label class="check-item"><input type="checkbox" />Есть замер времени и стоимости без ИИ. С ним можно сравнить результат с моделью, включая перепроверку.</label>
+    <label class="check-item"><input type="checkbox" />Понятно, какую ошибку нельзя пропустить и где решение принимает человек.</label>
+    <label class="check-item"><input type="checkbox" />Команда может отключить автоматизацию и вернуться к ручному процессу.</label>
+  </div>
+  <p role="status" data-verdict></p>
+</section>
+
+<script is:inline>
+  (() => {
+    const box = document.querySelector('[data-checklist]');
+    const inputs = [...box.querySelectorAll('input')];
+    const update = () => {
+      const count = inputs.filter(input => input.checked).length;
+      box.querySelector('[data-verdict]').textContent = count === inputs.length
+        ? '4 из 4: можно планировать теневой запуск без влияния на работу команды.'
+        : `Закрыто ${count} из ${inputs.length}. Оставшиеся условия стоит обсудить до запуска.`;
+    };
+    box.addEventListener('change', update);
+    update();
+  })();
+</script>

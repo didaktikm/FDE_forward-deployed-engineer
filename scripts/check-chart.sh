@@ -65,15 +65,24 @@ absent 'kind: Secret'
 render "${dev[@]}" --set ingress.enabled=true
 contains 'host: "dev.fdecraft.ru"'
 absent 'tls:'
-render "${prod[@]}"
+render "${prod[@]}" --namespace fdecraft
 contains "image: \"$image\""
+contains 'kind: Middleware'
+contains 'traefik.ingress.kubernetes.io/router.entrypoints: websecure'
+contains 'traefik.ingress.kubernetes.io/router.entrypoints: web'
+contains 'traefik.ingress.kubernetes.io/router.middlewares: "fdecraft-site-check-https-redirect@kubernetescrd"'
+contains 'cert-manager.io/cluster-issuer: "letsencrypt-prod"'
+contains 'secretName: "fdecraft-tls"'
+[[ $(grep -c '^kind: Ingress$' "$manifest") == 2 ]]
+render "${prod[@]}" --set ingress.httpsRedirect=false
+absent 'kind: Middleware'
+render "${prod[@]}" --set ingress.enabled=false,ingress.tls.enabled=false,ingress.httpsRedirect=false
 absent 'kind: Ingress'
 absent 'lead-relay'
 render "${prod[@]}" --set relay.enabled=true
 contains 'command: ["/usr/bin/lead-relay"]'
 contains "image: \"$image\""
-render "${prod[@]}" --set ingress.enabled=true,ingress.tls.enabled=true \
-  --set-string ingress.tls.secretName=fdecraft-tls --set-string 'imagePullSecrets[0]=ghcr-pull'
+render "${prod[@]}" --set-string 'imagePullSecrets[0]=ghcr-pull'
 contains 'kind: Ingress'
 contains 'host: "fdecraft.ru"'
 contains 'tls:'
@@ -88,8 +97,10 @@ reject images.site --set-string images.site=site@sha256:abc
 reject images.site --set-string images.site.repository=site
 reject ingress.host --set ingress.enabled=true
 reject ingress.host --set ingress.enabled=true --set-string ingress.host=https://fdecraft.ru
-reject ingress.enabled "${prod[@]}" --set ingress.tls.enabled=true --set-string ingress.tls.secretName=fdecraft-tls
-reject ingress.tls.secretName "${prod[@]}" --set ingress.enabled=true,ingress.tls.enabled=true
+reject ingress.enabled "${prod[@]}" --set ingress.enabled=false
+reject ingress.tls.secretName "${prod[@]}" --set-string ingress.tls.secretName=
+reject ingress.className "${prod[@]}" --set ingress.className=nginx
+reject ingress.tls.enabled "${prod[@]}" --set ingress.tls.enabled=false
 reject imagePullSecrets --set-string 'imagePullSecrets[0]=Bad_Name'
 reject site.resources.requests.cpu --set-string site.resources.requests.cpu=huge
 reject relay.existingSecret --set relay.enabled=true

@@ -1,5 +1,6 @@
 ---
 import Shell from '../../layouts/Shell.astro';
+import PilotChecklist from '../../components/PilotChecklist.astro';
 import { pages } from '../../data/site.mjs';
 
 export function getStaticPaths() {
@@ -77,6 +78,7 @@ const next = idx < pages.length - 1 ? pages[idx + 1] : null;
       )}
 
       <Content />
+      {page.slug === 'practice' && <PilotChecklist />}
 
       <nav class="article-nav" aria-label="Переход между материалами">
         <span>{prev ? <a href={`/library/${prev.slug}/`}>← {prev.title}</a> : <a href="/library/">← Каталог</a>}</span>
