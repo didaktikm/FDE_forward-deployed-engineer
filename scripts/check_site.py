@@ -29,7 +29,7 @@ class Page(HTMLParser):
 
 def verify(root):
     pages = {p.relative_to(root).as_posix(): Page(p) for p in root.rglob('*.html')}
-    expected = {'index.html','404.html','rights/index.html','library/index.html'}
+    expected = {'index.html','404.html','rights/index.html','library/index.html','privacy/index.html','brief/index.html'}
     expected.update(f'library/{slug}/index.html' for slug in ['role','practice','market','glossary','reading','roadmap'])
     assert expected <= pages.keys(), expected - pages.keys()
     public = 'Disallow: /' not in (root/'robots.txt').read_text()
@@ -54,13 +54,13 @@ def verify(root):
                 assert unquote(url.fragment) in pages[to].ids, (src, ref, 'unknown anchor')
             checked += 1
     assert sitemap == advertised, (sitemap, advertised)
-    assert 'brief/index.html' in pages and not (root/'brief.txt').exists()
-    brief = pages['brief/index.html']
-    assert {f'answer-{i}' for i in range(1, 7)} <= brief.ids
-    brief_refs = {urljoin('/index.html', ref) for ref in pages['index.html'].refs}
-    assert brief_refs & {'/brief/', '/brief/index.html'}
-    for src, resource in [('brief/index.html', '/brief-form.js'), ('rights/index.html', '/licenses/Apache-2.0.txt')]:
-        assert resource in {urljoin('/' + src, ref) for ref in pages[src].refs}, (src, resource)
+    home = pages['index.html']
+    assert {'qbox', 'quiz', 'sys'} <= home.ids, 'quiz or diagram missing on home'
+    home_refs = {urljoin('/index.html', ref) for ref in home.refs}
+    assert '/home.js' in home_refs and '/privacy/' in home_refs, 'home script or privacy link missing'
+    assert 'privacy/index.html' in pages and 'brief/index.html' in pages
+    assert not (root/'brief-form.js').exists() and not (root/'brief.txt').exists()
+    assert '/licenses/Apache-2.0.txt' in {urljoin('/rights/index.html', ref) for ref in pages['rights/index.html'].refs}
     print(f'{len(pages)} HTML pages, {checked} internal references, release={public}: OK')
 
 

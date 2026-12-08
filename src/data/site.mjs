@@ -66,3 +66,12 @@ export const pages = [
   }
 ];
 export const ready = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegramUsername);
+
+// Блок «Об авторе» на главной показывается, когда заполнен bio.
+// photo — путь к файлу в public/, например '/author.jpg'.
+export const author = { name: '', photo: '', bio: [], facts: [] };
+
+// Оператор персональных данных для политики обработки (ФИО или ИП).
+// Без него публичная сборка не проходит: квиз собирает контакты.
+export const operator = { name: '', contact: telegramUrl };
+export const operatorReady = operator.name.trim().length > 0;
