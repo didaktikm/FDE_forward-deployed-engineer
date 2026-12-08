@@ -78,9 +78,12 @@ render "${prod[@]}" --set ingress.httpsRedirect=false
 absent 'kind: Middleware'
 render "${prod[@]}" --set ingress.enabled=false,ingress.tls.enabled=false,ingress.httpsRedirect=false
 absent 'kind: Ingress'
-absent 'lead-relay'
-render "${prod[@]}" --set relay.enabled=true
+render "${prod[@]}"
 contains 'command: ["/usr/bin/lead-relay"]'
+contains 'name: "fdecraft-telegram"'
+contains 'value: "site-check-relay:18090"'
+render "${prod[@]}" --set relay.enabled=false
+absent 'lead-relay'
 contains "image: \"$image\""
 render "${prod[@]}" --set-string 'imagePullSecrets[0]=ghcr-pull'
 contains 'kind: Ingress'
