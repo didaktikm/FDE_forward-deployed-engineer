@@ -153,7 +153,7 @@ const hasAuthor = author.bio.length > 0;
 {hasAuthor && (
 <section class="band" id="about" aria-labelledby="ab-h" style="padding-top:0">
   <div class="w ab">
-    {author.photo ? <img class="ph-img" src={author.photo} alt={author.name ? `Фото: ${author.name}` : "Фото автора"} width="600" height="750" loading="lazy" /> : null}
+    {author.photo ? <img class="ph-img" src={author.photo} alt={author.name ? `Фото: ${author.name}` : "Фото автора"} width="800" height="1000" loading="lazy" decoding="async" /> : null}
     <div>
       <p class="eb">Об авторе</p>
       <h2 id="ab-h">{author.name || "Кто ведёт справочник"}</h2>
