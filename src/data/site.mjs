@@ -71,7 +71,7 @@ export const ready = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegramUsername);
 // photo — путь к файлу в public/. email — адрес для писем; в HTML он не попадает
 // целиком, его собирает скрипт в браузере (защита от сборщиков адресов).
 export const author = {
-  name: 'Павел Шекурдяев',
+  name: '',
   role: 'Forward Deployed Engineer',
   headline: 'Один человек вместо цепочки: от разговора с бизнесом до работающего решения',
   photo: '/author.webp',
