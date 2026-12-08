@@ -1,62 +1,176 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import FirstCheck from '../components/FirstCheck.astro';
-import { telegramUsername, telegramUrl } from '../data/site.mjs';
+import { author, telegramUsername, telegramUrl } from '../data/site.mjs';
+const hasAuthor = author.bio.length > 0;
 ---
 <Shell
-  title="Нужен ли здесь ИИ? Инженерный разбор задачи"
-  description="Опишите одну рабочую задачу и получите бесплатный первый тест. На учебном примере разбираем, когда пробовать модель, а когда достаточно обычного поиска."
+  title="Forward Deployed Engineer: справочник о профессии"
+  description="Кто такой Forward Deployed Engineer, как он доводит ИИ от пилота до работы, чем отличается от других ролей и что происходит на рынке. Квиз: нужен ли FDE вашей компании."
 >
-  <div class="wrap opening">
-    <header class="invitation">
-      <h1>Нужен ли здесь ИИ?</h1>
-      <p class="lead">Расскажите, на каком шаге теряется время. Я бесплатно предложу первый тест, который вы сможете провести сами.</p>
-      <div class="entry-actions">
-        <a class="btn btn-primary" href={telegramUrl}>Написать @{telegramUsername} в Telegram</a>
-        <a href="#first-check">Подобрать тест без переписки</a>
-      </div>
-      <p class="contact-hint">Хватит фразы или голосового. Бриф и созвон не нужны.</p>
-    </header>
 
-    <section class="work-note" id="practice">
-      <p class="note-source">Учебный разбор. Данные условные.</p>
-      <h2>Тест упал. Где искать прошлое исправление?</h2>
-      <p>Дежурный быстро находит ошибку в журнале сборки. Время уходит на другое: найти прошлую задачу и проверить, подходит ли её решение.</p>
-      <table class="measurements">
-        <caption>Время дежурного на 100 сбоев, включая проверку ссылок</caption>
-        <thead><tr><th scope="col">Способ поиска</th><th scope="col">Время</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Скрипт точных совпадений</th><td>500 мин</td></tr>
-          <tr><th scope="row">Скрипт с моделью</th><td>350 мин</td></tr>
-          <tr><th scope="row">Скрипт с полнотекстовым поиском</th><td><strong>Пока не измерено</strong></td></tr>
-        </tbody>
-      </table>
-      <p class="decision-note">Прежде чем покупать модель, я бы проверил обычный поиск на тех же сбоях. Считать надо время до полезной ссылки, а не до появления выдачи.</p>
-      <a href="/library/practice/#зафиксируйте-способ-сравнения-до-написания-интеграции">Как устроено сравнение</a>
-    </section>
+<section class="band hero" aria-labelledby="h1">
+  <svg class="bgfx" id="bgfx" aria-hidden="true"></svg>
+  <div class="w">
+    <p class="eb">Открытый справочник о профессии на русском</p>
+    <h1 id="h1"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="6" fill="#f5a524"/><g stroke="#f5a524" stroke-width="3" stroke-linecap="round"><path d="M3 9c8 0 9 11 11 11M3 31c8 0 9-11 11-11"/><path d="M26 20c2 0 3-11 11-11M26 20c2 0 3 11 11 11" stroke-opacity=".55"/></g></svg>Forward Deployed Engineer</h1>
+    <p class="sub">Инженер, который доводит ИИ от пилота до работы внутри компании.</p>
+    <p class="lead">Не консультант и не продавец. FDE приходит в процессы заказчика, пишет код на его данных и в его системах и остаётся, пока команда не начнёт пользоваться результатом сама. В мире это одна из самых быстрорастущих инженерных ролей, в России о ней пока почти не говорят.</p>
+    <div class="cta"><a class="btn p" href="#quiz">Нужен ли FDE вам? · 1 минута</a><a class="btn s" href="#how">Как устроена профессия</a></div>
+    <hr class="rule">
+    <p class="eb" style="color:var(--mute)">В справочнике</p>
+    <div class="topics"><a href="/library/role/">Кто такой FDE</a><a href="#how">Как идёт внедрение</a><a href="#roles">FDE и другие роли</a><a href="/library/market/">Рынок и зарплаты</a><a href="/library/glossary/">Словарь</a></div>
+    <div class="chips" aria-label="Профессия в цифрах"><span class="chip"><b>2009</b>роль уже есть в Palantir</span><span class="chip"><b>×26</b>рост вакансий в США с 2024 года</span><span class="chip"><b>68%</b>вакансий Китая в 4 технохабах</span><span class="chip"><b>4</b>региона в обзоре рынка</span></div>
   </div>
+  <div class="w fig" id="sys" role="img" aria-label="Схема: процессы, данные и люди компании проходят через FDE и становятся работающей системой, которую поддерживает команда заказчика"><svg id="sv" aria-hidden="true"></svg>
+    <div class="dg" aria-hidden="true">
+      <div class="col l"><p class="ch">Компания заказчика</p><div class="nd"><b>Процессы</b><span>как работают люди</span></div><div class="nd"><b>Данные</b><span>1С, CRM, документы</span></div><div class="nd"><b>Люди</b><span>владелец, эксперты</span></div></div>
+      <div class="core"><b>FDE</b><span>код, замер, передача</span></div>
+      <div class="col r"><p class="ch">Работающая система</p><div class="nd"><b>Работает</b><span>в инструментах сотрудников</span></div><div class="nd"><b>Измерено</b><span>метрика против «до»</span></div><div class="nd"><b>Передано</b><span>команда поддерживает сама</span></div></div>
+    </div>
+  </div>
+  <p class="w cap" style="margin-top:8px">FDE соединяет то, что есть в компании, с тем, что должно заработать, и отвечает за результат, а не за демо.</p>
+</section>
 
-  <FirstCheck />
+<section class="band" aria-labelledby="pain-h">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Проблема</p><h2 id="pain-h">Демо работает. В процессах компании нет.</h2></div><p>Модель собрать быстро. Сложнее понять, что считать пользой, подключить реальные данные и передать систему людям. На этом застревает большинство пилотов, и именно здесь работает FDE.</p></div>
+    <div class="pain">
+      <div class="panel gb"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="14" r="6" stroke="#f5a524" stroke-width="2"/><path d="M8 34c2-7 7-10 12-10s10 3 12 10" stroke="#f5a524" stroke-width="2"/><path d="M30 8l6 6M36 8l-6 6" stroke="#cdb894" stroke-width="2"/></svg><h3>Нет владельца процесса</h3><p>Пилот делали «для ИТ», но никто из бизнеса не показал живую работу и редкие дорогие исключения.</p></div>
+      <div class="panel gb"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 32h28" stroke="#cdb894" stroke-width="2"/><rect x="9" y="18" width="6" height="14" stroke="#cdb894" stroke-width="2"/><rect x="25" y="10" width="6" height="22" stroke="#f5a524" stroke-width="2" stroke-dasharray="3 3"/></svg><h3>Не с чем сравнить</h3><p>Нет замера, сколько задача стоит сейчас и что даст обычный скрипт или поиск без модели.</p></div>
+      <div class="panel gb"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="6" y="10" width="28" height="20" rx="3" stroke="#cdb894" stroke-width="2"/><path d="M14 20h12" stroke="#f5a524" stroke-width="2"/><path d="M20 30v4M14 34h12" stroke="#cdb894" stroke-width="2"/></svg><h3>Некому поддерживать</h3><p>Подрядчик ушёл, а сотрудники не знают, как разобрать сбой или выключить автоматизацию.</p></div>
+    </div>
+  </div>
+</section>
 
-  <section class="band" id="brief">
-    <div class="wrap note-section">
-      <h2>Что будет после первого теста?</h2>
-      <div class="next-step">
-        <p>Совет бесплатный. Если решите поручить мне проверку на ваших данных, заранее согласуем объём и цену. Я сравню варианты по времени, ошибкам и стоимости поддержки. Итогом может быть и решение оставить всё как есть.</p>
-        <p>Для первого сообщения достаточно обезличенного примера. Не присылайте переписку клиентов, закрытые документы и доступы.</p>
-        <a href={telegramUrl}>Написать @{telegramUsername} в Telegram</a>
-        <p class="contact-hint">Уже обсудили задачу? <a href="/brief/">Дополнить разбор брифом</a>.</p>
+<section class="band rel teal" id="how" aria-labelledby="how-h" style="border-block:1px solid #2e2c28">
+  <svg class="secfx" data-fx="contour" aria-hidden="true"></svg>
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Процесс</p><h2 id="how-h">Как работает FDE: пять шагов от задачи до эксплуатации</h2></div><p>Порядок важнее инструментов. Если на третьем шаге выигрывает скрипт, на нём и останавливаемся: это тоже результат.</p></div>
+    <div class="route">
+      <div class="st"><div class="dot">1</div><h3>Погружение</h3><p>Смотрит, как люди делают задачу сейчас: системы, исключения, цена ошибки.</p><em>Итог: описание одной операции</em></div>
+      <div class="st"><div class="dot">2</div><h3>Критерий успеха</h3><p>Вместе с бизнесом фиксирует метрику и порог, при котором пилот закрывают.</p><em>Итог: бланк приёмки</em></div>
+      <div class="st"><div class="dot">3</div><h3>Прототип и замер</h3><p>Собирает решение на данных заказчика и сравнивает с вариантом без ИИ.</p><em>Итог: цифры, а не демо</em></div>
+      <div class="st"><div class="dot">4</div><h3>Запуск</h3><p>Сначала в теневом режиме, потом в привычном инструменте сотрудников.</p><em>Итог: система в работе</em></div>
+      <div class="st"><div class="dot">5</div><h3>Передача</h3><p>Команда заказчика сама разбирает сбои и может отключить модель.</p><em>Итог: нет зависимости от подрядчика</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="roles" aria-labelledby="roles-h">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Роли</p><h2 id="roles-h">Чем FDE отличается от других ролей</h2></div><p>Граница проходит по ответственности: FDE отвечает за то, что изменилась работа конкретного заказчика, а не за функцию или проданную лицензию.</p></div>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Роль</th><th>Что считается результатом</th><th>Что спросить</th></tr></thead>
+      <tbody>
+        <tr><td>Продуктовый разработчик</td><td>Функция платформы для многих клиентов</td><td>Кто смотрит на процесс конкретного заказчика?</td></tr>
+        <tr><td>Пресейл</td><td>Техническая проверка перед покупкой</td><td>Остаётся ли инженер после договора?</td></tr>
+        <tr><td>Архитектор решений</td><td>Согласованная схема соединения систем</td><td>Кто напишет и выпустит рабочий код?</td></tr>
+        <tr><td>Интегратор</td><td>Система подключена по требованиям</td><td>Можно ли переопределить задачу по ходу?</td></tr>
+        <tr class="me"><td>FDE</td><td>Рабочий процесс изменился, повторяемое ушло в продукт</td><td>Что инженер делал через месяц после запуска?</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band copper" id="market" aria-labelledby="mk-h">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Рынок</p><h2 id="mk-h">Профессия растёт быстрее, чем о ней успевают написать</h2></div><p>США, Китай, Европа и Япония: компании нанимают инженеров внедрения, потому что модели перестали быть узким местом. Срез источников на 7 декабря 2026 года.</p></div>
+    <div class="mk">
+      <div class="panel gb">
+        <h3>Вакансии FDE в США</h3>
+        <div class="bars">
+          <div class="bar"><span>2024</span><div class="t"><i style="width:3.8%"></i></div><b>≈200</b></div>
+          <div class="bar"><span>2025</span><div class="t"><i style="width:23%"></i></div><b>≈1 200</b></div>
+          <div class="bar"><span>янв–июл 2026</span><div class="t"><i style="width:100%"></i></div><b>5 200+</b></div>
+        </div>
+        <p class="src">Публикации вакансий за период, не число открытых мест. Источник: <a href="https://lightcast.io/resources/blog/forward-deployed-engineer-ai-job">Lightcast, 15.09.2026</a></p>
+        <div class="cn">
+          <div class="panel"><b>68,33%</b><p>новых вакансий в Китае в Шанхае, Пекине, Шэньчжэне и Ханчжоу (<a href="https://static.nfnews.com/content/202609/20/c12837330.html">Liepin</a>)</p></div>
+          <div class="panel"><b>2 → 16</b><p>инженеров в команде FDE у Ramp за полтора года (<a href="https://engineering.ramp.com/post/forward-deployed-engineering">Ramp</a>)</p></div>
+          <div class="panel"><b>2026</b><p>Минпром КНР рекомендует поставщикам ИИ создавать команды FDE (<a href="https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2026/art_6fbc038bf15c445ab53b2a94a3f9d4e4.html">MIIT</a>)</p></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Сколько предлагают в год</h3>
+        <div class="pay">
+          <div><strong>OpenAI, Сан-Франциско</strong><b>$185–300 тыс.</b><span>базовая зарплата по вакансии, плюс акции</span></div>
+          <div><strong>Palantir, выпускники</strong><b>$135–145 тыс.</b><span>вилка одной позиции без бонусов</span></div>
+          <div><strong>Replit, Лондон</strong><b>£100–180 тыс.</b><span>вилка конкретной вакансии</span></div>
+          <div><strong>Китай, медиана Liepin</strong><b>¥366 тыс.</b><span>предлагаемая оплата, сен 2025 – авг 2026</span></div>
+          <div><strong>LayerX, Токио</strong><b>от ¥10 млн</b><span>нижняя граница по карточке вакансии</span></div>
+        </div>
+        <p class="src"><a href="/library/market/">Полный обзор рынка с источниками →</a></p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="band">
-    <div class="wrap note-section">
-      <h2>Из справочника</h2>
-      <ul class="reading-links">
-        <li id="for-managers"><a href="/library/practice/#бланк-приёмки-пилота">Как принять работу подрядчика</a></li>
-        <li id="for-engineers"><a href="/library/role/">Как устроена профессия FDE</a></li>
-      </ul>
+<section class="band" aria-labelledby="yn-h" style="padding-top:0">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Границы</p><h2 id="yn-h">Когда FDE нужен, а когда нет</h2></div><p>Честный ответ иногда «пока не нужен». Дополнительный инженер не заменит владельца процесса и доступ к данным.</p></div>
+    <div class="yn">
+      <div class="panel"><h3>Нужен, если</h3><ul>
+        <li>Ставка высокая, а задача ещё не формализована</li>
+        <li>Пилот есть, но не доходит до работы сотрудников</li>
+        <li>Решение надо соединить с вашими данными, людьми и системами, в том числе в закрытом контуре</li>
+        <li>Нужно доказать пользу цифрами до масштабирования</li>
+      </ul></div>
+      <div class="panel no"><h3>Не нужен, если</h3><ul>
+        <li>Типовая миграция по инструкции: хватит команды внедрения</li>
+        <li>Нет владельца процесса и времени сотрудников на проверку</li>
+        <li>Нет разрешённого доступа к данным</li>
+        <li>Задачу решает готовая функция или скрипт</li>
+      </ul></div>
     </div>
-  </section>
+  </div>
+</section>
+
+<section class="band quiz-wrap rel" id="quiz" aria-labelledby="q-h">
+  <svg class="secfx" data-fx="rings" aria-hidden="true"></svg>
+  <div class="w qgrid">
+    <div>
+      <p class="eb">Диагностика · 6 вопросов</p><h2 id="q-h">Нужен ли FDE вам?</h2>
+      <p>Шесть вопросов о вашей задаче, около минуты. В конце вы сразу увидите, насколько проект готов к внедрению и что сделать дальше.</p>
+      <ul><li>Только выбор из вариантов</li><li>Без контактов: обсудить задачу можно в Telegram одной кнопкой</li><li>Ответы анонимны и не хранятся на сайте</li></ul>
+    </div>
+    <div class="panel q" id="qbox" aria-live="polite" data-endpoint="/api/lead" data-contact={telegramUrl}><noscript><p>Квиз работает с JavaScript. Можно сразу написать в Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p></noscript></div>
+  </div>
+</section>
+
+<section class="band" id="library" aria-labelledby="lib-h">
+  <div class="w">
+    <div class="sec-h"><div><p class="eb">Справочник</p><h2 id="lib-h">Справочник</h2></div><p>Материалы с источниками: что за профессия, как принимать пилот и что происходит на рынке. <a href="/library/">Весь каталог →</a></p></div>
+    <div class="lib">
+      <a class="panel card big gb" href="/library/role/"><small>Разбор роли · 7 мин</small><h3>Кто такой Forward Deployed Engineer</h3><p>История от Palantir и Airbus до OpenAI, границы ответственности и три вопроса для первой встречи с подрядчиком.</p><span>Читать →</span></a>
+      <a class="panel card" href="/library/practice/"><small>Практикум · 8 мин</small><h3>От пилота до эксплуатации</h3><p>Теневой режим, бланк приёмки из 9 пунктов, экономика модели.</p><span>Читать →</span></a>
+      <a class="panel card" href="/library/market/"><small>Исследование · 8 мин</small><h3>Рынок и зарплаты</h3><p>США, Китай, Европа и Япония: как читать цифры и не обмануться.</p><span>Читать →</span></a>
+      <a class="panel card" href="/library/glossary/"><small>Справочник · 6 мин</small><h3>Словарь внедрения</h3><p>RAG, агенты, evals и другие термины простыми словами.</p><span>Читать →</span></a>
+      <a class="panel card" href="/rights/"><small>Источники</small><h3>Источники и права</h3><p>Откуда материалы, лицензии и статус переводов.</p><span>Открыть →</span></a>
+    </div>
+  </div>
+</section>
+
+{hasAuthor && (
+<section class="band" id="about" aria-labelledby="ab-h" style="padding-top:0">
+  <div class="w ab">
+    {author.photo ? <img class="ph-img" src={author.photo} alt={author.name ? `Фото: ${author.name}` : "Фото автора"} width="600" height="750" loading="lazy" /> : null}
+    <div>
+      <p class="eb">Об авторе</p>
+      <h2 id="ab-h">{author.name || "Кто ведёт справочник"}</h2>
+      {author.bio.map(t => <p class="ab-p">{t}</p>)}
+      {author.facts.length > 0 && <div class="chips">{author.facts.map(([v, t]) => <span class="chip"><b>{v}</b>{t}</span>)}</div>}
+      <div class="cta"><a class="btn s" href={telegramUrl}>Написать в Telegram @{telegramUsername}</a></div>
+    </div>
+  </div>
+</section>
+)}
+
+<section class="band" id="engineers" aria-labelledby="eng-h" style="padding-top:0">
+  <div class="w"><div class="panel eng gb">
+    <div><h2 id="eng-h" style="font-size:clamp(24px,2.6vw,32px)">Хотите стать FDE?</h2><p>Дорожная карта из 15 шагов: от основ LLM до RAG, агентов, оценки качества и собеседований. Плюс <a href="/library/reading/">книга Фань Бина</a> и <a href="/library/glossary/">словарь</a>.</p></div>
+    <a class="btn s" href="/library/roadmap/">Дорожная карта: 15 шагов →</a>
+  </div></div>
+</section>
+
+  <script is:inline src="/home.js" defer></script>
 </Shell>

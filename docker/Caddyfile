@@ -2,6 +2,10 @@
 	admin off
 	auto_https off
 	persist_config off
+	servers {
+		# Ingress в кластере стоит перед Caddy: реальный IP клиента берём из его заголовков.
+		trusted_proxies static private_ranges
+	}
 }
 
 :8080 {
@@ -9,6 +13,20 @@
 	encode zstd gzip
 	header X-Content-Type-Options nosniff
 	respond /healthz "ok" 200
+
+	# Квиз: ответы уходят в отдельный под lead-relay, который пересылает их в Telegram.
+	# Без LEAD_RELAY_UPSTREAM (локальный запуск) запрос получает 502, и квиз предлагает отправить ответы вручную.
+	handle /api/lead {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy {$LEAD_RELAY_UPSTREAM:127.0.0.1:9} {
+			header_up X-Relay-Key "{$LEAD_RELAY_KEY:}"
+			header_up X-Client-IP {client_ip}
+			header_up -X-Forwarded-For
+		}
+	}
+
 	@assets path /_astro/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 	file_server

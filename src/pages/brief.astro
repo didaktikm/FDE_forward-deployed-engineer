@@ -1,38 +1,12 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import { telegramUsername, telegramUrl } from '../data/site.mjs';
-const questions = [
-  ['Текущий процесс', 'Кто сейчас делает эту задачу вручную и в какой системе?'],
-  ['Примеры', 'Опишите два обезличенных случая: типовой и спорный. На каком шаге работа замедляется?'],
-  ['Прототип', 'Что уже умеет ваш прототип и в какой момент процесс ломается?'],
-  ['Критерий решения', 'С чем сравниваете ИИ: с текущим способом, скриптом, поиском или готовой функцией? Какой показатель важен и при каком результате модель не нужна?'],
-  ['Граница автоматизации', 'Какая ошибка недопустима и кто должен её перехватывать?'],
-  ['Ответственность', 'Кто принимает решение о запуске и кто будет поддерживать систему после запуска?'],
-];
 ---
-<Shell title="Бриф на разбор задачи" description="Шесть вопросов о задаче, исходном процессе и критериях пилота. Подготовьте ответы и откройте черновик в Telegram.">
-  <div class="wrap single-page brief-page">
-    <a class="rail-back" href="/">← На главную</a>
-    <p class="eyebrow">FDE Craft · Детали задачи</p>
-    <h1>Бриф на разбор задачи</h1>
-    <p class="lead">Можно начать с первых трёх вопросов. Заполните хотя бы один ответ; остальные можно пропустить. Представляться не обязательно.</p>
-    <p>Не указывайте пароли, данные клиентов и закрытые документы. До перехода в Telegram ответы остаются на этой странице. Сайт не сохраняет их и не получает копию.</p>
-    <noscript><p>Автосборка сообщения требует JavaScript. Можно скопировать вопросы ниже и написать напрямую: <a href={telegramUrl}>Telegram · @{telegramUsername}</a>.</p></noscript>
-    <form id="brief-form" data-contact={telegramUrl} autocomplete="off">
-      {questions.map(([label, hint], i) => <div class="brief-field">
-        <label for={`answer-${i+1}`}>{i+1}. {label}</label>
-        <p id={`hint-${i+1}`}>{hint}</p>
-        <textarea id={`answer-${i+1}`} rows="3" data-label={label} aria-describedby={`hint-${i+1}`} />
-      </div>)}
-      <div id="draft-tools" hidden>
-        <label for="draft"><strong>Ваше сообщение</strong></label>
-        <textarea id="draft" rows="6" readonly placeholder="Здесь появятся только заполненные ответы."></textarea>
-        <p>«Отправить бриф» откроет чат <a href={telegramUrl} target="_blank" rel="noopener noreferrer">@{telegramUsername}</a> с черновиком. Прочитайте его и подтвердите отправку в самом Telegram.</p>
-        <div class="draft-actions"><button class="btn btn-primary" type="submit">Отправить бриф в Telegram ↗</button><button class="btn btn-secondary" id="copy-draft" type="button">Скопировать текст</button></div>
-        <p id="brief-status" role="status" aria-live="polite"></p>
-        <p class="brief-note">Если Telegram не подставил текст, скопируйте сообщение выше и вставьте его в <a href={telegramUrl} target="_blank" rel="noopener noreferrer">чат @{telegramUsername}</a>. Для длинного брифа можно отправить несколько сообщений.</p>
-      </div>
-    </form>
+<Shell title="Бриф переехал" noindex description="Бриф заменён коротким квизом на главной странице.">
+  <div class="wrap single-page">
+    <meta http-equiv="refresh" content="0; url=/#quiz" />
+    <p class="eyebrow">FDE Craft</p>
+    <h1>Бриф заменён квизом</h1>
+    <p class="lead">Вместо брифа теперь шесть коротких вопросов на главной странице.</p>
+    <p style="margin-top:1.5rem"><a class="btn btn-primary" href="/#quiz">Перейти к квизу</a></p>
   </div>
-  <script is:inline src="/brief-form.js" defer></script>
 </Shell>

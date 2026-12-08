@@ -29,7 +29,7 @@ class Page(HTMLParser):
 
 def verify(root):
     pages = {p.relative_to(root).as_posix(): Page(p) for p in root.rglob('*.html')}
-    expected = {'index.html','404.html','rights/index.html','library/index.html'}
+    expected = {'index.html','404.html','rights/index.html','library/index.html','privacy/index.html','brief/index.html'}
     expected.update(f'library/{slug}/index.html' for slug in ['role','practice','market','glossary','reading','roadmap'])
     assert expected <= pages.keys(), expected - pages.keys()
     public = 'Disallow: /' not in (root/'robots.txt').read_text()
@@ -39,7 +39,7 @@ def verify(root):
     for src, page in pages.items():
         assert page.lang == 'ru' and page.h1 == 1, (src, page.lang, page.h1)
         canonical = 'https://fdecraft.ru/' + src.removesuffix('index.html')
-        if public and src != '404.html':
+        if public and src not in ('404.html', 'brief/index.html'):
             assert page.canon == [canonical] and page.robots == 'index,follow', src
             advertised.add(canonical)
         else: assert page.robots == 'noindex,nofollow', src
@@ -54,17 +54,13 @@ def verify(root):
                 assert unquote(url.fragment) in pages[to].ids, (src, ref, 'unknown anchor')
             checked += 1
     assert sitemap == advertised, (sitemap, advertised)
-    assert 'brief/index.html' in pages and not (root/'brief.txt').exists()
-    brief = pages['brief/index.html']
-    assert {f'answer-{i}' for i in range(1, 7)} <= brief.ids
     home = pages['index.html']
-    assert {'first-check', 'practice', 'brief', 'for-managers', 'for-engineers'} <= home.ids
+    assert {'qbox', 'quiz', 'sys'} <= home.ids, 'quiz or diagram missing on home'
     home_refs = {urljoin('/index.html', ref) for ref in home.refs}
-    assert home_refs & {'/brief/', '/brief/index.html'}
-    drafts = {ref for ref in home_refs if urlsplit(ref).hostname == 't.me' and urlsplit(ref).query}
-    assert len(drafts) == 3 and all(ref.split('?', 1)[0] in home_refs for ref in drafts), 'Telegram drafts and direct contact'
-    for src, resource in [('brief/index.html', '/brief-form.js'), ('rights/index.html', '/licenses/Apache-2.0.txt')]:
-        assert resource in {urljoin('/' + src, ref) for ref in pages[src].refs}, (src, resource)
+    assert '/home.js' in home_refs and '/privacy/' in home_refs, 'home script or privacy link missing'
+    assert 'privacy/index.html' in pages and 'brief/index.html' in pages
+    assert not (root/'brief-form.js').exists() and not (root/'brief.txt').exists()
+    assert '/licenses/Apache-2.0.txt' in {urljoin('/rights/index.html', ref) for ref in pages['rights/index.html'].refs}
     print(f'{len(pages)} HTML pages, {checked} internal references, release={public}: OK')
 
 

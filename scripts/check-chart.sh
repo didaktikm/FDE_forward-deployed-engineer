@@ -46,10 +46,22 @@ contains 'mountPath: /tmp'
 absent 'kind: Ingress'
 absent 'kind: Secret'
 absent 'imagePullSecrets:'
+absent 'lead-relay'
+absent 'LEAD_RELAY_KEY'
 
 render "${dev[@]}"
 contains 'image: "ghcr.io/didaktikm/fde_forward-deployed-engineer/site:dev"'
 absent 'kind: Ingress'
+# Relay: separate pod on the host network, token only by Secret reference.
+contains 'command: ["/usr/bin/lead-relay"]'
+contains 'hostNetwork: true'
+contains 'dnsPolicy: ClusterFirstWithHostNet'
+contains 'type: Recreate'
+contains 'name: "fdecraft-telegram"'
+contains 'key: TELEGRAM_BOT_TOKEN'
+contains 'value: "site-check-relay:18089"'
+contains 'name: LEAD_RELAY_KEY'
+absent 'kind: Secret'
 render "${dev[@]}" --set ingress.enabled=true
 contains 'host: "dev.fdecraft.ru"'
 absent 'tls:'
@@ -66,6 +78,10 @@ render "${prod[@]}" --set ingress.httpsRedirect=false
 absent 'kind: Middleware'
 render "${prod[@]}" --set ingress.enabled=false,ingress.tls.enabled=false,ingress.httpsRedirect=false
 absent 'kind: Ingress'
+absent 'lead-relay'
+render "${prod[@]}" --set relay.enabled=true
+contains 'command: ["/usr/bin/lead-relay"]'
+contains "image: \"$image\""
 render "${prod[@]}" --set-string 'imagePullSecrets[0]=ghcr-pull'
 contains 'kind: Ingress'
 contains 'host: "fdecraft.ru"'
@@ -87,6 +103,9 @@ reject ingress.className "${prod[@]}" --set ingress.className=nginx
 reject ingress.tls.enabled "${prod[@]}" --set ingress.tls.enabled=false
 reject imagePullSecrets --set-string 'imagePullSecrets[0]=Bad_Name'
 reject site.resources.requests.cpu --set-string site.resources.requests.cpu=huge
+reject relay.existingSecret --set relay.enabled=true
+reject relay.port --set relay.port=80
+reject relay --set relay.token=leak
 
 helm package "$chart" --destination "$tmp" >/dev/null
 helm template check "$tmp"/fdecraft-*.tgz "${prod[@]}" >/dev/null

@@ -10,3 +10,7 @@ ingress:
   tls:
     enabled: true
     secretName: fdecraft-tls
+relay:
+  # Включите после проверки на dev и создания Secret fdecraft-telegram в fdecraft.
+  enabled: false
+  existingSecret: fdecraft-telegram

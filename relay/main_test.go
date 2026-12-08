@@ -1,0 +1,108 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func newTest(t *testing.T, tgStatus int) (*server, *httptest.Server, *int32) {
+	var calls int32
+	tg := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&calls, 1)
+		if !strings.HasSuffix(r.URL.Path, "/sendMessage") {
+			t.Errorf("path %s", r.URL.Path)
+		}
+		w.WriteHeader(tgStatus)
+	}))
+	t.Cleanup(tg.Close)
+	s := &server{cfg: config{token: "T", chatID: "1", key: strings.Repeat("k", 32), api: tg.URL}, client: tg.Client(), lim: &limiter{perIP: map[string][]time.Time{}}}
+	return s, tg, &calls
+}
+
+func post(s *server, key, body string) int {
+	r := httptest.NewRequest(http.MethodPost, "/api/lead", strings.NewReader(body))
+	r.Header.Set("X-Relay-Key", key)
+	r.Header.Set("X-Client-IP", "203.0.113.7")
+	w := httptest.NewRecorder()
+	s.lead(w, r)
+	return w.Code
+}
+
+const good = `{"answers":[1,1,2,0,1,0]}`
+
+func TestLead(t *testing.T) {
+	s, _, calls := newTest(t, 200)
+	k := s.cfg.key
+	cases := []struct {
+		name, key, body string
+		want            int
+	}{
+		{"no key", "", good, 403},
+		{"ok", k, good, 204},
+		{"contact rejected", k, `{"answers":[1,1,2,0,1,0],"email":"a@b.ru"}`, 400},
+		{"free text rejected", k, `{"answers":[1,1,2,0,1,0],"task":"x"}`, 400},
+		{"bad answer", k, `{"answers":[9,1,2,0,1,0]}`, 422},
+		{"short answers", k, `{"answers":[1]}`, 422},
+		{"garbage", k, `{`, 400},
+	}
+	for _, c := range cases {
+		if got := post(s, c.key, c.body); got != c.want {
+			t.Errorf("%s: got %d want %d", c.name, got, c.want)
+		}
+	}
+	if *calls != 1 {
+		t.Errorf("telegram calls %d, want 1", *calls)
+	}
+}
+
+func TestRateLimit(t *testing.T) {
+	s, _, _ := newTest(t, 200)
+	for i := 0; i < 5; i++ {
+		if got := post(s, s.cfg.key, good); got != 204 {
+			t.Fatalf("request %d: %d", i, got)
+		}
+	}
+	if got := post(s, s.cfg.key, good); got != 429 {
+		t.Fatalf("6th: %d", got)
+	}
+}
+
+func TestUpstreamFailure(t *testing.T) {
+	s, _, _ := newTest(t, 401)
+	if got := post(s, s.cfg.key, good); got != 502 {
+		t.Fatalf("got %d", got)
+	}
+}
+
+func TestAssess(t *testing.T) {
+	cases := []struct {
+		a     []int
+		label string
+		cold  bool
+	}{
+		{[]int{0, 1, 0, 0, 0, 0}, "Горячий", false},
+		{[]int{0, 2, 0, 0, 0, 0}, "Холодный", true},
+		{[]int{0, 0, 0, 0, 0, 3}, "Холодный", true},
+		{[]int{0, 3, 0, 0, 0, 2}, "Тёплый", false},
+	}
+	for _, c := range cases {
+		score, label, cold := assess(c.a)
+		if !strings.Contains(label, c.label) || cold != c.cold || score < 0 || score > 100 {
+			t.Errorf("%v: %s %v %d", c.a, label, cold, score)
+		}
+	}
+	if s, _, _ := assess([]int{0, 0, 0, 0, 0, 0}); s != 100 {
+		t.Errorf("max score %d", s)
+	}
+}
+
+func TestMessageIsAnonymous(t *testing.T) {
+	text, cold := message(lead{Answers: []int{0, 2, 0, 0, 0, 3}})
+	if !cold || !strings.Contains(text, "Анонимно") || !strings.Contains(text, "Только идея") {
+		t.Errorf("unexpected message: %v %q", cold, text)
+	}
+}

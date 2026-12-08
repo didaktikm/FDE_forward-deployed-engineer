@@ -1,8 +1,9 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
-import { origin, pages, ready } from './src/data/site.mjs';
+import { origin, pages, ready, operatorReady } from './src/data/site.mjs';
 
 if (process.env.PUBLIC_RELEASE === '1' && !ready) throw new Error('Для публикации укажите корректный публичный Telegram username в src/data/site.mjs');
+if (process.env.PUBLIC_RELEASE === '1' && !operatorReady) throw new Error('Для публикации укажите оператора персональных данных (operator.name): сайт собирает персональные данные (collectsPersonalData) в src/data/site.mjs');
 // Markdown remains navigable as source files on GitHub; translate only local links for the web edition.
 function publicationLinks() {
   const known = new Set(pages.map(p => p.slug));

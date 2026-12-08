@@ -66,3 +66,15 @@ export const pages = [
   }
 ];
 export const ready = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegramUsername);
+
+// Блок «Об авторе» на главной показывается, когда заполнен bio.
+// photo — путь к файлу в public/, например '/author.jpg'.
+export const author = { name: '', photo: '', bio: [], facts: [] };
+
+// Квиз не собирает контакты: человек сам пишет в Telegram кнопкой с готовым текстом,
+// а на сервер уходят только анонимные ответы. Если когда-нибудь сайт начнёт собирать
+// персональные данные, поставьте true и укажите оператора (ФИО или ИП):
+// без него публичная сборка не пройдёт.
+export const collectsPersonalData = false;
+export const operator = { name: '', contact: telegramUrl };
+export const operatorReady = !collectsPersonalData || operator.name.trim().length > 0;

@@ -36,7 +36,7 @@ Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разреши
 | Pull request или push `dev` | Только быстрая сборка Astro и проверка страниц и внутренних ссылок |
 | Push `main` или ручной запуск Site CI/CD из `main` | Проверки → сборка и публикация `prod-sha-<полный SHA>` в GHCR → Helm в `fdecraft` по digest из той же сборки |
 
-Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@didaktik`; имя владельца и личный кейс не обязательны. Форма `/brief/` не требует серверных ключей или Telegram-бота.
+Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@didaktik`; имя владельца и личный кейс не обязательны. Адрес `/brief/` ведёт на квиз; пересылку ответов в Telegram см. ниже.
 
 ## Подготовка Kubernetes
 
@@ -72,3 +72,35 @@ kubectl -n "$NS" port-forward svc/site-fdecraft 18080:80
 При `ImagePullBackOff` проверьте доступность digest, архитектуру ноды и pull Secret. Если Pod не готов — `kubectl -n "$NS" describe pod <pod>` и `kubectl -n "$NS" logs deployment/site-fdecraft -c site`. Если Service отвечает, а домен нет — проверьте ingress class, TLS и DNS. Для возврата к предыдущему релизу выберите рабочую ревизию из `helm history fdecraft -n "$NS"`, затем выполните `helm rollback fdecraft <ревизия> -n "$NS" --wait --timeout 5m` и повторите проверку HTTP. Старую ревизию образа нельзя удалять из GHCR до истечения окна отката.
 
 Упаковка для обмена без публикации чарта: `mkdir -p release && helm package charts/fdecraft -d release`. Установить полученный `.tgz` можно вместо каталога чарта, с теми же values и digest.
+
+## Квиз и пересылка ответов в Telegram
+
+Сайт не собирает персональные данные. На экране результата квиза есть кнопка «Обсудить в Telegram»: она открывает чат с готовым текстом ответов, и человек сам решает, отправлять ли сообщение. Параллельно на `/api/lead` уходят только номера выбранных вариантов. Caddy передаёт запрос в отдельный под `lead-relay` (тот же образ, процесс `/usr/bin/lead-relay`), а тот отправляет одно анонимное сообщение в Telegram. Любые поля, кроме `answers`, relay отклоняет. Сайт и relay ничего не пишут на диск.
+
+Под relay работает с `hostNetwork: true` и `dnsPolicy: ClusterFirstWithHostNet`: Telegram API из сети подов недоступен, а с хоста доступен по IPv4. Соединения с Telegram relay открывает только по IPv4. Порт `relay.port` (по умолчанию 18089) слушается на ноде и должен быть свободен; при обновлении старый под останавливается раньше нового (`strategy: Recreate`). Прямой доступ к порту без общего ключа `RELAY_SHARED_KEY` отклоняется.
+
+Ответы помечаются автоматически: горячий (пилот застрял или уже в работе, срок месяц или квартал), тёплый, холодный («только идея» или «просто изучаем»). Холодные приходят без звука.
+
+### Что подготовить один раз на каждую среду
+
+1. Создайте бота в @BotFather и напишите ему `/start` со своего аккаунта.
+2. Узнайте свой `chat_id`: откройте `https://api.telegram.org/bot<токен>/getUpdates` и возьмите `message.chat.id`. Эту ссылку не пересылайте: в ней токен.
+3. Создайте Secret в namespace среды. Токен не попадает ни в репозиторий, ни в историю shell, если вводить его так:
+
+```sh
+read -rs TG_TOKEN; read -r TG_CHAT
+kubectl -n dev-fdecraft create secret generic fdecraft-telegram \
+  --from-literal=TELEGRAM_BOT_TOKEN="$TG_TOKEN" \
+  --from-literal=TELEGRAM_CHAT_ID="$TG_CHAT" \
+  --from-literal=RELAY_SHARED_KEY="$(head -c 32 /dev/urandom | base64 | tr -d '/+=' )"
+unset TG_TOKEN TG_CHAT
+```
+
+4. Для dev relay уже включён в `values-dev.yaml`. Для production после проверки на dev создайте такой же Secret в `fdecraft` и поставьте `relay.enabled: true` в `values-prod.yaml`.
+5. Проверка после выкладки: `kubectl -n dev-fdecraft logs deploy/site-fdecraft-relay` должно показать `lead-relay listening`, затем пройдите квиз на dev.fdecraft.ru.
+
+Без Secret выкладка с включённым relay не пройдёт (`--atomic` откатит релиз), поэтому сначала Secret, потом деплой.
+
+## Персональные данные
+
+`collectsPersonalData` в `src/data/site.mjs` сейчас `false`. Если сайт когда-нибудь начнёт собирать контакты, поставьте `true` и заполните `operator.name`: без оператора публичная сборка (`PUBLIC_RELEASE=1`) завершится ошибкой.
