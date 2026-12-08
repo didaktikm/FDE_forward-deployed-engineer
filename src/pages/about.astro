@@ -24,7 +24,7 @@ const { user, domain } = author.email;
     {author.photo && <img class="pf-photo" src={author.photo} alt="Фото автора справочника" width="800" height="1000" fetchpriority="high" />}
     <div>
       <p class="eb">Об авторе · Forward Deployed Engineer</p>
-      <h1 id="h1">{author.name || 'Инженер, который доводит до результата'}</h1>
+      <h1 id="h1">{author.headline}</h1>
       <p class="lead">{author.bio[0]}</p>
       <div class="chips" aria-label="Опыт в цифрах">{author.facts.map(([v, t]) => <span class="chip"><b>{v}</b>{t}</span>)}</div>
       <div class="cta"><a class="btn p" href={telegramUrl}>Написать в Telegram</a><a class="btn s" href="#contact">Все контакты</a></div>
@@ -43,7 +43,7 @@ const { user, domain } = author.email;
 
 <section class="band rel" aria-labelledby="way-h" style="border-block:1px solid #2e2c28;background:radial-gradient(70% 80% at 100% 0%,rgba(205,184,148,.08),transparent 60%)">
   <div class="w">
-    <div class="sec-h"><div><p class="eb">Как я работаю</p><h2 id="way-h">Один инженер от разговора до эксплуатации</h2></div><p>{author.bio[1]}</p></div>
+    <div class="sec-h"><div><p class="eb">Как я работаю</p><h2 id="way-h">Без посредников и потерь на передаче</h2></div><p>{author.bio[1]}</p></div>
     <div class="pf-ways">
       {ways.map(([t, d], i) => <div class="panel gb"><span class="pf-n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
     </div>
