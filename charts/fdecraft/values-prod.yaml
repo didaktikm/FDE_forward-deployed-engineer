@@ -5,3 +5,7 @@ ingress:
   host: fdecraft.ru
   # To serve HTTPS: enable ingress.enabled and ingress.tls.enabled, then set
   # ingress.tls.secretName to the name of the certificate Secret for fdecraft.ru.
+relay:
+  # Включите после проверки на dev и создания Secret fdecraft-telegram в fdecraft.
+  enabled: false
+  existingSecret: fdecraft-telegram

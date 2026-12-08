@@ -21,3 +21,20 @@ ingress:
     enabled: false
     # With TLS enabled, reference an existing kubernetes.io/tls Secret.
     secretName: ""
+
+# Пересылка заявок квиза в Telegram (отдельный под, тот же образ).
+# existingSecret — имя Secret в namespace релиза с ключами
+# TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID и RELAY_SHARED_KEY. Чарт Secret не создаёт.
+relay:
+  enabled: false
+  existingSecret: ""
+  hostNetwork: true
+  # Порт слушается на ноде: он должен быть свободен.
+  port: 18089
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

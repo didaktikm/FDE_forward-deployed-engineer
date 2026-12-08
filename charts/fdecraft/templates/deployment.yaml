@@ -46,6 +46,15 @@ spec:
               value: /tmp/config
             - name: XDG_DATA_HOME
               value: /tmp/data
+            {{- if .Values.relay.enabled }}
+            - name: LEAD_RELAY_UPSTREAM
+              value: {{ printf "%s:%d" (include "fdecraft.relayName" .) (int .Values.relay.port) | quote }}
+            - name: LEAD_RELAY_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.relay.existingSecret | quote }}
+                  key: RELAY_SHARED_KEY
+            {{- end }}
           startupProbe:
             httpGet:
               path: /healthz

@@ -1,0 +1,97 @@
+{{- if .Values.relay.enabled }}
+# Пересылка заявок квиза в Telegram. Тот же образ, что и у сайта, другой процесс.
+# hostNetwork: Telegram API из кластера недоступен, с хоста доступен по IPv4.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fdecraft.relayName" . }}
+  labels:
+    {{- include "fdecraft.relayLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    # Порт занят на ноде: старый под должен освободить его до старта нового.
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "fdecraft.relaySelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fdecraft.relayLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      hostNetwork: {{ .Values.relay.hostNetwork }}
+      {{- if .Values.relay.hostNetwork }}
+      dnsPolicy: ClusterFirstWithHostNet
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: relay
+          image: {{ .Values.images.site | quote }}
+          command: ["/usr/bin/lead-relay"]
+          ports:
+            - name: relay
+              containerPort: {{ .Values.relay.port }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: LISTEN_ADDR
+              value: {{ printf ":%d" (int .Values.relay.port) | quote }}
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.relay.existingSecret | quote }}
+                  key: TELEGRAM_BOT_TOKEN
+            - name: TELEGRAM_CHAT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.relay.existingSecret | quote }}
+                  key: TELEGRAM_CHAT_ID
+            - name: RELAY_SHARED_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.relay.existingSecret | quote }}
+                  key: RELAY_SHARED_KEY
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: relay
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: relay
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.relay.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fdecraft.relayName" . }}
+  labels:
+    {{- include "fdecraft.relayLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "fdecraft.relaySelectorLabels" . | nindent 4 }}
+  ports:
+    - name: relay
+      port: {{ .Values.relay.port }}
+      targetPort: relay
+{{- end }}

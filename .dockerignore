@@ -13,6 +13,9 @@
 !docker/Caddyfile
 !scripts/
 !scripts/check_site.py
+!relay/
+!relay/*.go
+!relay/go.mod
 **/.DS_Store
 **/.env*
 **/*.pem

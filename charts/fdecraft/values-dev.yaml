@@ -3,3 +3,7 @@ images:
   site: ghcr.io/didaktikm/fde_forward-deployed-engineer/site:dev
 ingress:
   host: dev.fdecraft.ru
+relay:
+  # Перед выкладкой создайте Secret fdecraft-telegram в dev-fdecraft (см. docs/operations.md).
+  enabled: true
+  existingSecret: fdecraft-telegram

@@ -74,3 +74,35 @@ kubectl -n "$NS" port-forward svc/site-fdecraft 18080:80
 При `ImagePullBackOff` проверьте доступность digest, архитектуру ноды и pull Secret. Если Pod не готов — `kubectl -n "$NS" describe pod <pod>` и `kubectl -n "$NS" logs deployment/site-fdecraft -c site`. Если Service отвечает, а домен нет — проверьте ingress class, TLS и DNS. Для возврата к предыдущему релизу выберите рабочую ревизию из `helm history fdecraft -n "$NS"`, затем выполните `helm rollback fdecraft <ревизия> -n "$NS" --wait --timeout 5m` и повторите проверку HTTP. Старую ревизию образа нельзя удалять из GHCR до истечения окна отката.
 
 Упаковка для обмена без публикации чарта: `mkdir -p release && helm package charts/fdecraft -d release`. Установить полученный `.tgz` можно вместо каталога чарта, с теми же values и digest.
+
+## Квиз и пересылка заявок в Telegram
+
+Ответы квиза с главной уходят на `/api/lead`. Caddy передаёт запрос в отдельный под `lead-relay` (тот же образ, процесс `/usr/bin/lead-relay`), а тот отправляет одно сообщение в Telegram. Сайт и relay ничего не пишут на диск. Если relay недоступен, квиз предлагает человеку отправить ответы вручную через t.me.
+
+Под relay работает с `hostNetwork: true` и `dnsPolicy: ClusterFirstWithHostNet`: Telegram API из сети подов недоступен, а с хоста доступен по IPv4. Соединения с Telegram relay открывает только по IPv4. Порт `relay.port` (по умолчанию 18089) слушается на ноде и должен быть свободен; при обновлении старый под останавливается раньше нового (`strategy: Recreate`). Прямой доступ к порту без общего ключа `RELAY_SHARED_KEY` отклоняется.
+
+Заявки помечаются автоматически: горячая (пилот застрял или уже в работе, срок месяц или квартал), тёплая, холодная («только идея» или «просто изучаем»). Холодные приходят без звука.
+
+### Что подготовить один раз на каждую среду
+
+1. Создайте бота в @BotFather и напишите ему `/start` со своего аккаунта.
+2. Узнайте свой `chat_id`: откройте `https://api.telegram.org/bot<токен>/getUpdates` и возьмите `message.chat.id`. Эту ссылку не пересылайте: в ней токен.
+3. Создайте Secret в namespace среды. Токен не попадает ни в репозиторий, ни в историю shell, если вводить его так:
+
+```sh
+read -rs TG_TOKEN; read -r TG_CHAT
+kubectl -n dev-fdecraft create secret generic fdecraft-telegram \
+  --from-literal=TELEGRAM_BOT_TOKEN="$TG_TOKEN" \
+  --from-literal=TELEGRAM_CHAT_ID="$TG_CHAT" \
+  --from-literal=RELAY_SHARED_KEY="$(head -c 32 /dev/urandom | base64 | tr -d '/+=' )"
+unset TG_TOKEN TG_CHAT
+```
+
+4. Для dev relay уже включён в `values-dev.yaml`. Для production после проверки на dev создайте такой же Secret в `fdecraft` и поставьте `relay.enabled: true` в `values-prod.yaml`.
+5. Проверка после выкладки: `kubectl -n dev-fdecraft logs deploy/site-fdecraft-relay` должно показать `lead-relay listening`, затем пройдите квиз на dev.fdecraft.ru.
+
+Без Secret выкладка с включённым relay не пройдёт (`--atomic` откатит релиз), поэтому сначала Secret, потом деплой.
+
+## Публичный релиз и персональные данные
+
+Квиз собирает контакты, поэтому публичная сборка (`PUBLIC_RELEASE=1`, то есть push в `main`) требует заполнить `operator.name` в `src/data/site.mjs`: это имя оператора в политике `/privacy/`. Текст политики стоит показать юристу, в том числе из-за пересылки через Telegram.
