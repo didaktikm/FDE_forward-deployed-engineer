@@ -21,10 +21,11 @@ const { user, domain } = author.email;
 
 <section class="band hero pf-hero" aria-labelledby="h1">
   <div class="w pf-top">
-    {author.photo && <img class="pf-photo" src={author.photo} alt="Фото автора справочника" width="800" height="1000" fetchpriority="high" />}
+    {author.photo && <img class="pf-photo" src={author.photo} alt={author.name ? `${author.name}, ${author.role}` : "Фото автора справочника"} width="800" height="1000" fetchpriority="high" />}
     <div>
-      <p class="eb">Об авторе · Forward Deployed Engineer</p>
+      <p class="eb">Об авторе</p>
       <h1 id="h1">{author.headline}</h1>
+      {author.name && <p class="pf-by"><b>{author.name}</b><span>{author.role}</span></p>}
       <p class="lead">{author.bio[0]}</p>
       <div class="chips" aria-label="Опыт в цифрах">{author.facts.map(([v, t]) => <span class="chip"><b>{v}</b>{t}</span>)}</div>
       <div class="cta"><a class="btn p" href={telegramUrl}>Написать в Telegram</a><a class="btn s" href="#contact">Все контакты</a></div>

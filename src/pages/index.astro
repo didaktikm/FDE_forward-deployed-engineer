@@ -153,10 +153,11 @@ const hasAuthor = author.bio.length > 0;
 {hasAuthor && (
 <section class="band" id="about" aria-labelledby="ab-h" style="padding-top:0">
   <div class="w ab">
-    {author.photo ? <img class="ph-img" src={author.photo} alt="Фото автора справочника" width="800" height="1000" loading="lazy" decoding="async" /> : null}
+    {author.photo ? <img class="ph-img" src={author.photo} alt={author.name ? `${author.name}, ${author.role}` : "Фото автора справочника"} width="800" height="1000" loading="lazy" decoding="async" /> : null}
     <div>
       <p class="eb">Об авторе</p>
       <h2 id="ab-h">{author.headline}</h2>
+      {author.name && <p class="pf-by"><b>{author.name}</b><span>{author.role}</span></p>}
       <p class="ab-p">{author.bio[0]}</p>
       {author.facts.length > 0 && <div class="chips">{author.facts.map(([v, t]) => <span class="chip"><b>{v}</b>{t}</span>)}</div>}
       <div class="cta"><a class="btn p" href="/about/">Подробнее об опыте</a><a class="btn s" href={telegramUrl}>Telegram @{telegramUsername}</a></div>
