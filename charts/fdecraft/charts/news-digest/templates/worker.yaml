@@ -46,21 +46,6 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.existingSecret | quote }}
                   key: ALLOWED_CHAT_IDS
-            - name: TG_API_ID
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.existingSecret | quote }}
-                  key: TG_API_ID
-            - name: TG_API_HASH
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.existingSecret | quote }}
-                  key: TG_API_HASH
-            - name: TELETHON_SESSION
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.existingSecret | quote }}
-                  key: TELETHON_SESSION
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
           volumeMounts:

@@ -1,6 +1,6 @@
 {{- if and .Values.enabled (eq .Values.postgres.mode "statefulset") }}
 # Запасной вариант без оператора: один под postgres с PVC.
-# Пароль и DATABASE_URL — в postgres.statefulset.existingSecret, чарт их не создаёт.
+# Пароль и DATABASE_URL — в Secret (postgres.statefulset.existingSecret или existingSecret), чарт их не создаёт.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -50,7 +50,7 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.postgres.statefulset.existingSecret | quote }}
+                  name: {{ include "news.pgSecretName" . | quote }}
                   key: POSTGRES_PASSWORD
             # Явный PGDATA: в образе postgres 18 путь по умолчанию другой.
             - name: PGDATA

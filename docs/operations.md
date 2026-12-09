@@ -124,14 +124,11 @@ unset TG_TOKEN TG_CHAT
 
 Модели и endpoint задаются в `news-digest.llm` (`jun/ext/gpt-6.2-sol` для триажа и тезисов, `jun/ext/gpt-6.2-astra` для перевода, `https://agents.ai.atechlab.ru/v1`).
 
-**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `TELEGRAM_BOT_TOKEN`, `ALLOWED_CHAT_IDS`, `LLM_API_KEY`, `TG_API_ID`, `TG_API_HASH`, `TELETHON_SESSION`. Создать или обновить вручную: `bash scripts/create-news-secret.sh` (интерактивный ввод без эха, проверка формата и токена бота). Значения также хранятся в GitHub Environment secrets и до `helm upgrade` записываются в кластер так, чтобы не попасть ни в values, ни в историю Helm, ни в лог:
+**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `TELEGRAM_BOT_TOKEN`, `ALLOWED_CHAT_IDS`, `LLM_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`. Приватные каналы не собираются (решение Alda): Telethon и его ключи не нужны. Secret создаётся вручную интерактивным скриптом (ввод без эха, проверка формата и токена бота), значения не попадают ни в values, ни в историю Helm, ни в лог:
 
 ```sh
-kubectl -n fdecraft create secret generic fdecraft-news \
-  --from-literal=TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" --from-literal=ALLOWED_CHAT_IDS="$ALLOWED_CHAT_IDS" \
-  --from-literal=LLM_API_KEY="$LLM_API_KEY" --from-literal=TG_API_ID="$TG_API_ID" \
-  --from-literal=TG_API_HASH="$TG_API_HASH" --from-literal=TELETHON_SESSION="$TELETHON_SESSION" \
-  --dry-run=client -o yaml | kubectl apply -f -
+bash scripts/create-news-secret.sh        # всё заново, пароль Postgres сохраняется
+bash scripts/create-news-secret.sh --db   # только добавить ключи Postgres в существующий Secret
 ```
 
 Поэтому проверка `no_secret` в `scripts/check-chart.sh` остаётся в силе: появление `kind: Secret` в выводе чарта — ошибка.
@@ -140,8 +137,8 @@ kubectl -n fdecraft create secret generic fdecraft-news \
 
 **Postgres.** `news-digest.postgres.mode`:
 
-- `cnpg` (по умолчанию) — ресурс `Cluster` CloudNativePG; оператор сам создаёт Secret `news-fdecraft-db-app`, приложение берёт из него ключ `uri`. Нужен оператор: `kubectl get crd clusters.postgresql.cnpg.io`.
-- `statefulset` — один под `postgres:18-alpine` с PVC; нужен Secret из `postgres.statefulset.existingSecret` с ключами `POSTGRES_PASSWORD` и `DATABASE_URL`.
+- `statefulset` (по умолчанию, оператора CNPG в кластере нет) — один под `postgres:18-alpine` с PVC 2 Gi в namespace релиза (`news-fdecraft-db`); пароль и `DATABASE_URL` берутся из того же Secret `fdecraft-news`. PVC остаётся после `helm uninstall`.
+- `cnpg` — ресурс `Cluster` CloudNativePG; оператор сам создаёт Secret `news-fdecraft-db-app`, приложение берёт из него ключ `uri`. Нужен оператор: `kubectl get crd clusters.postgresql.cnpg.io`.
 
 Режим на живых данных не переключать: данные между вариантами не переносятся. Учётной записи деплоя нужны права на `clusters.postgresql.cnpg.io` (или StatefulSet и PVC).
 

@@ -9,7 +9,7 @@ requireDigest: false
 imagePullSecrets: []
 
 # Имя Secret в namespace релиза с ключами TELEGRAM_BOT_TOKEN, ALLOWED_CHAT_IDS, LLM_API_KEY,
-# TG_API_ID, TG_API_HASH и TELETHON_SESSION. Чарт Secret не создаёт: его заводит деплой из GitHub Environment
+# POSTGRES_PASSWORD и DATABASE_URL (scripts/create-news-secret.sh). Чарт Secret не создаёт: его заводит деплой из GitHub Environment
 # secrets (см. docs/operations.md), значения не попадают в values и историю Helm.
 existingSecret: ""
 
@@ -61,9 +61,9 @@ ingress:
     secretName: ""
 
 postgres:
-  # cnpg — кластер CloudNativePG (нужен оператор и CRD postgresql.cnpg.io/v1);
-  # statefulset — один под postgres с PVC. Режим не переключать на живых данных.
-  mode: cnpg
+  # statefulset — один под postgres с PVC в namespace релиза (оператора CNPG в кластере нет);
+  # cnpg — кластер CloudNativePG, если оператор появится. Режим не переключать на живых данных.
+  mode: statefulset
   database: news
   owner: news
   size: 2Gi
@@ -73,7 +73,8 @@ postgres:
     instances: 1
   statefulset:
     image: docker.io/library/postgres:18-alpine
-    # Secret с ключами POSTGRES_PASSWORD и DATABASE_URL (только для режима statefulset).
+    # Secret с ключами POSTGRES_PASSWORD и DATABASE_URL. Пусто — тот же existingSecret,
+    # что и у бота (scripts/create-news-secret.sh генерирует оба ключа).
     existingSecret: ""
     resources:
       requests:

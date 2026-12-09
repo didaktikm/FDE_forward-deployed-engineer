@@ -335,24 +335,6 @@
             }
           }
         }
-      },
-      "if": {
-        "properties": {
-          "mode": {
-            "const": "statefulset"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "statefulset": {
-            "properties": {
-              "existingSecret": {
-                "minLength": 1
-              }
-            }
-          }
-        }
       }
     }
   },

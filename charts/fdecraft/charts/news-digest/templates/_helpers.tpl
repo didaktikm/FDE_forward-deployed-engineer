@@ -23,8 +23,12 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | 
 {{- if eq .Values.postgres.mode "cnpg" -}}
 {{- printf "%s-app" (include "news.dbName" .) -}}
 {{- else -}}
-{{- .Values.postgres.statefulset.existingSecret -}}
+{{- include "news.pgSecretName" . -}}
 {{- end -}}
+{{- end -}}
+
+{{- define "news.pgSecretName" -}}
+{{- .Values.postgres.statefulset.existingSecret | default .Values.existingSecret -}}
 {{- end -}}
 
 {{- define "news.dbSecretKey" -}}
