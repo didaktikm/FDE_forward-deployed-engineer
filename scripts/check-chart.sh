@@ -10,7 +10,8 @@ manifest="$tmp/rendered.yaml"
 image="ghcr.io/didaktikm/fde_forward-deployed-engineer/site@sha256:$(printf '%064d' 1)"
 trainer="ghcr.io/didaktikm/fde_forward-deployed-engineer/trainer@sha256:$(printf '%064d' 2)"
 dev=(-f "$chart/values-dev.yaml")
-prod=(-f "$chart/values-prod.yaml" --set-string "images.site=$image" --set-string "images.trainer=$trainer")
+news_image="ghcr.io/didaktikm/fde_forward-deployed-engineer/news-digest@sha256:$(printf '%064d' 3)"
+prod=(-f "$chart/values-prod.yaml" --set-string "images.site=$image" --set-string "images.trainer=$trainer" --set-string "news-digest.image=$news_image")
 
 render() { helm template check "$chart" "$@" >"$manifest"; }
 contains() { grep -Fq -- "$1" "$manifest" || { printf 'Missing: %s\n' "$1" >&2; exit 1; }; }
@@ -115,14 +116,15 @@ no_secret
 
 # News digest subchart: off by default, secrets only by reference, own /api Ingress
 # that reuses the site certificate Secret without requesting a second certificate.
-news_image="ghcr.io/didaktikm/fde_forward-deployed-engineer/news-digest@sha256:$(printf '%064d' 3)"
 news=(--set news-digest.enabled=true --set-string "news-digest.image=$news_image"
   --set-string news-digest.existingSecret=fdecraft-news)
-render "${prod[@]}"
-absent 'news-digest'
-render "${prod[@]}" --set news-digest.enabled=true --set-string "news-digest.image=$news_image"
+# Production: bot and Postgres are on, Secret fdecraft-news by reference.
+render "${prod[@]}" --namespace fdecraft
+contains 'name: news-check-worker'
 contains 'name: "fdecraft-news"'
 contains 'kind: StatefulSet'
+render "${prod[@]}" --set news-digest.enabled=false
+absent 'news-digest'
 render "${prod[@]}" "${news[@]}"
 contains 'args: ["worker"]'
 contains 'key: TELEGRAM_BOT_TOKEN'
@@ -189,9 +191,9 @@ reject images.trainer -f "$chart/values-prod.yaml" --set-string "images.site=$im
 reject trainer.persistence.size --set-string trainer.persistence.size=lots
 reject trainer --set trainer.replicas=2
 
-reject existingSecret "${prod[@]}" --set news-digest.enabled=true --set-string "news-digest.image=$news_image" --set-string news-digest.existingSecret=
+reject existingSecret "${prod[@]}" --set-string news-digest.existingSecret=
 reject image "${prod[@]}" "${news[@]}" --set news-digest.requireDigest=true --set-string news-digest.image=news:latest
-reject image "${prod[@]}" --set news-digest.enabled=true
+reject image "${prod[@]}" --set-string news-digest.image=news-digest:local
 reject host "${prod[@]}" "${news[@]}" --set news-digest.ingress.enabled=true
 reject collectEveryMin "${prod[@]}" "${news[@]}" --set news-digest.worker.collectEveryMin=1
 reject secretName "${prod[@]}" "${news[@]}" --set news-digest.ingress.enabled=true,news-digest.ingress.tls.enabled=true \

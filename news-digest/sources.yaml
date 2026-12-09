@@ -85,9 +85,6 @@ sources:
   - {name: Душный NLP (Яндекс), url: "https://t.me/s/stuffyNLP", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 7k}
   - {name: BOGDANISSSIMO, url: "https://t.me/s/bogdanisssimo", fetch: telegram, tier: 3, lang: ru, topic: agents, status: active, checked: 2026-12-09, subscribers: 7k}
   - {name: КПД (сжатие моделей), url: "https://t.me/s/quant_prune_distill", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 4k}
-  - {name: partially unsupervised, url: "https://t.me/s/partially_unsupervised", fetch: telegram, tier: 3, lang: ru, topic: engineering, status: candidate, checked: 2026-12-09, subscribers: 11k}
-  - {name: Knowledge Accumulator, url: "https://t.me/s/knowledge_accumulator", fetch: telegram, tier: 3, lang: ru, topic: analysis, status: candidate, checked: 2026-12-09, subscribers: 6k}
-  - {name: New Yorko Times, url: "https://t.me/s/new_yorko_times", fetch: telegram, tier: 3, lang: ru, topic: research, status: candidate, checked: 2026-12-09, subscribers: 11k}
   - {name: Machine learning Interview, url: "https://t.me/s/machinelearning_interview", fetch: telegram, tier: 3, lang: ru, topic: news, status: candidate, checked: 2026-12-09, subscribers: 31k, note: "много репостов, возможны дубли с Machinelearning"}
   - {name: Хабр / ML & AI, url: "https://t.me/s/habr_ai", fetch: telegram, tier: 3, lang: ru, topic: practice, status: candidate, checked: 2026-12-09, note: "дублирует RSS хабов Хабра; оставить что-то одно"}
   - {name: ТЕХНО (Яндекс), url: "https://t.me/s/techno_yandex", fetch: telegram, tier: 3, lang: ru, topic: industry, status: candidate, checked: 2026-12-09, subscribers: 213k}
