@@ -1,0 +1,96 @@
+# Источники новостного AI-дайджеста fdecraft.ru.
+#
+# Список живой: его периодически перепроверяют и дополняют.
+#   last_reviewed — дата последней полной проверки списка.
+#   checked       — когда источник последний раз открывался и был живым.
+#   status        — active | candidate (ждёт решения Alda) | broken (адрес надо уточнить).
+#   tier          — 1 первоисточник (лаборатория, официальный changelog),
+#                   2 СМИ и авторские разборы со ссылками на первоисточник,
+#                   3 Telegram-агрегаторы: сигнал «что обсуждают», не источник текста.
+#   fetch         — rss | html (парсинг страницы) | telegram (t.me/s/<username>, Telethon для приватных).
+#
+# Правило дайджеста: если новость пришла из tier 3, бот идёт по ссылке к первоисточнику
+# и переводит его, а не пересказ канала.
+# Проверка: раз в неделю открыть каждый источник (мёртвые → broken), раз в месяц искать
+# новые (лаборатории, changelog, каналы, на которые часто ссылаются из tier 3).
+
+last_reviewed: 2026-12-09
+
+sources:
+  # ---------- tier 1: лаборатории и официальные changelog ----------
+  - {name: OpenAI News, url: "https://openai.com/news/rss.xml", fetch: rss, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: OpenAI API changelog, url: "https://developers.openai.com/api/docs/changelog", fetch: html, tier: 1, lang: en, topic: api, status: active, checked: 2026-12-09}
+  - {name: OpenAI Codex releases, url: "https://github.com/openai/codex/releases.atom", fetch: rss, tier: 1, lang: en, topic: dev-tools, status: active, checked: 2026-12-09}
+  - {name: Anthropic News, url: "https://www.anthropic.com/news", fetch: html, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: Anthropic Engineering, url: "https://www.anthropic.com/engineering", fetch: html, tier: 1, lang: en, topic: guides, status: active, checked: 2026-12-09}
+  - {name: Claude Platform release notes, url: "https://platform.claude.com/docs/en/release-notes/overview", fetch: html, tier: 1, lang: en, topic: api, status: active, checked: 2026-12-09}
+  - {name: Claude Code releases, url: "https://github.com/anthropics/claude-code/releases.atom", fetch: rss, tier: 1, lang: en, topic: dev-tools, status: active, checked: 2026-12-09}
+  - {name: Google DeepMind blog, url: "https://deepmind.google/blog/rss.xml", fetch: rss, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: Google AI blog, url: "https://blog.google/technology/ai/rss/", fetch: rss, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: Google Developers blog, url: "https://developers.googleblog.com/feeds/posts/default", fetch: rss, tier: 1, lang: en, topic: dev-tools, status: active, checked: 2026-12-09}
+  - {name: Gemini API release notes, url: "https://aistudio.google.com/docs/changelog", fetch: html, tier: 1, lang: en, topic: api, status: active, checked: 2026-12-09}
+  - {name: Meta AI blog, url: "https://ai.meta.com/blog/", fetch: html, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: Mistral news, url: "https://mistral.ai/news", fetch: html, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: xAI news, url: "https://x.ai/news", fetch: html, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: Qwen research, url: "https://qwen.ai/research", fetch: html, tier: 1, lang: en, topic: models, status: active, checked: 2026-12-09, note: "старый qwenlm.github.io/blog переехал сюда"}
+  - {name: DeepSeek API docs (news), url: "https://api-docs.deepseek.com/", fetch: html, tier: 1, lang: en, topic: models, status: broken, checked: 2026-12-09, note: "страница /news/news отдаёт 404, нужен новый адрес раздела новостей"}
+  - {name: Hugging Face blog, url: "https://huggingface.co/blog/feed.xml", fetch: rss, tier: 1, lang: en, topic: open-models, status: active, checked: 2026-12-09}
+  - {name: Hugging Face Daily Papers, url: "https://huggingface.co/papers", fetch: html, tier: 1, lang: en, topic: research, status: active, checked: 2026-12-09}
+  - {name: Microsoft Research, url: "https://www.microsoft.com/en-us/research/feed/", fetch: rss, tier: 1, lang: en, topic: research, status: active, checked: 2026-12-09}
+  - {name: NVIDIA Technical Blog, url: "https://developer.nvidia.com/blog/feed", fetch: rss, tier: 1, lang: en, topic: infra, status: active, checked: 2026-12-09}
+  - {name: AWS Machine Learning blog, url: "https://aws.amazon.com/blogs/machine-learning/feed/", fetch: rss, tier: 1, lang: en, topic: infra, status: active, checked: 2026-12-09}
+  - {name: GitHub Changelog, url: "https://github.blog/changelog/feed/", fetch: rss, tier: 1, lang: en, topic: dev-tools, status: active, checked: 2026-12-09}
+  - {name: Cursor changelog, url: "https://cursor.com/changelog", fetch: html, tier: 1, lang: en, topic: dev-tools, status: active, checked: 2026-12-09}
+
+  # ---------- tier 2: СМИ, рассылки и авторские разборы ----------
+  - {name: Simon Willison, url: "https://simonwillison.net/atom/everything/", fetch: rss, tier: 2, lang: en, topic: dev-tools, status: active, checked: 2026-12-09}
+  - {name: Latent Space, url: "https://www.latent.space/feed", fetch: rss, tier: 2, lang: en, topic: engineering, status: active, checked: 2026-12-09}
+  - {name: Interconnects (Nathan Lambert), url: "https://www.interconnects.ai/feed", fetch: rss, tier: 2, lang: en, topic: models, status: active, checked: 2026-12-09}
+  - {name: Import AI (Jack Clark), url: "https://importai.substack.com/feed", fetch: rss, tier: 2, lang: en, topic: research, status: active, checked: 2026-12-09}
+  - {name: The Batch (DeepLearning.AI), url: "https://www.deeplearning.ai/the-batch/", fetch: html, tier: 2, lang: en, topic: weekly, status: active, checked: 2026-12-09}
+  - {name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/", fetch: rss, tier: 2, lang: en, topic: industry, status: active, checked: 2026-12-09}
+  - {name: MIT Technology Review AI, url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", fetch: rss, tier: 2, lang: en, topic: industry, status: active, checked: 2026-12-09}
+  - {name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", fetch: rss, tier: 2, lang: en, topic: industry, status: candidate, note: "браузер не открыл без подтверждения, проверить вручную"}
+  - {name: Ars Technica AI, url: "https://arstechnica.com/ai/feed/", fetch: rss, tier: 2, lang: en, topic: industry, status: candidate, note: "браузер не открыл без подтверждения, проверить вручную"}
+  - {name: Hacker News (AI, 100+ очков), url: "https://hnrss.org/newest?q=LLM+OR+OpenAI+OR+Anthropic+OR+Claude+OR+Gemini&points=100", fetch: rss, tier: 2, lang: en, topic: signal, status: active, checked: 2026-12-09}
+  - {name: Хабр — хаб «Искусственный интеллект», url: "https://habr.com/ru/rss/hubs/artificial_intelligence/articles/?fl=ru", fetch: rss, tier: 2, lang: ru, topic: practice, status: active, checked: 2026-12-09}
+  - {name: Хабр — хаб «Машинное обучение», url: "https://habr.com/ru/rss/hubs/machine_learning/articles/?fl=ru", fetch: rss, tier: 2, lang: ru, topic: practice, status: active, checked: 2026-12-09}
+  - {name: vc.ru — сообщество AI, url: "https://vc.ru/ai", fetch: html, tier: 2, lang: ru, topic: industry, status: active, checked: 2026-12-09}
+
+  # ---------- tier 3: Telegram (публичные, проверены через t.me/s/) ----------
+  - {name: Сиолошная, url: "https://t.me/s/seeallochnaya", fetch: telegram, tier: 3, lang: ru, topic: models, status: active, checked: 2026-12-09, subscribers: 82k}
+  - {name: эйай ньюз, url: "https://t.me/s/ai_newz", fetch: telegram, tier: 3, lang: ru, topic: models, status: active, checked: 2026-12-09, subscribers: 99k}
+  - {name: Denis Sexy IT, url: "https://t.me/s/denissexy", fetch: telegram, tier: 3, lang: ru, topic: models, status: active, checked: 2026-12-09, subscribers: 142k}
+  - {name: Data Secrets, url: "https://t.me/s/data_secrets", fetch: telegram, tier: 3, lang: ru, topic: news, status: active, checked: 2026-12-09, subscribers: 98k}
+  - {name: addmeto, url: "https://t.me/s/addmeto", fetch: telegram, tier: 3, lang: ru, topic: news, status: active, checked: 2026-12-09, subscribers: 72k}
+  - {name: gonzo-обзоры ML статей, url: "https://t.me/s/gonzo_ML", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 25k}
+  - {name: LLM под капотом, url: "https://t.me/s/llm_under_hood", fetch: telegram, tier: 3, lang: ru, topic: practice, status: active, checked: 2026-12-09, subscribers: 31k}
+  - {name: Метаверсище и ИИще, url: "https://t.me/s/cgevent", fetch: telegram, tier: 3, lang: ru, topic: generative, status: active, checked: 2026-12-09, subscribers: 55k}
+  - {name: Machinelearning, url: "https://t.me/s/ai_machinelearning_big_data", fetch: telegram, tier: 3, lang: ru, topic: news, status: active, checked: 2026-12-09, subscribers: 272k}
+  - {name: Love. Death. Transformers., url: "https://t.me/s/lovedeathtransformers", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 27k}
+  - {name: AbstractDL, url: "https://t.me/s/abstractDL", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 19k}
+  - {name: Борис опять, url: "https://t.me/s/boris_again", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 18k}
+  - {name: Dealer.AI, url: "https://t.me/s/dealerAI", fetch: telegram, tier: 3, lang: ru, topic: news, status: active, checked: 2026-12-09, subscribers: 17k}
+  - {name: Валера Ковальский (neuraldeep), url: "https://t.me/s/neuraldeep", fetch: telegram, tier: 3, lang: ru, topic: practice, status: active, checked: 2026-12-09, subscribers: 21k}
+  - {name: Kali Novskaya, url: "https://t.me/s/rybolos_channel", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 19k}
+  - {name: AI для Всех, url: "https://t.me/s/nn_for_science", fetch: telegram, tier: 3, lang: ru, topic: news, status: active, checked: 2026-12-09, subscribers: 15k}
+  - {name: Технозаметки Малышева, url: "https://t.me/s/tsingular", fetch: telegram, tier: 3, lang: ru, topic: news, status: active, checked: 2026-12-09, subscribers: 14k}
+  - {name: AI Happens, url: "https://t.me/s/aihappens", fetch: telegram, tier: 3, lang: ru, topic: practice, status: active, checked: 2026-12-09, subscribers: 15k}
+  - {name: Сергей Булаев AI, url: "https://t.me/s/sergiobulaev", fetch: telegram, tier: 3, lang: ru, topic: agents, status: active, checked: 2026-12-09, subscribers: 13k}
+  - {name: Поляков считает, url: "https://t.me/s/countwithsasha", fetch: telegram, tier: 3, lang: ru, topic: vibe-coding, status: active, checked: 2026-12-09, subscribers: 12k}
+  - {name: Витя Тарнавский, url: "https://t.me/s/singularityfm", fetch: telegram, tier: 3, lang: ru, topic: practice, status: active, checked: 2026-12-09, subscribers: 10k}
+  - {name: Градиент обреченный, url: "https://t.me/s/doomgrad", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 9k}
+  - {name: Старший Авгур, url: "https://t.me/s/senior_augur", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 8k}
+  - {name: epsilon correct, url: "https://t.me/s/epsiloncorrect", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 8k}
+  - {name: Душный NLP (Яндекс), url: "https://t.me/s/stuffyNLP", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 7k}
+  - {name: BOGDANISSSIMO, url: "https://t.me/s/bogdanisssimo", fetch: telegram, tier: 3, lang: ru, topic: agents, status: active, checked: 2026-12-09, subscribers: 7k}
+  - {name: КПД (сжатие моделей), url: "https://t.me/s/quant_prune_distill", fetch: telegram, tier: 3, lang: ru, topic: research, status: active, checked: 2026-12-09, subscribers: 4k}
+  - {name: partially unsupervised, url: "https://t.me/s/partially_unsupervised", fetch: telegram, tier: 3, lang: ru, topic: engineering, status: candidate, checked: 2026-12-09, subscribers: 11k}
+  - {name: Knowledge Accumulator, url: "https://t.me/s/knowledge_accumulator", fetch: telegram, tier: 3, lang: ru, topic: analysis, status: candidate, checked: 2026-12-09, subscribers: 6k}
+  - {name: New Yorko Times, url: "https://t.me/s/new_yorko_times", fetch: telegram, tier: 3, lang: ru, topic: research, status: candidate, checked: 2026-12-09, subscribers: 11k}
+  - {name: Machine learning Interview, url: "https://t.me/s/machinelearning_interview", fetch: telegram, tier: 3, lang: ru, topic: news, status: candidate, checked: 2026-12-09, subscribers: 31k, note: "много репостов, возможны дубли с Machinelearning"}
+  - {name: Хабр / ML & AI, url: "https://t.me/s/habr_ai", fetch: telegram, tier: 3, lang: ru, topic: practice, status: candidate, checked: 2026-12-09, note: "дублирует RSS хабов Хабра; оставить что-то одно"}
+  - {name: ТЕХНО (Яндекс), url: "https://t.me/s/techno_yandex", fetch: telegram, tier: 3, lang: ru, topic: industry, status: candidate, checked: 2026-12-09, subscribers: 213k}
+  - {name: Силиконовый Мешок, url: "https://t.me/s/prompt_design", fetch: telegram, tier: 3, lang: ru, topic: business, status: candidate, checked: 2026-12-09, subscribers: 100k, note: "уклон в заработок на ИИ"}
+  # Приватные каналы Alda добавляются по числовому id (fetch: telegram, через Telethon);
+  # их список хранится вне репозитория.
