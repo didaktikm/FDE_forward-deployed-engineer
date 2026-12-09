@@ -58,6 +58,8 @@ jobs:
           "$RUNNER_TEMP/news-venv/bin/pip" install --quiet 'PyYAML==6.0.2'
           "$RUNNER_TEMP/news-venv/bin/python" -m unittest discover -s tests
           "$RUNNER_TEMP/news-venv/bin/python" -m news_digest preview --size 3 >/dev/null
+      - name: Build news digest image (tests run inside the build)
+        run: docker build --platform linux/amd64 -t news-digest:ci news-digest
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: v3.22.2

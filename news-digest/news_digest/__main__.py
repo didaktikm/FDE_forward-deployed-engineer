@@ -65,9 +65,14 @@ def worker(_args) -> None:  # pragma: no cover
     sources = load_sources(pathlib.Path(os.environ.get("SOURCES_FILE", ROOT / "sources.yaml")))
     every = int(os.environ.get("COLLECT_EVERY_MIN", "60")) * 60
 
+    log = logging.getLogger("news_digest.worker")
+
     def loop():
         while True:
-            pipeline.run_once(sources, store, llm)
+            try:
+                pipeline.run_once(sources, store, llm)
+            except Exception as exc:  # noqa: BLE001 — сбор повторится в следующий раз
+                log.warning("collect failed: %s", type(exc).__name__)
             time.sleep(every)
     threading.Thread(target=loop, daemon=True).start()
     run(store, llm)

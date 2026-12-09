@@ -68,8 +68,11 @@ class Handlers:
         if story is None:
             return [("sendMessage", {"chat_id": chat, "text": "Новость уже убрана из подборки."})]
         if not story.full_ru and self.llm is not None:
-            story.full_ru = self.llm.translate(story)  # перевод по требованию, потом из базы
-            self.store.save([story])
+            try:
+                story.full_ru = self.llm.translate(story)  # перевод по требованию, потом из базы
+                self.store.save([story])
+            except Exception as exc:  # noqa: BLE001 — без перевода отдаём оригинал, бот не падает
+                log.warning("translate failed: %s", type(exc).__name__)
         return [("sendMessage", {"chat_id": chat, "text": part, "parse_mode": "HTML",
                                  "disable_web_page_preview": True})
                 for part in render.full_message(story)]
@@ -97,8 +100,11 @@ def run(store, llm=None) -> None:  # pragma: no cover — бесконечный
                                           "allowed_updates": ["message", "callback_query"]}, timeout=40)
             for upd in res.get("result", []):
                 offset = upd["update_id"] + 1
-                for method, params in handlers.handle(upd):
-                    api.call(method, params)
+                try:
+                    for method, params in handlers.handle(upd):
+                        api.call(method, params)
+                except Exception as exc:  # noqa: BLE001 — одно сообщение не останавливает бота
+                    log.warning("update failed: %s", type(exc).__name__)
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             log.warning("telegram polling error: %s", type(exc).__name__)
             time.sleep(5)

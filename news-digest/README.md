@@ -15,7 +15,7 @@
 
 ```sh
 cd news-digest
-python -m unittest discover -s tests       # 15 тестов, без сети, LLM и Telegram
+python -m unittest discover -s tests       # 16 тестов, без сети, LLM и Telegram
 python -m news_digest preview --size 3     # как выглядит /start и «Ещё» на тестовых лентах
 ```
 

@@ -133,6 +133,16 @@ class Bot(unittest.TestCase):
         (_, again), = self.h.handle(self.msg("/top"))
         self.assertIn("<b>1.", again["text"])
 
+    def test_translate_failure_falls_back_to_original(self):
+        class Broken:
+            def translate(self, story):
+                raise OSError("llm down")
+        h = Handlers(self.store, allowed={CHAT}, llm=Broken(), page_size=2)
+        (_, page), = h.handle(self.msg("/start"))
+        sid = page["reply_markup"]["inline_keyboard"][0][0]["callback_data"][5:]
+        calls = h.handle(self.cb(f"full:{sid}"))
+        self.assertEqual(calls[1][0], "sendMessage")
+
     def test_runs_out(self):
         for _ in range(10):
             (_, last), = self.h.handle(self.msg("/start"))
