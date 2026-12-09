@@ -425,24 +425,56 @@
   // ---------- конспект ----------
   function viewNotes() {
     setNav('notes');
+    const total = meta.topics.reduce((s, t) => s + t.notes.length, 0);
+    const label = (t) => (t.optional ? 'Экспертная секция' : `Тема ${esc(t.id)}`);
+    const toc = (cls) => `<ol class="${cls}">${meta.topics.map((t) => `
+      <li><a href="#/notes" data-jump="note-${esc(t.id)}"><span class="toc-num">${t.optional ? '★' : esc(t.id)}</span><span>${esc(t.title)}</span></a></li>`).join('')}
+      <li><a href="#/notes" data-jump="glossary"><span class="toc-num">Aa</span><span>Словарь</span></a></li></ol>`;
     app.innerHTML = `
       <section class="catalog-header"><div class="wrap">
         <p class="eyebrow">Конспект</p>
         <h1>Главное по темам</h1>
         <p class="lead">Короткие тезисы перед тренировкой. Подробности — по ссылкам на официальную документацию и руководство.</p>
+        <ul class="hero-facts"><li><strong>${meta.topics.length}</strong> ${plural(meta.topics.length, 'тема', 'темы', 'тем')}</li><li><strong>${total}</strong> ${plural(total, 'тезис', 'тезиса', 'тезисов')}</li><li><strong>${meta.glossary.length}</strong> ${plural(meta.glossary.length, 'термин', 'термина', 'терминов')} в словаре</li></ul>
       </div></section>
-      <section class="band"><div class="wrap notes-grid">${meta.topics.map((t) => `
-        <article class="note-card">
-          <h3>${esc(t.title)}</h3>
-          <ul>${t.notes.map((n) => `<li>${inline(n)}</li>`).join('')}</ul>
-          <div class="card-foot"><a href="#/" data-topic="${t.id}">Тренировать тему · ${t.questions}</a>${t.guide_url ? `<a href="${esc(t.guide_url)}" target="_blank" rel="noopener">Руководство ↗</a>` : ''}</div>
-        </article>`).join('')}</div></section>
-      <section class="band band-tint"><div class="wrap">
-        <div class="section-head"><h2>Словарь</h2></div>
-        <dl class="glossary">${meta.glossary.map((g) => `<dt>${esc(g.term)}</dt><dd>${inline(g.definition)}</dd>`).join('')}</dl>
-      </div></section>`;
+      <div class="wrap notes-layout">
+        <nav class="notes-rail" aria-label="Темы конспекта"><p class="rail-title">Темы</p>${toc('notes-toc')}</nav>
+        <div class="notes-body">
+          <details class="notes-mobile-toc"><summary>Темы конспекта</summary>${toc('notes-toc')}</details>
+          ${meta.topics.map((t) => `
+          <article class="note-topic${t.optional ? ' is-optional' : ''}" id="note-${esc(t.id)}" aria-labelledby="note-${esc(t.id)}-h">
+            <p class="note-meta"><span>${label(t)}</span><span>${t.questions} ${plural(t.questions, 'вопрос', 'вопроса', 'вопросов')}</span></p>
+            <h2 id="note-${esc(t.id)}-h">${esc(t.title)}</h2>
+            <ul class="note-list">${t.notes.map((n) => `<li><span>${inline(n)}</span></li>`).join('')}</ul>
+            <div class="note-foot"><a class="btn btn-secondary sm" href="#/" data-topic="${esc(t.id)}">Тренировать тему</a>${t.guide_url ? `<a class="note-ext" href="${esc(t.guide_url)}" target="_blank" rel="noopener">Раздел руководства (EN) ↗</a>` : ''}</div>
+          </article>`).join('')}
+          <section class="note-topic note-glossary" id="glossary" aria-labelledby="glossary-h">
+            <p class="note-meta"><span>Словарь</span><span>${meta.glossary.length} ${plural(meta.glossary.length, 'термин', 'термина', 'терминов')}</span></p>
+            <h2 id="glossary-h">Термины</h2>
+            <dl class="glossary">${meta.glossary.map((g) => `<div><dt>${esc(g.term)}</dt><dd>${inline(g.definition)}</dd></div>`).join('')}</dl>
+          </section>
+        </div>
+      </div>`;
     focusMain();
     app.querySelectorAll('[data-topic]').forEach((a) => a.addEventListener('click', () => { sessionStorage.setItem('trainer_topic', a.dataset.topic); }));
+    app.querySelectorAll('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(a.dataset.jump);
+      if (!target) return;
+      const d = a.closest('details'); if (d) d.open = false;
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }));
+    // Подсветка текущей темы в оглавлении
+    if ('IntersectionObserver' in window) {
+      const links = app.querySelectorAll('.notes-rail [data-jump]');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          links.forEach((l) => l.classList.toggle('is-active', l.dataset.jump === en.target.id));
+        });
+      }, { rootMargin: '-90px 0px -65% 0px' });
+      app.querySelectorAll('.note-topic').forEach((el) => io.observe(el));
+    }
   }
 
   // ---------- статистика ----------
