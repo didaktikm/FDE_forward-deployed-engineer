@@ -58,3 +58,8 @@ trainer:
     limits:
       cpu: 300m
       memory: 160Mi
+
+# Новостной AI-дайджест (сабчарт charts/news-digest): worker, /api и Postgres.
+# Все параметры и их описание — charts/news-digest/values.yaml.
+news-digest:
+  enabled: false

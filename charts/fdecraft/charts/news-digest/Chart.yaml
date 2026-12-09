@@ -1,0 +1,7 @@
+apiVersion: v2
+name: news-digest
+description: AI news digest for fdecraft.ru (Telegram collector, LLM digest and /api)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://fdecraft.ru/news

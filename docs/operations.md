@@ -113,6 +113,35 @@ unset TG_TOKEN TG_CHAT
 
 Проверки: `bash scripts/check-chart.sh` и `docker build -t fdecraft-trainer:local trainer && bash scripts/smoke-trainer.sh fdecraft-trainer:local` (ограниченный контейнер, одна попытка, сохранность данных после перезапуска).
 
+## Новостной AI-дайджест (`/news`, `/api`)
+
+Сабчарт `charts/fdecraft/charts/news-digest/`, по умолчанию выключен (`news-digest.enabled: false`). Один образ `ghcr.io/didaktikm/fde_forward-deployed-engineer/news-digest`, два процесса:
+
+- `worker` (`args: ["worker"]`): собирает источники из `news-digest/sources.yaml`, LLM делает триаж, анонсы и перевод, Telegram-бот отвечает на `/start` и «Ещё новости» (long polling, входящий трафик не нужен). Одна реплика, `Recreate`: сессия Telethon не должна работать из двух подов. По умолчанию `hostNetwork: true`, как у relay: Telegram из подов кластера недоступен. Порт не слушает.
+- `api` (`args: ["api"]`, `news-digest.api.enabled`, по умолчанию выключен): HTTP для страницы `/news` под `BASE_PATH=/api`. Пока дайджест только в Telegram.
+
+Код бота, тесты и порядок проверки — `news-digest/README.md`.
+
+Модели и endpoint задаются в `news-digest.llm` (`jun/ext/gpt-6.2-sol` для триажа и тезисов, `jun/ext/gpt-6.2-astra` для перевода, `https://agents.ai.atechlab.ru/v1`).
+
+**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `TELEGRAM_BOT_TOKEN`, `ALLOWED_CHAT_IDS`, `LLM_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`. Приватные каналы не собираются (решение Alda): Telethon и его ключи не нужны. Secret создаётся вручную интерактивным скриптом (ввод без эха, проверка формата и токена бота), значения не попадают ни в values, ни в историю Helm, ни в лог:
+
+```sh
+bash scripts/create-news-secret.sh        # всё заново, пароль Postgres сохраняется
+bash scripts/create-news-secret.sh --db   # только добавить ключи Postgres в существующий Secret
+```
+
+Поэтому проверка `no_secret` в `scripts/check-chart.sh` остаётся в силе: появление `kind: Secret` в выводе чарта — ошибка.
+
+**Ingress.** Отдельный Ingress на путь `/api` того же хоста `fdecraft.ru`, ссылается на `fdecraft-tls` без аннотации cert-manager: сертификат уже выпускается по Ingress сайта, второй Certificate на тот же Secret конфликтовал бы с первым. Новый DNS не нужен.
+
+**Postgres.** `news-digest.postgres.mode`:
+
+- `statefulset` (по умолчанию, оператора CNPG в кластере нет) — один под `postgres:18-alpine` с PVC 2 Gi в namespace релиза (`news-fdecraft-db`); пароль и `DATABASE_URL` берутся из того же Secret `fdecraft-news`. PVC остаётся после `helm uninstall`.
+- `cnpg` — ресурс `Cluster` CloudNativePG; оператор сам создаёт Secret `news-fdecraft-db-app`, приложение берёт из него ключ `uri`. Нужен оператор: `kubectl get crd clusters.postgresql.cnpg.io`.
+
+Режим на живых данных не переключать: данные между вариантами не переносятся. Учётной записи деплоя нужны права на `clusters.postgresql.cnpg.io` (или StatefulSet и PVC).
+
 ## Персональные данные
 
 `collectsPersonalData` в `src/data/site.mjs` сейчас `false`. Если сайт когда-нибудь начнёт собирать контакты, поставьте `true` и заполните `operator.name`: без оператора публичная сборка (`PUBLIC_RELEASE=1`) завершится ошибкой.

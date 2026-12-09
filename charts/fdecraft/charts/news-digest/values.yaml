@@ -1,0 +1,85 @@
+# Новостной AI-дайджест: сборщик Telegram + LLM (worker) и HTTP API для /news (api).
+# Включается из родительского чарта ключом news-digest.enabled.
+enabled: false
+
+# Один образ на оба процесса. В production — только по digest (requireDigest: true).
+image: news-digest:local
+requireDigest: false
+# Имена существующих pull Secret в namespace релиза (не учётные данные).
+imagePullSecrets: []
+
+# Имя Secret в namespace релиза с ключами TELEGRAM_BOT_TOKEN, ALLOWED_CHAT_IDS, LLM_API_KEY,
+# POSTGRES_PASSWORD и DATABASE_URL (scripts/create-news-secret.sh). Чарт Secret не создаёт: его заводит деплой из GitHub Environment
+# secrets (см. docs/operations.md), значения не попадают в values и историю Helm.
+existingSecret: ""
+
+llm:
+  baseUrl: https://agents.ai.atechlab.ru/v1
+  # Триаж и тезисы.
+  triageModel: jun/ext/gpt-6.2-sol
+  summaryModel: jun/ext/gpt-6.2-sol
+  # Полный перевод.
+  translateModel: jun/ext/gpt-6.2-astra
+
+# HTTP API для страницы /news. Пока дайджест только в Telegram (решение Alda), выключено.
+api:
+  enabled: false
+  port: 8080
+  # API сам работает под этим префиксом: Ingress путь не переписывает.
+  basePath: /api
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 192Mi
+
+worker:
+  # Интервал сбора источников, минут.
+  collectEveryMin: 60
+  # Как у relay: Telegram из подов кластера недоступен, с ноды доступен.
+  # Порт worker не слушает, поэтому на ноде он ничего не занимает.
+  hostNetwork: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+
+# Отдельный Ingress на путь /api того же хоста. Сертификат не выпускает:
+# ссылается на Secret, который уже выпускает cert-manager для Ingress сайта.
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  path: /api
+  tls:
+    enabled: false
+    secretName: ""
+
+postgres:
+  # statefulset — один под postgres с PVC в namespace релиза (оператора CNPG в кластере нет);
+  # cnpg — кластер CloudNativePG, если оператор появится. Режим не переключать на живых данных.
+  mode: statefulset
+  database: news
+  owner: news
+  size: 2Gi
+  # Пусто — StorageClass кластера по умолчанию.
+  storageClassName: ""
+  cnpg:
+    instances: 1
+  statefulset:
+    image: docker.io/library/postgres:18-alpine
+    # Secret с ключами POSTGRES_PASSWORD и DATABASE_URL. Пусто — тот же existingSecret,
+    # что и у бота (scripts/create-news-secret.sh генерирует оба ключа).
+    existingSecret: ""
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Tech Media</title>
+<item><title>Lab launches Nova-3 reasoning model with 1M context window</title>
+<link>https://media.example/2026/12/08/lab-nova-3/</link>
+<pubDate>Tue, 08 Dec 2026 18:30:00 GMT</pubDate>
+<description>The new Nova-3 reasoning model offers a 1M context window and tool use, the company said.</description></item>
+<item><title>Startup raises $40M for AI website design builder</title>
+<link>https://media.example/2026/12/08/design-builder/</link>
+<pubDate>Tue, 08 Dec 2026 15:00:00 GMT</pubDate>
+<description>The design tool generates landing pages and website design from a prompt.</description></item>
+</channel></rss>

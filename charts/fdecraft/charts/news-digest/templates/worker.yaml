@@ -1,0 +1,58 @@
+{{- if .Values.enabled }}
+# Сбор источников, LLM-обработка и Telegram-бот (long polling, входящий трафик не нужен). Одна реплика: одна сессия Telethon
+# не должна работать из двух процессов одновременно.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "news.fullname" . }}-worker
+  labels:
+    {{- include "news.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "news.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        {{- include "news.labels" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+    spec:
+      {{- include "news.podSecurity" . | nindent 6 }}
+      hostNetwork: {{ .Values.worker.hostNetwork }}
+      {{- if .Values.worker.hostNetwork }}
+      dnsPolicy: ClusterFirstWithHostNet
+      {{- end }}
+      containers:
+        - name: worker
+          image: {{ .Values.image | quote }}
+          args: ["worker"]
+          {{- include "news.containerSecurity" . | nindent 10 }}
+          env:
+            {{- include "news.env" . | nindent 12 }}
+            - name: COLLECT_EVERY_MIN
+              value: {{ .Values.worker.collectEveryMin | quote }}
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: TELEGRAM_BOT_TOKEN
+            - name: ALLOWED_CHAT_IDS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: ALLOWED_CHAT_IDS
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+{{- end }}

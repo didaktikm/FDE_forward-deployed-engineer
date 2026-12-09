@@ -1,0 +1,7 @@
+[
+  {"name": "Lab News", "url": "https://lab.example/rss.xml", "fetch": "rss", "tier": 1, "lang": "en", "status": "active", "fixture": "lab.xml"},
+  {"name": "Tools Releases", "url": "https://tools.example/releases.atom", "fetch": "rss", "tier": 1, "lang": "en", "status": "active", "fixture": "tools.atom"},
+  {"name": "Tech Media", "url": "https://media.example/feed", "fetch": "rss", "tier": 2, "lang": "en", "status": "active", "fixture": "media.xml"},
+  {"name": "Канал про ИИ", "url": "https://t.me/s/example_ai", "fetch": "telegram", "tier": 3, "lang": "ru", "status": "active", "fixture": "tg.html"},
+  {"name": "Отключённый", "url": "https://off.example/feed", "fetch": "rss", "tier": 2, "status": "candidate", "fixture": "missing.xml"}
+]

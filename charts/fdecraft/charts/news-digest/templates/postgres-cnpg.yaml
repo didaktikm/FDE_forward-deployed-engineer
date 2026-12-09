@@ -1,0 +1,24 @@
+{{- if and .Values.enabled (eq .Values.postgres.mode "cnpg") }}
+# Кластер CloudNativePG. Оператор сам создаёт Secret <name>-app (ключ uri).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "news.dbName" . }}
+  labels:
+    {{- include "news.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+  annotations:
+    # Данные дайджеста не удаляются при helm uninstall.
+    helm.sh/resource-policy: keep
+spec:
+  instances: {{ .Values.postgres.cnpg.instances }}
+  bootstrap:
+    initdb:
+      database: {{ .Values.postgres.database | quote }}
+      owner: {{ .Values.postgres.owner | quote }}
+  storage:
+    size: {{ .Values.postgres.size | quote }}
+    {{- with .Values.postgres.storageClassName }}
+    storageClass: {{ . | quote }}
+    {{- end }}
+{{- end }}
