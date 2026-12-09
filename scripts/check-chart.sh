@@ -15,6 +15,10 @@ prod=(-f "$chart/values-prod.yaml" --set-string "images.site=$image" --set-strin
 render() { helm template check "$chart" "$@" >"$manifest"; }
 contains() { grep -Fq -- "$1" "$manifest" || { printf 'Missing: %s\n' "$1" >&2; exit 1; }; }
 absent() { if grep -Fq -- "$1" "$manifest"; then printf 'Unexpected: %s\n' "$1" >&2; exit 1; fi; }
+# The chart never renders a Secret object: credentials come only by secretKeyRef to a
+# Secret created outside Helm. Match the object kind, not text such as secretKeyRef.
+no_secret() { if grep -Eq '^kind: Secret$' "$manifest"; then printf 'Unexpected Secret object in chart output\n' >&2; exit 1; fi; }
+count() { local n; n=$(grep -cE -- "$1" "$manifest" || true); [[ $n == "$2" ]] || { printf 'Expected %s x %s, got %s\n' "$2" "$1" "$n" >&2; exit 1; }; }
 reject() {
   local field=$1
   shift
@@ -45,7 +49,7 @@ contains 'runAsGroup: 10001'
 contains 'mountPath: /tmp'
 [[ $(grep -c 'path: /healthz$' "$manifest") == 3 ]] || { printf 'Expected three health probes\n' >&2; exit 1; }
 absent 'kind: Ingress'
-absent 'kind: Secret'
+no_secret
 absent 'imagePullSecrets:'
 absent 'lead-relay'
 absent 'LEAD_RELAY_KEY'
@@ -63,7 +67,7 @@ contains 'name: "fdecraft-telegram"'
 contains 'key: TELEGRAM_BOT_TOKEN'
 contains 'value: "site-check-relay:18089"'
 contains 'name: LEAD_RELAY_KEY'
-absent 'kind: Secret'
+no_secret
 render "${dev[@]}" --set ingress.enabled=true
 contains 'host: "dev.fdecraft.ru"'
 absent 'tls:'
@@ -107,7 +111,63 @@ contains 'tls:'
 contains 'secretName: "fdecraft-tls"'
 contains 'imagePullSecrets:'
 contains 'name: "ghcr-pull"'
-absent 'kind: Secret'
+no_secret
+
+# News digest subchart: off by default, secrets only by reference, own /api Ingress
+# that reuses the site certificate Secret without requesting a second certificate.
+news_image="ghcr.io/didaktikm/fde_forward-deployed-engineer/news-digest@sha256:$(printf '%064d' 3)"
+news=(--set news-digest.enabled=true --set-string "news-digest.image=$news_image"
+  --set-string news-digest.existingSecret=fdecraft-news)
+render "${prod[@]}"
+absent 'news-digest'
+render "${prod[@]}" --set news-digest.enabled=true --set-string "news-digest.image=$news_image"
+contains 'name: "fdecraft-news"'
+contains 'kind: StatefulSet'
+render "${prod[@]}" "${news[@]}"
+contains 'args: ["worker"]'
+contains 'key: TELEGRAM_BOT_TOKEN'
+contains 'key: ALLOWED_CHAT_IDS'
+contains 'value: "60"'
+absent 'args: ["api"]'
+count '^kind: Ingress$' 2
+render "${prod[@]}" --namespace fdecraft "${news[@]}" --set news-digest.api.enabled=true \
+  --set news-digest.ingress.enabled=true,news-digest.ingress.tls.enabled=true \
+  --set-string news-digest.ingress.host=fdecraft.ru,news-digest.ingress.tls.secretName=fdecraft-tls
+contains "image: \"$news_image\""
+contains 'args: ["api"]'
+contains 'args: ["worker"]'
+contains 'name: news-check-api'
+contains 'name: news-check-worker'
+contains 'value: "/api"'
+contains 'path: /api'
+count 'path: /api/healthz$' 3
+contains 'name: "fdecraft-news"'
+contains 'key: LLM_API_KEY'
+absent 'TG_API_ID'
+absent 'TG_API_HASH'
+absent 'TELETHON_SESSION'
+contains 'value: "https://agents.ai.atechlab.ru/v1"'
+contains 'value: "jun/ext/gpt-6.2-sol"'
+contains 'value: "jun/ext/gpt-6.2-astra"'
+contains 'kind: StatefulSet'
+contains 'key: POSTGRES_PASSWORD'
+contains 'key: DATABASE_URL'
+absent 'kind: Cluster'
+count '^kind: Ingress$' 3
+count 'secretName: "fdecraft-tls"' 2
+count 'cert-manager.io/cluster-issuer' 1
+no_secret
+render "${prod[@]}" "${news[@]}" --set-string news-digest.postgres.statefulset.existingSecret=fdecraft-news-db
+contains 'name: "fdecraft-news-db"'
+render "${prod[@]}" "${news[@]}" --set news-digest.postgres.mode=cnpg
+contains 'kind: Cluster'
+contains 'apiVersion: postgresql.cnpg.io/v1'
+contains 'name: "news-check-db-app"'
+contains 'key: uri'
+absent 'kind: StatefulSet'
+no_secret
+render "${prod[@]}" "${news[@]}" --set news-digest.worker.hostNetwork=false
+count 'hostNetwork: true' 1
 
 reject images.site -f "$chart/values-prod.yaml"
 reject images.site -f "$chart/values-prod.yaml" --set-string images.site=fdecraft:latest
@@ -129,6 +189,16 @@ reject images.trainer -f "$chart/values-prod.yaml" --set-string "images.site=$im
 reject trainer.persistence.size --set-string trainer.persistence.size=lots
 reject trainer --set trainer.replicas=2
 
+reject existingSecret "${prod[@]}" --set news-digest.enabled=true --set-string "news-digest.image=$news_image" --set-string news-digest.existingSecret=
+reject image "${prod[@]}" "${news[@]}" --set news-digest.requireDigest=true --set-string news-digest.image=news:latest
+reject image "${prod[@]}" --set news-digest.enabled=true
+reject host "${prod[@]}" "${news[@]}" --set news-digest.ingress.enabled=true
+reject collectEveryMin "${prod[@]}" "${news[@]}" --set news-digest.worker.collectEveryMin=1
+reject secretName "${prod[@]}" "${news[@]}" --set news-digest.ingress.enabled=true,news-digest.ingress.tls.enabled=true \
+  --set-string news-digest.ingress.host=fdecraft.ru
+reject mode "${prod[@]}" "${news[@]}" --set-string news-digest.postgres.mode=sqlite
+reject llm "${prod[@]}" "${news[@]}" --set-string news-digest.llm.apiKey=leak
+
 helm package "$chart" --destination "$tmp" >/dev/null
 helm template check "$tmp"/fdecraft-*.tgz "${prod[@]}" >/dev/null
-printf 'Chart checks passed (local, dev, production digest, ingress/TLS, trainer and invalid values).\n'
+printf 'Chart checks passed (local, dev, production digest, ingress/TLS, trainer, news digest and invalid values).\n'

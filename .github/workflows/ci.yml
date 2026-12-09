@@ -17,6 +17,7 @@ concurrency:
 env:
   IMAGE: ghcr.io/didaktikm/fde_forward-deployed-engineer/site
   TRAINER_IMAGE: ghcr.io/didaktikm/fde_forward-deployed-engineer/trainer
+  NEWS_IMAGE: ghcr.io/didaktikm/fde_forward-deployed-engineer/news-digest
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
@@ -50,6 +51,21 @@ jobs:
           "$RUNNER_TEMP/trainer-venv/bin/pip" install --quiet 'PyYAML==6.0.2'
           "$RUNNER_TEMP/trainer-venv/bin/python" scripts/build_content.py --check
           python3 -m unittest discover -s tests
+      - name: Test news digest (no network, LLM or Telegram)
+        working-directory: news-digest
+        run: |
+          python3 -m venv "$RUNNER_TEMP/news-venv"
+          "$RUNNER_TEMP/news-venv/bin/pip" install --quiet 'PyYAML==6.0.2'
+          "$RUNNER_TEMP/news-venv/bin/python" -m unittest discover -s tests
+          "$RUNNER_TEMP/news-venv/bin/python" -m news_digest preview --size 3 >/dev/null
+      - name: Build news digest image (tests run inside the build)
+        run: docker build --platform linux/amd64 -t news-digest:ci news-digest
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.22.2
+          checksum-policy: required
+      - name: Check Helm chart (client-only, no cluster)
+        run: bash scripts/check-chart.sh
 
   build:
     name: 2. Build and push image
@@ -63,6 +79,7 @@ jobs:
     outputs:
       digest: ${{ steps.image.outputs.digest }}
       trainer_digest: ${{ steps.trainer.outputs.digest }}
+      news_digest: ${{ steps.news.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,6 +111,17 @@ jobs:
             --tag "$TRAINER_IMAGE:prod-sha-$GITHUB_SHA" trainer
           digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
           printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - name: Publish news digest image to GHCR
+        id: news
+        run: |
+          metadata="$RUNNER_TEMP/news.json"
+          docker buildx build --platform linux/amd64 --provenance=false --push \
+            --metadata-file "$metadata" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$NEWS_IMAGE:prod-sha-$GITHUB_SHA" news-digest
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: 3. Deploy to Kubernetes
@@ -113,6 +141,7 @@ jobs:
           KUBE_CONFIG_PROD: ${{ secrets.KUBE_CONFIG_PROD }}
           DIGEST: ${{ needs.build.outputs.digest }}
           TRAINER_DIGEST: ${{ needs.build.outputs.trainer_digest }}
+          NEWS_DIGEST: ${{ needs.build.outputs.news_digest }}
         run: |
           : "${KUBE_CONFIG_PROD:?Set the repository secret KUBE_CONFIG_PROD to the raw kubeconfig YAML}"
           umask 077
@@ -124,4 +153,5 @@ jobs:
             --namespace fdecraft -f charts/fdecraft/values-prod.yaml \
             --set-string "images.site=$IMAGE@$DIGEST" \
             --set-string "images.trainer=$TRAINER_IMAGE@$TRAINER_DIGEST" \
+            --set-string "news-digest.image=$NEWS_IMAGE@$NEWS_DIGEST" \
             --atomic --wait --timeout 5m --history-max 10

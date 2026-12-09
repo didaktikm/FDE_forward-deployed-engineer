@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Tools Releases</title>
+<entry><title>v2.4.0: background agents in the CLI</title>
+<link rel="alternate" href="https://tools.example/releases/v2.4.0"/>
+<updated>2026-12-08T09:00:00Z</updated>
+<content type="html">&lt;p&gt;The CLI can now run background agents and resume them later. MCP servers load lazily.&lt;/p&gt;</content></entry>
+</feed>

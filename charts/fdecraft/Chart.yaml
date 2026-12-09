@@ -5,3 +5,8 @@ type: application
 version: 0.1.0
 appVersion: "0.1.0"
 home: https://fdecraft.ru
+dependencies:
+  # Локальный сабчарт в charts/news-digest, без репозитория и Chart.lock.
+  - name: news-digest
+    version: 0.1.0
+    condition: news-digest.enabled
