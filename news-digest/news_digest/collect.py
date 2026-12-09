@@ -121,12 +121,14 @@ def parse_tg(data: bytes, source: str, lang: str = "ru") -> list[Item]:
 
 
 def collect_source(src: dict, get=http_get) -> list[Item]:
+    if src["fetch"] not in ("rss", "telegram"):
+        return []  # fetch: html — парсеры по сайтам ещё не написаны, страницу не скачиваем
     data = get(src["url"])
     if src["fetch"] == "rss":
         return parse_feed(data, src["name"], src["tier"], src.get("lang", "en"))
     if src["fetch"] == "telegram":
         return parse_tg(data, src["name"], src.get("lang", "ru"))
-    return []  # fetch: html — отдельные парсеры по сайтам, следующий шаг
+    return []
 
 
 def now_utc() -> datetime:

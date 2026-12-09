@@ -109,6 +109,32 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(all(s.teaser_ru == "Анонс" for s in store.stories.values()))
 
 
+class LLMErrors(unittest.TestCase):
+    def test_triage_errors_stop_early_and_are_counted(self):
+        from news_digest.llm import LLMError
+        sources = json.loads((FX / "sources.json").read_text(encoding="utf-8"))
+
+        class Unauthorized:
+            calls = 0
+
+            def triage(self, story):
+                Unauthorized.calls += 1
+                raise LLMError(401, '{"error":"bad key sk-SECRET123"}')
+
+        with self.assertLogs("news_digest.pipeline", "WARNING") as logs:
+            pipeline.run_once(sources, MemoryStore(), llm=Unauthorized(), get=fixture_getter(FX, sources),
+                              now=NOW, workers=1)
+        self.assertEqual(Unauthorized.calls, 1, "после 401 проход не долбит endpoint")
+        text = "\n".join(logs.output)
+        self.assertIn("HTTP 401", text)
+        self.assertNotIn("SECRET123", text)
+
+    def test_fenced_json_answer(self):
+        s = Story("x", [Item("A", 1, "https://a", "t")])
+        apply_triage(s, 'Вот ответ:\n```json\n{"category": "api", "interest": 6}\n```')
+        self.assertEqual((s.category, s.interest), ("api", 6.0))
+
+
 class Feed(unittest.TestCase):
     def test_more_returns_next_less_important_without_repeats(self):
         _, ranked = run_fixtures()
