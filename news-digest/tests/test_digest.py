@@ -44,6 +44,17 @@ class Collect(unittest.TestCase):
         self.assertEqual(posts[0].tier, 3)
 
 
+class BrokenFeeds(unittest.TestCase):
+    def test_repairs_bare_ampersand_entities_and_control_chars(self):
+        bad = ("\ufeff<?xml version=\"1.0\"?><rss><channel><item><title>R&D at Lab&nbsp;X \x0b</title>"
+               "<link>https://lab.example/a?x=1&y=2</link><description>a &mdash; b</description></item>"
+               "</channel></rss>").encode()
+        items = collect.parse_feed(bad, "Lab", 1)
+        self.assertEqual(items[0].url, "https://lab.example/a?x=1&y=2")
+        self.assertIn("R&D", items[0].title)
+        self.assertIn("—", items[0].text)
+
+
 class Dedup(unittest.TestCase):
     def test_canonical_url(self):
         self.assertEqual(dedup.canonical_url("http://www.Lab.example/a/?utm_source=x&id=2#top"),
@@ -149,6 +160,23 @@ class Feed(unittest.TestCase):
             shown |= {s.id for s in page.stories}
         self.assertEqual(len(shown), len(ranked))
         self.assertEqual(seen_scores, sorted(seen_scores, reverse=True))
+
+
+class Quality(unittest.TestCase):
+    def test_prerelease_ranked_below_release(self):
+        mk = lambda title: Story(title, [Item("Codex", 1, f"https://x/{title}", title, published=NOW)],
+                                 category="dev-tools", interest=6)
+        ranked = rank.rank([mk("0.177.0-alpha.3"), mk("v2.4.0: background agents"), mk("1.2.0-rc1")], NOW)
+        self.assertEqual(ranked[0].id, "v2.4.0: background agents")
+        self.assertTrue(rank.is_prerelease("Release 0.176.0-alpha.10.1"))
+        self.assertFalse(rank.is_prerelease("Introducing Gemini 4 Developer tools"))
+
+    def test_page_limits_one_source(self):
+        many = [Story(f"c{i}", [Item("Codex", 1, f"https://c/{i}", f"r{i}")], score=10 - i * 0.1) for i in range(6)]
+        other = [Story("g", [Item("GitHub", 1, "https://g", "g")], score=1.0)]
+        page = feed.next_page(many + other, set(), size=3, per_source=2)
+        self.assertEqual([s.id for s in page.stories], ["c0", "c1", "g"])
+        self.assertTrue(page.has_more)
 
 
 class Bot(unittest.TestCase):
