@@ -44,8 +44,31 @@ def _date(value: str | None) -> datetime | None:
         return None
 
 
+_BAD_XML_CHARS = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_BARE_AMP = re.compile(rb"&(?!(?:[a-zA-Z][a-zA-Z0-9]{1,31}|#[0-9]{1,7}|#x[0-9a-fA-F]{1,6});)")
+_HTML_ENTITY = re.compile(rb"&([a-zA-Z][a-zA-Z0-9]{1,31});")
+_XML_ENTITIES = {b"amp", b"lt", b"gt", b"quot", b"apos"}
+
+
+def _repair_xml(data: bytes) -> bytes:
+    """Чинит типичные поломки лент: управляющие символы, голые &, HTML-сущности вроде &nbsp;."""
+    data = _BAD_XML_CHARS.sub(b"", data.lstrip(b"\xef\xbb\xbf \r\n\t"))
+    data = _BARE_AMP.sub(b"&amp;", data)
+
+    def entity(m: re.Match) -> bytes:
+        name = m.group(1)
+        if name in _XML_ENTITIES:
+            return m.group(0)
+        ch = html.unescape("&" + name.decode() + ";")
+        return ch.encode() if not ch.startswith("&") else b"&amp;" + name + b";"
+    return _HTML_ENTITY.sub(entity, data)
+
+
 def parse_feed(data: bytes, source: str, tier: int, lang: str = "en") -> list[Item]:
-    root = ET.fromstring(data)
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError:
+        root = ET.fromstring(_repair_xml(data))
     items: list[Item] = []
     for node in root.iter("item"):  # RSS 2.0
         items.append(Item(
