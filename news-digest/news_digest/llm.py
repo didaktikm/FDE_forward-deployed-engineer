@@ -5,10 +5,24 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
+import urllib.error
 import urllib.request
 
 from .model import CATEGORIES, Story
+
+log = logging.getLogger("news_digest.llm")
+_SECRETISH = re.compile(r"(sk-|Bearer\s+)[A-Za-z0-9._-]+")
+
+
+class LLMError(RuntimeError):
+    """Ошибка endpoint с кодом и коротким телом ответа (без ключа) — для логов и диагностики."""
+
+    def __init__(self, status: int, body: str) -> None:
+        self.status = status
+        super().__init__(f"HTTP {status}: {_SECRETISH.sub('***', body)[:300]}")
 
 TRIAGE_PROMPT = """Ты редактор ежедневного русскоязычного дайджеста новостей ИИ для инженера.
 Читатель ценит: новые модели и их возможности, API и цены, инструменты разработчика, агентов,
@@ -39,8 +53,16 @@ class LLM:
         req = urllib.request.Request(
             f"{self.base_url}/chat/completions", data=json.dumps(body).encode(),
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310
-            return json.load(resp)["choices"][0]["message"]["content"]
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310
+                data = json.load(resp)
+        except urllib.error.HTTPError as exc:
+            body = exc.read(2000).decode("utf-8", "replace") if exc.fp else ""
+            # Не все OpenAI-совместимые endpoint знают response_format: повтор без него.
+            if json_mode and exc.code in (400, 422):
+                return self.chat(model, system, user, json_mode=False)
+            raise LLMError(exc.code, body) from None
+        return data["choices"][0]["message"]["content"]
 
     def triage(self, story: Story) -> None:
         p = story.primary
@@ -61,6 +83,13 @@ def apply_triage(story: Story, raw: str) -> None:
     try:
         data = json.loads(raw)
     except (TypeError, ValueError):
+        # Без JSON-режима модель может обернуть ответ в ```json ... ``` или текст.
+        m = re.search(r"\{.*\}", raw or "", re.S)
+        try:
+            data = json.loads(m.group(0)) if m else None
+        except ValueError:
+            data = None
+    if not isinstance(data, dict):
         return
     if data.get("category") in CATEGORIES:
         story.category = data["category"]
