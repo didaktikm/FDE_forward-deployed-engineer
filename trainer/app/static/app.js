@@ -106,7 +106,9 @@
     setNav('home');
     const name = getName();
     const levels = ['junior', 'senior', 'power'].filter((l) => meta.levels[l]);
-    const total = meta.topics.reduce((s, t) => s + t.questions, 0);
+    const mainTopics = meta.topics.filter((t) => !t.optional);
+    const total = mainTopics.reduce((s, t) => s + t.questions, 0);
+    const expert = meta.topics.filter((t) => t.optional).reduce((s, t) => s + t.questions, 0);
     app.innerHTML = `
       <section class="trainer-hero">
         <div class="wrap">
@@ -116,7 +118,8 @@
           <p class="lead">Для всех, кто работает с Claude: руководителей, аналитиков, авторов агентов и ботов, инженеров. Начинаем с того, что нужно каждому, дальше — права, автоматизация и безопасность. Каждый ответ разобран и сверен с официальной документацией Anthropic.</p>
           <ul class="hero-facts">
             <li><strong>${total}</strong> ${plural(total, 'вопрос', 'вопроса', 'вопросов')}</li>
-            <li><strong>${meta.topics.length}</strong> ${plural(meta.topics.length, 'тема', 'темы', 'тем')}</li>
+            <li><strong>${mainTopics.length}</strong> ${plural(mainTopics.length, 'тема', 'темы', 'тем')}</li>
+            ${expert ? `<li><strong>+${expert}</strong> ${plural(expert, 'задача', 'задачи', 'задач')} для экспертов</li>` : ''}
             <li>грейды <strong>Пользователь → Архитектор</strong></li>
           </ul>
         </div>
@@ -125,7 +128,7 @@
         <div class="wrap setup-grid">
           <form class="panel panel-accent" id="setup" novalidate>
             <h2>Новая попытка</h2>
-            <p>Вопросы идут от простых к сложным. Прогресс сохраняется после каждого ответа: можно закрыть и продолжить позже, в том числе с другого устройства под тем же именем.</p>
+            <p>Вопросы идут от простых к сложным. Прогресс сохраняется после каждого ответа: можно закрыть и продолжить позже, в том числе с другого устройства под тем же ником.</p>
             <div class="field">
               <label class="field-label" for="name">Уникальный ник</label>
               <input class="text-input" id="name" name="name" maxlength="60" autocomplete="nickname" required value="${esc(name)}" placeholder="например, ivan.petrov.spb" aria-describedby="name-hint" />
@@ -165,7 +168,7 @@
           <aside>
             <div class="panel panel-signal" id="profile">
               <h2>Ваш профиль</h2>
-              <p>${name ? 'Загружаем…' : 'Введите имя и пройдите первую попытку: здесь появятся грейд, освоенные темы и достижения.'}</p>
+              <p>${name ? 'Загружаем…' : 'Введите ник и пройдите первую попытку: здесь появятся грейд, освоенные темы и достижения.'}</p>
             </div>
             <div class="panel">
               <h2>Как считается</h2>
@@ -196,7 +199,7 @@
       const err = document.getElementById('setup-error');
       const fd = new FormData(form);
       const n = String(fd.get('name') || '').trim();
-      if (!n) { err.textContent = 'Укажите имя: по нему сохраняется прогресс.'; form.name.focus(); return; }
+      if (!n) { err.textContent = 'Укажите ник: по нему сохраняется прогресс.'; form.name.focus(); return; }
       const lv = fd.getAll('level');
       if (!lv.length) { err.textContent = 'Выберите хотя бы одну сложность.'; return; }
       setName(n);

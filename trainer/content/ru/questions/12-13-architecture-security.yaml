@@ -97,7 +97,7 @@ questions:
       d: "Требует прав администратора"
     a: b
     e: |
-      У `permissions.deny` есть архитектурные ограничения: содержимое файла может попасть в контекст через внутренние «системные напоминания» раньше, чем применится проверка прав инструмента (задокументировано в GitHub-issue #4160). Вывод: эшелонированная защита, а секреты храните вне каталога проекта.
+      У `permissions.deny` есть архитектурные ограничения: содержимое файла может попасть в контекст через внутренние «системные напоминания» раньше, чем применится проверка прав инструмента (об этом сообщалось в issue #4160 репозитория anthropics/claude-code). Вывод: эшелонированная защита, а секреты храните вне каталога проекта.
     ref: "guide/security/security-hardening.md#known-security-gaps"
 
   - id: "13-004"
@@ -125,7 +125,7 @@ questions:
       d: "Только хуки `UserPromptSubmit`"
     a: b
     e: |
-      Рекомендуемый набор: `PreToolUse` → `dangerous-actions-blocker.sh` для Bash, `prompt-injection-detector.sh` и `unicode-injection-scanner.sh` для Edit/Write; `PostToolUse` → `output-secrets-scanner.sh` для Bash; `SessionStart` → `mcp-config-integrity.sh`. Несколько слоёв вместо одной точки отказа. Шаблоны лежат в `examples/hooks/` репозитория.
+      Рекомендуемый набор: `PreToolUse` → `dangerous-actions-blocker.sh` для Bash, `prompt-injection-detector.sh` и `unicode-injection-scanner.sh` для Edit/Write; `PostToolUse` → `output-secrets-scanner.sh` для Bash; `SessionStart` → `mcp-config-integrity.sh`. Несколько слоёв вместо одной точки отказа. Шаблоны лежат в `examples/hooks/` репозитория Claude Code Ultimate Guide.
     ref: "guide/security/security-hardening.md#23-hook-stack-setup"
 
   - id: "13-009"

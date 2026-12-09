@@ -61,7 +61,7 @@ class ApiTest(unittest.TestCase):
         self.assertIsNone(self.call("/trainer/api/profile?name=resume-me")["open_attempt"])
         q0, q1 = att["questions"][0], att["questions"][1]
         self.call(f"/trainer/api/attempts/{att['attempt_id']}/answer", {"question_id": q0["id"], "choice": self.correct_key(q0["id"])})
-        self.call(f"/trainer/api/attempts/{att['attempt_id']}/answer", {"question_id": q1["id"], "choice": "a"})
+        self.call(f"/trainer/api/attempts/{att['attempt_id']}/answer", {"question_id": q1["id"], "choice": "b" if self.correct_key(q1["id"]) == "a" else "a"})
         open_ = self.call("/trainer/api/profile?name=resume-me")["open_attempt"]
         self.assertEqual((open_["id"], open_["answered"], open_["total"]), (att["attempt_id"], 2, 5))
         state = self.call(f"/trainer/api/attempts/{att['attempt_id']}")
