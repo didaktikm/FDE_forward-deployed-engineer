@@ -1,0 +1,21 @@
+---
+// Фото автора, которое открывается во весь экран. Без зависимостей: <dialog>
+// закрывается по Esc сам, по фону и кнопке закрывает скрипт ниже.
+interface Props { src: string; full?: string; alt: string; class: string; eager?: boolean }
+const { src, full = src, alt, class: cls, eager = false } = Astro.props;
+---
+<button type="button" class="zoom-btn" data-zoom={full} aria-label="Открыть фото во весь экран" aria-haspopup="dialog">
+  <img class={cls} src={src} alt={alt} width="800" height="1000" {...(eager ? { fetchpriority: 'high' } : { loading: 'lazy', decoding: 'async' })} />
+</button>
+<dialog class="zoom" aria-label={alt}>
+  <img src="" alt={alt} />
+  <button type="button" class="zoom-x" aria-label="Закрыть просмотр фото">×</button>
+</dialog>
+<script is:inline>
+{
+const btn=document.currentScript.previousElementSibling.previousElementSibling,dlg=btn.nextElementSibling,img=dlg.querySelector('img');
+btn.addEventListener('click',()=>{if(!img.getAttribute('src'))img.src=btn.dataset.zoom;dlg.showModal();document.documentElement.classList.add('zoom-open')});
+dlg.addEventListener('click',e=>{if(e.target!==img)dlg.close()});
+dlg.addEventListener('close',()=>{document.documentElement.classList.remove('zoom-open');btn.focus()});
+}
+</script>

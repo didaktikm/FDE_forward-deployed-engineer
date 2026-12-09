@@ -594,3 +594,16 @@ h3 { font-size: 19px; line-height: 1.3; }
 .pf-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--amb); }
 .pf-by b { font: 700 clamp(20px, 2vw, 24px)/1.2 var(--cond); color: var(--ink); }
 .pf-by span { font: 500 14px var(--mono); color: var(--sand); letter-spacing: .02em; }
+
+/* Фото автора: кнопка открывает просмотр во весь экран (PhotoZoom.astro) */
+.zoom-btn { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; border-radius: 20px; }
+.zoom-btn img { display: block; transition: filter .2s; }
+.zoom-btn:hover img { filter: brightness(1.08); }
+@media (max-width: 700px) { .zoom-btn:has(> .ph-img) { max-width: 260px; } .zoom-btn:has(> .pf-photo) { max-width: 300px; } }
+.zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-out; }
+.zoom[open] { display: grid; place-items: center; }
+.zoom::backdrop { background: rgba(10, 10, 9, .92); }
+.zoom img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); width: auto; height: auto; border-radius: 12px; cursor: default; }
+.zoom-x { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 400 28px/1 sans-serif; cursor: pointer; }
+.zoom-x:hover { border-color: var(--amb); }
+.zoom-open { overflow: hidden; }
