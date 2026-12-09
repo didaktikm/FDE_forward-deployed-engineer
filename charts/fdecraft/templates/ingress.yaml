@@ -26,6 +26,16 @@ spec:
     - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
+          {{- if .Values.trainer.enabled }}
+          # Тренажёр: отдельный сервис, префикс без переписывания пути (BASE_PATH=/trainer).
+          - path: /trainer
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "fdecraft.trainerFullname" . }}
+                port:
+                  name: http
+          {{- end }}
           - path: /
             pathType: Prefix
             backend:

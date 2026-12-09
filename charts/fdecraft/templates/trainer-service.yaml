@@ -1,0 +1,16 @@
+{{- if .Values.trainer.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fdecraft.trainerFullname" . }}
+  labels:
+    {{- include "fdecraft.trainerLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "fdecraft.trainerSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+{{- end }}

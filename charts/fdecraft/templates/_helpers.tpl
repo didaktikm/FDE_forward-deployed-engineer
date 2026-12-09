@@ -31,3 +31,20 @@ app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | quote }}
 {{- end -}}
+
+{{- define "fdecraft.trainerFullname" -}}
+{{- printf "%s-trainer" (include "fdecraft.fullname" .) -}}
+{{- end -}}
+
+{{- define "fdecraft.trainerSelectorLabels" -}}
+app.kubernetes.io/name: {{ .Chart.Name }}
+app.kubernetes.io/instance: {{ .Release.Name | quote }}
+app.kubernetes.io/component: trainer
+{{- end -}}
+
+{{- define "fdecraft.trainerLabels" -}}
+{{ include "fdecraft.trainerSelectorLabels" . }}
+app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | quote }}
+{{- end -}}

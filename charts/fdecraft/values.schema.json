@@ -8,18 +8,25 @@
     "imagePullSecrets",
     "site",
     "ingress",
-    "relay"
+    "relay",
+    "trainer"
   ],
   "properties": {
     "images": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "site"
+        "site",
+        "trainer"
       ],
       "properties": {
         "site": {
           "description": "A single image reference with an explicit tag or lowercase SHA-256 digest.",
+          "type": "string",
+          "pattern": "^([a-z0-9]+([.-][a-z0-9]+)*(:[0-9]+)?/)?([a-z0-9]+(([._]|__|-+)[a-z0-9]+)*/)*[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*(:[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}|@sha256:[a-f0-9]{64})$"
+        },
+        "trainer": {
+          "description": "Trainer image reference with an explicit tag or lowercase SHA-256 digest.",
           "type": "string",
           "pattern": "^([a-z0-9]+([.-][a-z0-9]+)*(:[0-9]+)?/)?([a-z0-9]+(([._]|__|-+)[a-z0-9]+)*/)*[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*(:[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}|@sha256:[a-f0-9]{64})$"
         }
@@ -258,6 +265,60 @@
           }
         }
       }
+    },
+    "trainer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "persistence",
+        "resources"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "persistence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "storageClassName"
+          ],
+          "properties": {
+            "size": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?([KMGTPE]i|[kMGTPE])?$"
+            },
+            "storageClassName": {
+              "anyOf": [
+                {
+                  "const": ""
+                },
+                {
+                  "$ref": "#/definitions/dnsName"
+                }
+              ]
+            }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requests",
+            "limits"
+          ],
+          "properties": {
+            "requests": {
+              "$ref": "#/definitions/cpuMemory"
+            },
+            "limits": {
+              "$ref": "#/definitions/cpuMemory"
+            }
+          }
+        }
+      }
     }
   },
   "if": {
@@ -273,6 +334,28 @@
         "properties": {
           "site": {
             "pattern": "@sha256:[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "if": {
+      "properties": {
+        "trainer": {
+          "properties": {
+            "enabled": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "images": {
+          "properties": {
+            "trainer": {
+              "pattern": "@sha256:[a-f0-9]{64}$"
+            }
           }
         }
       }

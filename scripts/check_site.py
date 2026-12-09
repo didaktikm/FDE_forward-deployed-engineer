@@ -47,6 +47,8 @@ def verify(root):
             url = urlsplit(urljoin('/' + src, ref))
             if url.scheme or url.netloc: continue
             to = unquote(url.path).lstrip('/')
+            # /trainer/ is a separate service routed by the Ingress, not part of this build.
+            if to == 'trainer/' or to.startswith('trainer/'): checked += 1; continue
             if not to or to.endswith('/') or (root/to).is_dir():
                 to += 'index.html' if not to or to.endswith('/') else '/index.html'
             assert (root/to).is_file(), (src, ref, to)
