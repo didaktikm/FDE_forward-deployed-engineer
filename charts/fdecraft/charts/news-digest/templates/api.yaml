@@ -1,0 +1,83 @@
+{{- if .Values.enabled }}
+# HTTP API для страницы /news. Только читает базу, Telegram и LLM не трогает.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "news.fullname" . }}-api
+  labels:
+    {{- include "news.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "news.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        {{- include "news.labels" . | nindent 8 }}
+        app.kubernetes.io/component: api
+    spec:
+      {{- include "news.podSecurity" . | nindent 6 }}
+      containers:
+        - name: api
+          image: {{ .Values.image | quote }}
+          args: ["api"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.api.port }}
+          {{- include "news.containerSecurity" . | nindent 10 }}
+          env:
+            - name: LISTEN_ADDR
+              value: {{ printf ":%d" (int .Values.api.port) | quote }}
+            - name: BASE_PATH
+              value: {{ .Values.api.basePath | quote }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "news.dbSecretName" . | quote }}
+                  key: {{ include "news.dbSecretKey" . }}
+          startupProbe:
+            httpGet:
+              path: {{ printf "%s/healthz" .Values.api.basePath }}
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: {{ printf "%s/healthz" .Values.api.basePath }}
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: {{ printf "%s/healthz" .Values.api.basePath }}
+              port: http
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "news.fullname" . }}-api
+  labels:
+    {{- include "news.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "news.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+{{- end }}

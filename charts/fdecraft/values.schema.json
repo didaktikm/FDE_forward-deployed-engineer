@@ -319,6 +319,14 @@
           }
         }
       }
+    },
+    "news-digest": {
+      "description": "Values of the news-digest subchart; validated by its own schema.",
+      "type": "object"
+    },
+    "global": {
+      "description": "Helm global values shared with subcharts.",
+      "type": "object"
     }
   },
   "if": {
