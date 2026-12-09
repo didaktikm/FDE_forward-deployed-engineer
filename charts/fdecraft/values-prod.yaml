@@ -21,9 +21,9 @@ trainer:
   # Требует --set-string images.trainer=<repository>@sha256:<digest> (CI делает это сам).
   enabled: true
 news-digest:
-  # Telegram-бот дайджеста и его Postgres. Включить после первой сборки образа:
-  # Secret fdecraft-news создаётся scripts/create-news-secret.sh, образ CI передаёт по digest.
-  enabled: false
+  # Telegram-бот дайджеста и его Postgres. Secret fdecraft-news создаётся
+  # scripts/create-news-secret.sh (с ключами Postgres), образ CI передаёт по digest.
+  enabled: true
   requireDigest: true
   existingSecret: fdecraft-news
   postgres:
