@@ -1,0 +1,279 @@
+questions:
+  - id: "07-001"
+    topic: "07"
+    level: junior
+    q: "Какой код выхода должен вернуть хук, чтобы ЗАБЛОКИРОВАТЬ операцию?"
+    o:
+      a: "0"
+      b: "1"
+      c: "2"
+      d: "255"
+    a: c
+    e: |
+      Коды выхода хука имеют чёткий смысл:
+
+      - **0** — успех, операция выполняется
+      - **2** — блокировка, операция не выполняется
+      - **другие коды** — ошибка: она записывается в журнал, и работа продолжается
+
+      Для хуков безопасности это критично: хук, обнаруживший `rm -rf /`, должен завершиться с `exit 2`.
+    ref: "guide/ultimate-guide.md#exit-codes"
+
+  - id: "07-002"
+    topic: "07"
+    level: junior
+    q: "Какое событие хука срабатывает ДО вызова инструмента?"
+    o:
+      a: "`BeforeToolUse`"
+      b: "`PreToolUse`"
+      c: "`ToolStart`"
+      d: "`OnToolCall`"
+    a: b
+    e: |
+      `PreToolUse` срабатывает перед запуском любого инструмента. Основные события:
+
+      - **PreToolUse** — до выполнения инструмента (идеально для проверок безопасности)
+      - **PostToolUse** — после выполнения (форматирование, журналирование)
+      - **UserPromptSubmit** — когда пользователь отправляет сообщение (обогащение контекста)
+      - **Notification** — когда Claude отправляет уведомление
+      - **SessionStart / SessionEnd** — начало и конец сессии
+      - **Stop** — когда Claude заканчивает ответ
+    ref: "guide/ultimate-guide.md#event-types"
+
+  - id: "07-003"
+    topic: "07"
+    level: senior
+    q: "Как хуки получают входные данные от Claude Code?"
+    o:
+      a: "Как аргументы командной строки"
+      b: "Как JSON на stdin"
+      c: "Как переменные окружения"
+      d: "Из временного файла"
+    a: b
+    e: |
+      Хук получает JSON с данными о событии на стандартный вход (stdin). Пример:
+
+      ```json
+      {
+        "tool_name": "Bash",
+        "tool_input": {"command": "git status"},
+        "session_id": "abc123",
+        "cwd": "/project"
+      }
+      ```
+
+      Обычно его читают так: `INPUT=$(cat)`, а затем разбирают с помощью `jq`.
+    ref: "guide/ultimate-guide.md#hook-input-stdin-json"
+
+  - id: "07-004"
+    topic: "07"
+    level: senior
+    q: "Что задаёт поле `matcher` при регистрации хука в `settings.json`?"
+    o:
+      a: "Расширения файлов, за которыми надо следить"
+      b: "Регулярное выражение для инструментов, которые запускают хук"
+      c: "Уровни прав пользователей"
+      d: "Требования к формату вывода"
+    a: b
+    e: |
+      `matcher` — регулярное выражение, определяющее, какие инструменты запускают хук:
+
+      ```json
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [{"type": "command", "command": "./hooks/security-check.sh"}]
+      }
+      ```
+
+      Этот хук сработает для инструментов Bash, Edit и Write. Чтобы охватить все инструменты, используйте `.*`.
+    ref: "guide/ultimate-guide.md#configuration-fields"
+
+  - id: "07-007"
+    topic: "07"
+    level: senior
+    q: "Какие команды обычно должен блокировать хук безопасности?"
+    o:
+      a: "`git status`, `npm test`"
+      b: "`rm -rf /`, `sudo rm`, `git push --force origin main`"
+      c: "`cd`, `ls`, `pwd`"
+      d: "`npm install`, `pip install`"
+    a: b
+    e: |
+      Хук безопасности блокирует опасные операции:
+
+      - `rm -rf /` или `rm -rf ~` — уничтожение файловой системы
+      - `sudo rm` — удаление с повышенными правами
+      - `git push --force origin main` — принудительный push в защищённую ветку
+      - `npm publish` — случайная публикация пакета
+      - `> /dev/sda` или `dd if=` — прямая запись на диск
+
+      Безопасные команды вроде `git status`, `npm test`, `ls` нужно пропускать.
+    ref: "guide/ultimate-guide.md#recommended-security-rules"
+
+  - id: "07-011"
+    topic: "07"
+    level: power
+    q: "Как протестировать хук безопасности перед внедрением?"
+    o:
+      a: "Запустить Claude Code и надеяться, что всё сработает"
+      b: "Подать тестовый JSON на вход скрипта хука и проверить код выхода"
+      c: "Выкатить в прод и наблюдать"
+      d: "Хуки безопасности нельзя протестировать"
+    a: b
+    e: |
+      Подайте JSON на вход и проверьте код выхода:
+
+      ```bash
+      # Опасная команда
+      echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}}' | ./hooks/security-blocker.sh
+      echo "Exit code: $?"  # ожидается 2
+
+      # Безопасная команда
+      echo '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | ./hooks/security-blocker.sh
+      echo "Exit code: $?"  # ожидается 0
+      ```
+
+      Так вы убедитесь, что хук действительно блокирует опасные команды, ещё до внедрения.
+    ref: "guide/ultimate-guide.md#testing-security-hooks"
+
+  - id: "07-014"
+    topic: "07"
+    level: senior
+    q: "В каких единицах задаётся поле `timeout` при регистрации хука?"
+    o:
+      a: "В миллисекундах"
+      b: "В секундах"
+      c: "В минутах"
+      d: "В токенах"
+    a: b
+    e: |
+      `timeout` — число секунд, после которого Claude Code прервёт хук:
+
+      ```json
+      {"type": "command", "command": ".claude/hooks/security-check.sh", "timeout": 10}
+      ```
+
+      Это не даёт хуку блокировать работу бесконечно. Если поле не задано, для command-хуков действует 600 секунд, для prompt-хуков 30, для agent-хуков 60. Значение 5000 означает 5000 секунд, а не 5.
+    ref: "guide/ultimate-guide.md#hook-registration-settingsjson"
+
+  - id: "07-015"
+    topic: "07"
+    level: senior
+    q: "Какой параметр конфигурации делает хук асинхронным (v2.1.0+)?"
+    o:
+      a: "`background: true`"
+      b: "`async: true`"
+      c: "`nonblocking: true`"
+      d: "`mode: async`"
+    a: b
+    e: |
+      Начиная с версии 2.1.0 хукам можно указать `async: true`. Тогда хук запускается, не блокируя работу Claude. Это удобно для журналирования, уведомлений и аналитики, когда ждать результата не нужно.
+    ref: "guide/ultimate-guide.md#hook-execution-model-v210"
+
+  - id: "07-025"
+    topic: "07"
+    level: senior
+    q: "Каков таймаут command-хука по умолчанию для большинства событий, если поле `timeout` не задано?"
+    o:
+      a: "5 секунд"
+      b: "30 секунд"
+      c: "60 секунд"
+      d: "600 секунд"
+    a: d
+    e: |
+      Для command-, http- и mcp_tool-хуков по умолчанию 600 секунд, для prompt-хуков 30, для agent-хуков 60. У некоторых событий значения меньше: например, `UserPromptSubmit` (30 секунд для command-хуков) и `SessionEnd` (1,5 секунды). Явно задавайте `timeout` для хуков, которые должны быстро завершаться с ошибкой, например для проверки безопасности перед каждым вызовом инструмента.
+    ref: "guide/ultimate-guide.md#hook-registration-settingsjson"
+
+  - id: "07-027"
+    topic: "07"
+    level: senior
+    q: "Несколько хуков `PreToolUse` вернули разные решения о правах (v2.1.89+). Каков порядок приоритета (от высшего к низшему)?"
+    o:
+      a: "`allow` > `ask` > `defer` > `deny`"
+      b: "`deny` > `ask` > `defer` > `allow`"
+      c: "`deny` > `defer` > `ask` > `allow`"
+      d: "`ask` > `deny` > `defer` > `allow`"
+    a: c
+    e: |
+      Начиная с версии 2.1.89 разные значения `permissionDecision` разрешаются так: `deny` > `defer` > `ask` > `allow`. Побеждает самое строгое решение. Один хук с `deny` блокирует инструмент, даже если остальные разрешают, а `defer` (пауза для внешнего одобрения) важнее `ask` (интерактивный запрос). Проектируйте цепочки хуков с учётом этого, чтобы хуки безопасности всегда могли перекрыть разрешающие.
+    ref: "guide/ultimate-guide.md#hook-output"
+
+  - id: "08-005"
+    topic: "08"
+    level: junior
+    q: "Где находится глобальная конфигурация MCP?"
+    o:
+      a: "`~/.mcp/config.json`"
+      b: "`~/.claude.json`"
+      c: "`/etc/claude/mcp.json`"
+      d: "`~/.config/claude/mcp.json`"
+    a: b
+    e: |
+      Глобальная (пользовательская) конфигурация MCP хранится в `~/.claude.json` в поле `mcpServers`. Проектная — в файле `.mcp.json` в корне проекта, им делятся с командой. Пути вроде `~/.claude/mcp.json` или `~/.claude/config/mcp.json` Claude Code НЕ читает. Обычно серверы регистрируют командой `claude mcp add`.
+    ref: "guide/ultimate-guide.md#mcp-configuration-location"
+
+  - id: "08-008"
+    topic: "08"
+    level: junior
+    q: "Какая переменная в конфигурации MCP указывает на путь текущего проекта?"
+    o:
+      a: "`${projectPath}`"
+      b: "`${CLAUDE_PROJECT_DIR}`"
+      c: "`${cwd}`"
+      d: "`${PROJECT_DIR}`"
+    a: b
+    e: |
+      `${CLAUDE_PROJECT_DIR}` раскрывается в абсолютный путь к корню проекта и автоматически передаётся в окружение MCP-серверов типа stdio. Подстановка устроена как в оболочке: `${VAR}` и `${VAR:-default}`. Конструкции `${workspaceFolder}` и `${env:VAR_NAME}` — соглашения VS Code, Claude Code их не поддерживает.
+
+      ```json
+      "env": {"PROJECT_PATH": "${CLAUDE_PROJECT_DIR}"}
+      ```
+    ref: "guide/ultimate-guide.md#variable-substitution"
+
+  - id: "08-010"
+    topic: "08"
+    level: power
+    q: "Чем плагин отличается от MCP-сервера в Claude Code?"
+    o:
+      a: "Плагины быстрее"
+      b: "Плагины упаковывают рабочие процессы для Claude, а MCP-серверы добавляют возможности внешних инструментов"
+      c: "Это одно и то же"
+      d: "MCP-серверы для новичков, плагины для экспертов"
+    a: b
+    e: |
+      Простое правило: **плагин** меняет то, «как думает» Claude (новые рабочие процессы, специализированные агенты), а **MCP-сервер** добавляет то, «что Claude умеет делать» (новые инструменты, внешние системы). Плагин объединяет агентов, навыки и конфигурацию в устанавливаемый модуль и ставится командой `claude plugin install`. MCP-сервер даёт доступ, например, к базе данных или браузеру и добавляется командой `claude mcp add` или через `.mcp.json`.
+    ref: "guide/ultimate-guide.md#plugin-vs-mcp-server"
+
+  - id: "08-012"
+    topic: "08"
+    level: senior
+    q: "Как добавить MCP-сервер с переменными окружения через CLI?"
+    o:
+      a: "`claude mcp add --env API_KEY=key server`"
+      b: "`claude mcp add -e API_KEY=key my-server -- npx @org/server`"
+      c: "`claude mcp install server --api-key key`"
+      d: "`claude add mcp server -k key`"
+    a: b
+    e: |
+      Переменные окружения передаются флагом `-e`:
+
+      ```bash
+      claude mcp add -e API_KEY=your-key my-server -- npx @org/server
+      ```
+
+      Флаг можно повторять: `claude mcp add -e DATABASE_URL=postgres://... -e DEBUG=true postgres -- npx <postgres-mcp-package>`. Это быстрее, чем править конфигурацию вручную.
+    ref: "guide/ultimate-guide.md#cli-based-mcp-configuration"
+
+  - id: "08-021"
+    topic: "08"
+    level: senior
+    q: "В чём главное различие между официальными серверами `git-mcp` и `github-mcp`?"
+    o:
+      a: "Git MCP для Linux, GitHub MCP для macOS и Windows"
+      b: "Git MCP использует OAuth, GitHub MCP — API-токены"
+      c: "Git MCP — официальный сервер Anthropic (12 локальных инструментов git, без аутентификации); GitHub MCP — официальный сервер GitHub (удалённая платформа, для удалённого режима нужен GitHub Copilot)"
+      d: "Git MCP работает в CI/CD, GitHub MCP — только в интерактивном режиме"
+    a: c
+    e: |
+      `git-mcp` — **официальный сервер Anthropic для Git**: 12 локальных инструментов (log, status, diff, commit и др.) без аутентификации, работает только с локальным репозиторием. `github-mcp` — **официальный сервер GitHub**: подключается к удалённой платформе и требует аутентификации, а для удалённого режима (push, создание PR, issues) нужна подписка GitHub Copilot. Для локальных операций берите `git-mcp`, для интеграции с GitHub — `github-mcp`.
+    ref: "guide/diagrams/05-mcp-ecosystem.md#official-servers"

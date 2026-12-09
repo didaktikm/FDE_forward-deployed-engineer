@@ -16,3 +16,6 @@ __pycache__/
 *.pem
 *.key
 kubeconfig*
+
+# Тренажёр: локальная база
+trainer/data/

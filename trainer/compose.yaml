@@ -1,0 +1,18 @@
+# Локальный запуск тренажёра отдельно от сайта: docker compose up --build -d
+# Откройте http://127.0.0.1:${TRAINER_PORT:-8090}/trainer/
+services:
+  trainer:
+    image: fdecraft-trainer:local
+    build: .
+    ports:
+      - "127.0.0.1:${TRAINER_PORT:-8090}:8080"
+    volumes:
+      - trainer-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    restart: unless-stopped
+volumes:
+  trainer-data:
