@@ -124,7 +124,7 @@ unset TG_TOKEN TG_CHAT
 
 Модели и endpoint задаются в `news-digest.llm` (`jun/ext/gpt-6.2-sol` для триажа и тезисов, `jun/ext/gpt-6.2-astra` для перевода, `https://agents.ai.atechlab.ru/v1`).
 
-**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `TELEGRAM_BOT_TOKEN`, `ALLOWED_CHAT_IDS`, `LLM_API_KEY`, `TG_API_ID`, `TG_API_HASH`, `TELETHON_SESSION`. Значения хранятся в GitHub Environment secrets и до `helm upgrade` записываются в кластер так, чтобы не попасть ни в values, ни в историю Helm, ни в лог:
+**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `TELEGRAM_BOT_TOKEN`, `ALLOWED_CHAT_IDS`, `LLM_API_KEY`, `TG_API_ID`, `TG_API_HASH`, `TELETHON_SESSION`. Создать или обновить вручную: `bash scripts/create-news-secret.sh` (интерактивный ввод без эха, проверка формата и токена бота). Значения также хранятся в GitHub Environment secrets и до `helm upgrade` записываются в кластер так, чтобы не попасть ни в values, ни в историю Helm, ни в лог:
 
 ```sh
 kubectl -n fdecraft create secret generic fdecraft-news \
