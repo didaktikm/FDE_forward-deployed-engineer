@@ -127,8 +127,10 @@
             <h2>Новая попытка</h2>
             <p>Вопросы идут от простых к сложным. Прогресс сохраняется после каждого ответа: можно закрыть и продолжить позже, в том числе с другого устройства под тем же именем.</p>
             <div class="field">
-              <label class="field-label" for="name">Имя или ник</label>
-              <input class="text-input" id="name" name="name" maxlength="60" autocomplete="nickname" required value="${esc(name)}" placeholder="например, a.petrov" />
+              <label class="field-label" for="name">Уникальный ник</label>
+              <input class="text-input" id="name" name="name" maxlength="60" autocomplete="nickname" required value="${esc(name)}" placeholder="например, ivan.petrov.spb" aria-describedby="name-hint" />
+              <span class="field-hint" id="name-hint">Прогресс хранится по нику. Под одинаковым ником, например «Иван», двое людей получат общий прогресс, поэтому выберите ник, который вряд ли повторится, и вводите его же на других устройствах.</span>
+              <span class="field-warn" id="name-warn" role="status"></span>
             </div>
             <fieldset class="field">
               <legend class="field-label">Режим</legend>
@@ -143,9 +145,14 @@
             </fieldset>
             <fieldset class="field">
               <legend class="field-label">Темы</legend>
-              <span class="field-hint">Ничего не выбрано — значит, все темы. <button type="button" class="link-btn" data-act="topics-none">Сбросить</button></span>
-              <div class="chips">${meta.topics.map((t) => `<label class="chip"><input type="checkbox" name="topic" value="${t.id}"><span>${esc(t.title)} <small>${t.questions}</small></span></label>`).join('')}</div>
+              <span class="field-hint">Ничего не выбрано — значит, все темы основного курса. <button type="button" class="link-btn" data-act="topics-none">Сбросить</button></span>
+              <div class="chips">${meta.topics.filter((t) => !t.optional).map((t) => `<label class="chip"><input type="checkbox" name="topic" value="${t.id}"><span>${esc(t.title)} <small>${t.questions}</small></span></label>`).join('')}</div>
             </fieldset>
+            ${meta.topics.filter((t) => t.optional).map((t) => `
+            <fieldset class="field">
+              <legend class="field-label">Экспертная секция · по желанию</legend>
+              <label class="chip chip-wide"><input type="checkbox" name="topic" value="${t.id}"><span><strong>${esc(t.title)} · ${t.questions}</strong><em>Задачи для программистов и людей с математическим образованием: вероятности, теория информации, алгоритмы, вычислимость. В обычные попытки не входят; отметьте, чтобы добавить.</em></span></label>
+            </fieldset>`).join('')}
             <fieldset class="field">
               <legend class="field-label">Длина</legend>
               <div class="chips">${[10, 20, 40].map((n, i) => `<label class="chip"><input type="radio" name="count" value="${n}" ${i === 1 ? 'checked' : ''}><span>${n}</span></label>`).join('')}<label class="chip"><input type="radio" name="count" value="200"><span>Все</span></label></div>
@@ -173,6 +180,16 @@
         </div>
       </section>`;
     const form = document.getElementById('setup');
+    form.name.addEventListener('change', async () => {
+      const n = form.name.value.trim();
+      const warn = document.getElementById('name-warn');
+      warn.textContent = '';
+      if (!n || n === getName()) return;
+      try {
+        const p = await api(`api/profile?name=${encodeURIComponent(n)}`);
+        if (p.attempts || p.open_attempt || p.xp) warn.textContent = `Ник «${n}» уже занят: под ним есть прогресс (${p.xp} XP). Если это вы, продолжайте. Если нет, выберите другой ник.`;
+      } catch { /* необязательно */ }
+    });
     form.querySelector('[data-act="topics-none"]').addEventListener('click', () => form.querySelectorAll('input[name="topic"]').forEach((i) => { i.checked = false; }));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

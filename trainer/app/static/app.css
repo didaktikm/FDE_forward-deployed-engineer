@@ -326,3 +326,10 @@ details .md { color: #e9dfcc; font-size: 15px; }
 .feedback { scroll-margin-top: 110px; }
 button, a, .chip { -webkit-tap-highlight-color: transparent; }
 .option code, .question-text code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.field-warn { display: block; margin-top: 8px; color: var(--amb2); font-size: 14.5px; }
+.field-warn:empty { display: none; }
+.chip-wide { display: block; width: 100%; }
+.chip-wide span { display: grid; gap: 4px; }
+.chip-wide em { font-style: normal; color: var(--mute); font-size: 14px; }
+#name-hint { margin: 8px 0 0; max-width: 60ch; }
+.chip-wide strong { color: var(--ink); font-size: 16px; }

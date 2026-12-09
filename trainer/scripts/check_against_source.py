@@ -41,7 +41,7 @@ def main() -> int:
     for q in ru["questions"]:
         s = src.get(q["id"])
         if s is None:
-            if not q["id"].startswith("D-"):
+            if not q["id"].startswith(("D-", "E-")):
                 problems.append(f"{q['id']}: нет в источнике")
             continue
         checked += 1
@@ -57,7 +57,8 @@ def main() -> int:
     for p in problems:
         print("ПРОБЛЕМА:", p, file=sys.stderr)
     print(f"Проверено по источнику: {checked}, по документации (D-*): "
-          f"{sum(q['id'].startswith('D-') for q in ru['questions'])}, проблем: {len(problems)}")
+          f"{sum(q['id'].startswith('D-') for q in ru['questions'])}, экспертных (E-*): "
+          f"{sum(q['id'].startswith('E-') for q in ru['questions'])}, проблем: {len(problems)}")
     return 1 if problems else 0
 
 

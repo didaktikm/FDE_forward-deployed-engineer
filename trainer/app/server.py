@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS topics (
     title TEXT NOT NULL,
     source TEXT NOT NULL,
     notes_json TEXT NOT NULL,
-    ref TEXT NOT NULL
+    ref TEXT NOT NULL,
+    optional INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS questions (
     id TEXT PRIMARY KEY,
@@ -116,12 +117,15 @@ def init_db(content_dir: Path = CONTENT_DIR) -> int:
     content = load_content(content_dir)
     with connect() as conn:
         conn.executescript(SCHEMA)
+        if "optional" not in {r[1] for r in conn.execute("PRAGMA table_info(topics)")}:
+            conn.execute("ALTER TABLE topics ADD COLUMN optional INTEGER NOT NULL DEFAULT 0")
         for pos, t in enumerate(content["topics"]):
             conn.execute(
-                "INSERT INTO topics (id, position, title, source, notes_json, ref) VALUES (?,?,?,?,?,?) "
+                "INSERT INTO topics (id, position, title, source, notes_json, ref, optional) VALUES (?,?,?,?,?,?,?) "
                 "ON CONFLICT(id) DO UPDATE SET position=excluded.position, title=excluded.title, "
-                "source=excluded.source, notes_json=excluded.notes_json, ref=excluded.ref",
-                (t["id"], pos, t["title"], t["source"], json.dumps(t["notes"], ensure_ascii=False), t["ref"]),
+                "source=excluded.source, notes_json=excluded.notes_json, ref=excluded.ref, optional=excluded.optional",
+                (t["id"], pos, t["title"], t["source"], json.dumps(t["notes"], ensure_ascii=False), t["ref"],
+                 int(bool(t.get("optional")))),
             )
         conn.execute("DELETE FROM glossary")
         for pos, g in enumerate(content["glossary"]):
@@ -160,7 +164,7 @@ class ApiError(Exception):
 def api_meta(conn: sqlite3.Connection, _body=None) -> dict:
     topics = []
     for row in conn.execute(
-        "SELECT t.id, t.title, t.source, t.notes_json, t.ref, "
+        "SELECT t.id, t.title, t.source, t.notes_json, t.ref, t.optional, "
         "(SELECT COUNT(*) FROM questions q WHERE q.topic_id = t.id AND q.active = 1) AS n "
         "FROM topics t ORDER BY t.position"
     ):
@@ -174,11 +178,15 @@ def api_meta(conn: sqlite3.Connection, _body=None) -> dict:
                 "notes": json.loads(row["notes_json"]),
                 "guide_url": guide_url(row["ref"]),
                 "questions": row["n"],
+                "optional": bool(row["optional"]),
             }
         )
     levels = {
         r["level"]: r["n"]
-        for r in conn.execute("SELECT level, COUNT(*) AS n FROM questions WHERE active = 1 GROUP BY level")
+        for r in conn.execute(
+            "SELECT level, COUNT(*) AS n FROM questions WHERE active = 1 "
+            "AND topic_id NOT IN (SELECT id FROM topics WHERE optional = 1) GROUP BY level"
+        )
     }
     glossary = [
         {"term": r["term"], "definition": r["definition"]}
@@ -214,6 +222,8 @@ def api_create_attempt(conn: sqlite3.Connection, body: dict) -> dict:
     if topics:
         sql += " AND topic_id IN (%s)" % ",".join("?" * len(topics))
         args += topics
+    else:  # экспертная секция только по явному выбору
+        sql += " AND topic_id NOT IN (SELECT id FROM topics WHERE optional = 1)"
     if levels:
         sql += " AND level IN (%s)" % ",".join("?" * len(levels))
         args += levels
@@ -467,7 +477,7 @@ def api_profile(conn: sqlite3.Connection, name: str) -> dict:
 
     topics = []
     for t in conn.execute(
-        "SELECT t.id, t.title, (SELECT COUNT(*) FROM questions q WHERE q.topic_id = t.id AND q.active = 1) AS n "
+        "SELECT t.id, t.title, t.optional, (SELECT COUNT(*) FROM questions q WHERE q.topic_id = t.id AND q.active = 1) AS n "
         "FROM topics t ORDER BY t.position"
     ):
         if not t["n"]:
@@ -476,7 +486,8 @@ def api_profile(conn: sqlite3.Connection, name: str) -> dict:
         done = len(ids & mastered)
         share = done / t["n"]
         level = next(label for bound, label in MASTERY if share >= bound)
-        topics.append({"id": t["id"], "title": t["title"], "mastered": done, "total": t["n"], "level": level})
+        topics.append({"id": t["id"], "title": t["title"], "mastered": done, "total": t["n"], "level": level,
+                       "optional": bool(t["optional"])})
 
     finished = conn.execute(
         "SELECT id, mode, score, total FROM attempts WHERE name = ? AND finished_at IS NOT NULL", (name,)
@@ -494,7 +505,9 @@ def api_profile(conn: sqlite3.Connection, name: str) -> dict:
             best_streak = max(best_streak, streak)
     by_id = {t["id"]: t for t in topics}
     docs_ids = {r["id"] for r in conn.execute("SELECT id FROM questions WHERE active = 1 AND id LIKE 'D-%'")}
-    total_q = sum(t["total"] for t in topics)
+    main_topics = [t for t in topics if not t["optional"]]
+    total_q = sum(t["total"] for t in main_topics)
+    main_mastered = sum(t["mastered"] for t in main_topics)
 
     def full(tid: str) -> bool:
         t = by_id.get(tid)
@@ -511,14 +524,15 @@ def api_profile(conn: sqlite3.Connection, name: str) -> dict:
         ("pipeline", "Конвейер", "Освоить все вопросы темы «Продвинутые приёмы и CI/CD»", full("09")),
         ("by-the-docs", "Сверено с документацией", "Освоить все вопросы, составленные по официальной документации",
          bool(docs_ids) and docs_ids <= mastered),
-        ("coverage", "Полное покрытие", "Хотя бы «Рабочий уровень» во всех темах",
-         bool(topics) and all(t["mastered"] / t["total"] >= 0.4 for t in topics)),
+        ("coverage", "Полное покрытие", "Хотя бы «Рабочий уровень» во всех темах основного курса",
+         bool(main_topics) and all(t["mastered"] / t["total"] >= 0.4 for t in main_topics)),
+        ("expert", "Высшая лига", "Освоить все задачи экспертной секции", full("99")),
     ]
     return {
         "name": name,
         "xp": xp,
         "grade": _grade(xp),
-        "mastered": len(mastered),
+        "mastered": main_mastered,
         "total": total_q,
         "best_streak": best_streak,
         "attempts": len(finished),

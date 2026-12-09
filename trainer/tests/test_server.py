@@ -75,6 +75,18 @@ class ApiTest(unittest.TestCase):
         self.assertIsNone(self.call("/trainer/api/profile?name=resume-me")["open_attempt"])
         self.call(f"/trainer/api/attempts/{att['attempt_id']}", expect=409)
 
+    def test_expert_section_is_opt_in(self):
+        meta = self.call("/trainer/api/meta")
+        expert = [t for t in meta["topics"] if t["optional"]]
+        self.assertEqual([t["id"] for t in expert], ["99"])
+        main = sum(t["questions"] for t in meta["topics"] if not t["optional"])
+        self.assertEqual(sum(meta["levels"].values()), main)
+        att = self.call("/trainer/api/attempts", {"name": "main-only", "mode": "train", "count": 200})
+        self.assertEqual(len(att["questions"]), main)
+        self.assertNotIn("99", {q["topic"] for q in att["questions"]})
+        att = self.call("/trainer/api/attempts", {"name": "expert", "mode": "train", "topics": ["99"], "count": 200})
+        self.assertEqual({q["topic"] for q in att["questions"]}, {"99"})
+
     def test_static_and_health_under_base_path(self):
         with urllib.request.urlopen(self.base + "/trainer/") as res:
             self.assertIn("Тренажёр", res.read().decode())
