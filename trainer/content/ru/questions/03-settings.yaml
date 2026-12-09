@@ -1,7 +1,7 @@
 questions:
   - id: "03-001"
     topic: "03"
-    level: junior
+    level: senior
     q: "Как Claude Code обрабатывает в одной сессии применимые файлы инструкций: пользовательский (`~/.claude/CLAUDE.md`), проектный (`CLAUDE.md`) и личный (`CLAUDE.local.md`)?"
     o:
       a: "Загружается только самый специфичный файл, остальные игнорируются"
@@ -72,7 +72,7 @@ questions:
 
   - id: "03-011"
     topic: "03"
-    level: junior
+    level: senior
     q: "Что из перечисленного нужно добавить в `.gitignore`?"
     o:
       a: "`/project/CLAUDE.md`"

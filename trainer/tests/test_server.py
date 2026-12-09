@@ -51,6 +51,30 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(sum(t["questions"] for t in meta["topics"]), self.count)
         self.assertTrue(all(t["notes"] for t in meta["topics"]))
 
+    def test_questions_go_from_basic_to_advanced(self):
+        att = self.call("/trainer/api/attempts", {"name": "ramp", "mode": "train", "count": 200})
+        order = [server.LEVELS.index(q["level"]) for q in att["questions"]]
+        self.assertEqual(order, sorted(order))
+
+    def test_resume_unfinished_attempt(self):
+        att = self.call("/trainer/api/attempts", {"name": "resume-me", "mode": "train", "count": 5})
+        self.assertIsNone(self.call("/trainer/api/profile?name=resume-me")["open_attempt"])
+        q0, q1 = att["questions"][0], att["questions"][1]
+        self.call(f"/trainer/api/attempts/{att['attempt_id']}/answer", {"question_id": q0["id"], "choice": self.correct_key(q0["id"])})
+        self.call(f"/trainer/api/attempts/{att['attempt_id']}/answer", {"question_id": q1["id"], "choice": "a"})
+        open_ = self.call("/trainer/api/profile?name=resume-me")["open_attempt"]
+        self.assertEqual((open_["id"], open_["answered"], open_["total"]), (att["attempt_id"], 2, 5))
+        state = self.call(f"/trainer/api/attempts/{att['attempt_id']}")
+        # Same questions, same option order, earlier answers with their review.
+        self.assertEqual(state["questions"], att["questions"])
+        self.assertEqual(set(state["answers"]), {q0["id"], q1["id"]})
+        self.assertTrue(state["answers"][q0["id"]]["is_correct"])
+        self.assertEqual(state["xp"], 10)
+        self.assertIn("explanation", state["answers"][q0["id"]])
+        self.call(f"/trainer/api/attempts/{att['attempt_id']}/finish", {})
+        self.assertIsNone(self.call("/trainer/api/profile?name=resume-me")["open_attempt"])
+        self.call(f"/trainer/api/attempts/{att['attempt_id']}", expect=409)
+
     def test_static_and_health_under_base_path(self):
         with urllib.request.urlopen(self.base + "/trainer/") as res:
             self.assertIn("Тренажёр", res.read().decode())

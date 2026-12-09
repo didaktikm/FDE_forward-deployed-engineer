@@ -1,7 +1,7 @@
 questions:
   - id: "07-001"
     topic: "07"
-    level: junior
+    level: senior
     q: "Какой код выхода должен вернуть хук, чтобы ЗАБЛОКИРОВАТЬ операцию?"
     o:
       a: "0"
@@ -21,7 +21,7 @@ questions:
 
   - id: "07-002"
     topic: "07"
-    level: junior
+    level: senior
     q: "Какое событие хука срабатывает ДО вызова инструмента?"
     o:
       a: "`BeforeToolUse`"
@@ -200,7 +200,7 @@ questions:
 
   - id: "08-005"
     topic: "08"
-    level: junior
+    level: senior
     q: "Где находится глобальная конфигурация MCP?"
     o:
       a: "`~/.mcp/config.json`"
@@ -214,7 +214,7 @@ questions:
 
   - id: "08-008"
     topic: "08"
-    level: junior
+    level: senior
     q: "Какая переменная в конфигурации MCP указывает на путь текущего проекта?"
     o:
       a: "`${projectPath}`"

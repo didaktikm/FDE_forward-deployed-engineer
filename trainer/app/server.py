@@ -217,14 +217,17 @@ def api_create_attempt(conn: sqlite3.Connection, body: dict) -> dict:
     if levels:
         sql += " AND level IN (%s)" % ",".join("?" * len(levels))
         args += levels
-    ids = [r["id"] for r in conn.execute(sql, args)]
+    rows = conn.execute(sql.replace("SELECT id", "SELECT id, level", 1), args).fetchall()
+    ids = [r["id"] for r in rows]
+    level_of = {r["id"]: r["level"] for r in rows}
     if not ids:
         raise ApiError(HTTPStatus.BAD_REQUEST, "По выбранным фильтрам вопросов нет")
-    rng = random.Random()
-    rng.shuffle(ids)
-    ids = ids[:count]
-
     attempt_id = uuid.uuid4().hex
+    random.SystemRandom().shuffle(ids)
+    # От простого к сложному: случайная выборка, затем порядок по уровню.
+    ids = sorted(ids[:count], key=lambda qid: LEVELS.index(level_of[qid]))
+    rng = random.Random(attempt_id)
+
     filters = {"topics": topics, "levels": levels, "count": count}
     conn.execute(
         "INSERT INTO attempts (id, name, mode, filters_json, started_at, total) VALUES (?,?,?,?,?,?)",
@@ -239,6 +242,61 @@ def api_create_attempt(conn: sqlite3.Connection, body: dict) -> dict:
         "mode": mode,
         "questions": [_question_payload(conn, qid, rng) for qid in ids],
     }
+
+
+def api_get_attempt(conn: sqlite3.Connection, attempt_id: str) -> dict:
+    """State of an unfinished attempt, to continue it on any device.
+
+    Options are shuffled with the attempt id as seed, so their order is the same as before.
+    """
+    attempt = _get_attempt(conn, attempt_id)
+    if attempt["finished_at"]:
+        raise ApiError(HTTPStatus.CONFLICT, "Попытка уже завершена")
+    ids = [r["question_id"] for r in conn.execute(
+        "SELECT question_id FROM attempt_questions WHERE attempt_id = ? ORDER BY position", (attempt_id,))]
+    rng = random.Random(attempt_id)
+    answers = {}
+    xp = 0
+    for r in conn.execute(
+        "SELECT a.question_id, a.choice, a.is_correct FROM answers a WHERE a.attempt_id = ? ORDER BY a.answered_at",
+        (attempt_id,),
+    ):
+        item = {"choice": r["choice"]}
+        if attempt["mode"] == "train":
+            item.update({"is_correct": bool(r["is_correct"]), **_review(conn, r["question_id"])})
+            if r["is_correct"]:
+                xp += XP_PRACTICE if _mastered_elsewhere(conn, attempt, r["question_id"]) else XP_MASTERED
+        answers[r["question_id"]] = item
+    return {
+        "xp": xp,
+        "attempt_id": attempt_id,
+        "name": attempt["name"],
+        "mode": attempt["mode"],
+        "questions": [_question_payload(conn, qid, rng) for qid in ids],
+        "answers": answers,
+    }
+
+
+def _open_attempt(conn: sqlite3.Connection, name: str) -> dict | None:
+    row = conn.execute(
+        "SELECT t.id, t.mode, t.total, (SELECT COUNT(*) FROM answers a WHERE a.attempt_id = t.id) AS answered "
+        "FROM attempts t WHERE t.name = ? AND t.finished_at IS NULL "
+        "AND EXISTS (SELECT 1 FROM answers a WHERE a.attempt_id = t.id) ORDER BY t.started_at DESC LIMIT 1",
+        (name,),
+    ).fetchone()
+    if row is None:
+        return None
+    return {"id": row["id"], "mode": row["mode"], "answered": row["answered"], "total": row["total"]}
+
+
+def _mastered_elsewhere(conn: sqlite3.Connection, attempt: sqlite3.Row, qid: str) -> bool:
+    """Whether the latest answer to qid in another attempt of the same name was correct."""
+    previous = conn.execute(
+        "SELECT a.is_correct FROM answers a JOIN attempts t ON t.id = a.attempt_id "
+        "WHERE t.name = ? AND a.question_id = ? AND a.attempt_id <> ? ORDER BY a.answered_at DESC LIMIT 1",
+        (attempt["name"], qid, attempt["id"]),
+    ).fetchone()
+    return bool(previous and previous["is_correct"])
 
 
 def _get_attempt(conn: sqlite3.Connection, attempt_id: str) -> sqlite3.Row:
@@ -273,12 +331,7 @@ def api_answer(conn: sqlite3.Connection, attempt_id: str, body: dict) -> dict:
         raise ApiError(HTTPStatus.BAD_REQUEST, "Нет такого варианта ответа")
     review = _review(conn, qid)
     is_correct = int(choice == review["correct"])
-    previous = conn.execute(
-        "SELECT a.is_correct FROM answers a JOIN attempts t ON t.id = a.attempt_id "
-        "WHERE t.name = ? AND a.question_id = ? AND a.attempt_id <> ? ORDER BY a.answered_at DESC LIMIT 1",
-        (attempt["name"], qid, attempt_id),
-    ).fetchone()
-    already_mastered = bool(previous and previous["is_correct"])
+    already_mastered = _mastered_elsewhere(conn, attempt, qid)
     xp_gain = (XP_PRACTICE if already_mastered else XP_MASTERED) if is_correct else 0
     if attempt["mode"] == "train" and conn.execute(
         "SELECT 1 FROM answers WHERE attempt_id = ? AND question_id = ?", (attempt_id, qid)
@@ -367,11 +420,11 @@ def api_stats(conn: sqlite3.Connection, _body=None) -> dict:
 
 
 GRADES = [  # (порог XP, грейд)
-    (0, "Junior"),
-    (250, "Middle"),
-    (550, "Senior"),
-    (850, "Staff"),
-    (950, "Principal"),
+    (0, "Пользователь"),
+    (250, "Практик"),
+    (550, "Специалист"),
+    (850, "Эксперт"),
+    (950, "Архитектор"),
 ]
 MASTERY = [(0.9, "Экспертиза"), (0.7, "Уверенно"), (0.4, "Рабочий уровень"), (0.0, "Знакомство")]
 XP_MASTERED = 10  # вопрос, на который последний ответ верный
@@ -452,6 +505,7 @@ def api_profile(conn: sqlite3.Connection, name: str) -> dict:
         ("streak-10", "Без отката", "10 верных ответов подряд в одной попытке", best_streak >= 10),
         ("clean-exam", "Чистый экзамен", "Экзамен от 10 вопросов без единой ошибки",
          any(a["mode"] == "exam" and a["total"] >= 10 and a["score"] == a["total"] for a in finished)),
+        ("basics", "Фундамент", "Освоить все вопросы темы «Claude в работе: основы»", full("00")),
         ("hooks", "Хуки под контролем", "Освоить все вопросы темы «Хуки»", full("07")),
         ("perimeter", "Периметр", "Освоить все вопросы темы «Безопасность»", full("13")),
         ("pipeline", "Конвейер", "Освоить все вопросы темы «Продвинутые приёмы и CI/CD»", full("09")),
@@ -468,6 +522,7 @@ def api_profile(conn: sqlite3.Connection, name: str) -> dict:
         "total": total_q,
         "best_streak": best_streak,
         "attempts": len(finished),
+        "open_attempt": _open_attempt(conn, name),
         "topics": topics,
         "achievements": [
             {"id": a, "title": ti, "description": d, "earned": e} for a, ti, d, e in achievements
@@ -480,6 +535,7 @@ ROUTES = [
     ("GET", re.compile(r"^/api/meta$"), lambda c, m, b: api_meta(c)),
     ("GET", re.compile(r"^/api/stats$"), lambda c, m, b: api_stats(c)),
     ("POST", re.compile(r"^/api/attempts$"), lambda c, m, b: api_create_attempt(c, b)),
+    ("GET", re.compile(r"^/api/attempts/([0-9a-f]{32})$"), lambda c, m, b: api_get_attempt(c, m.group(1))),
     ("POST", re.compile(r"^/api/attempts/([0-9a-f]{32})/answer$"), lambda c, m, b: api_answer(c, m.group(1), b)),
     ("POST", re.compile(r"^/api/attempts/([0-9a-f]{32})/finish$"), lambda c, m, b: api_finish(c, m.group(1))),
 ]

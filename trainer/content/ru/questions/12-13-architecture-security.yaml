@@ -74,7 +74,7 @@ questions:
 
   - id: "13-001"
     topic: "13"
-    level: senior
+    level: junior
     q: "Что такое атака MCP Rug Pull?"
     o:
       a: "MCP-сервер внезапно падает"

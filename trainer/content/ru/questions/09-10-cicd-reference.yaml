@@ -24,7 +24,7 @@ questions:
 
   - id: "09-004"
     topic: "09"
-    level: junior
+    level: senior
     q: "Как передать содержимое в Claude Code через конвейер вместе с промптом?"
     o:
       a: "`claude | cat file.txt -p 'analyze'`"

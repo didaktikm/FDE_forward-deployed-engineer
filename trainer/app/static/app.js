@@ -65,7 +65,7 @@
       if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
-  function focusMain() { const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  function focusMain() { const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 
   // ---------- профиль навыков ----------
   function gradeBlock(p) {
@@ -110,13 +110,14 @@
     app.innerHTML = `
       <section class="trainer-hero">
         <div class="wrap">
-          <p class="eyebrow">Тренажёр · Claude Code в эксплуатации</p>
-          <h1>Права, хуки, MCP и CI без иллюзий</h1>
-          <p class="lead">Вопросы для инженеров, которые пускают агента в репозитории и конвейеры. Каждый ответ разобран и сверен с официальной документацией Anthropic.</p>
+          <div id="resume"></div>
+          <p class="eyebrow">Тренажёр · Claude Code на практике</p>
+          <h1>Claude Code без иллюзий</h1>
+          <p class="lead">Для всех, кто работает с Claude: руководителей, аналитиков, авторов агентов и ботов, инженеров. Начинаем с того, что нужно каждому, дальше — права, автоматизация и безопасность. Каждый ответ разобран и сверен с официальной документацией Anthropic.</p>
           <ul class="hero-facts">
             <li><strong>${total}</strong> ${plural(total, 'вопрос', 'вопроса', 'вопросов')}</li>
             <li><strong>${meta.topics.length}</strong> ${plural(meta.topics.length, 'тема', 'темы', 'тем')}</li>
-            <li>грейды <strong>Junior → Principal</strong></li>
+            <li>грейды <strong>Пользователь → Архитектор</strong></li>
           </ul>
         </div>
       </section>
@@ -124,7 +125,7 @@
         <div class="wrap setup-grid">
           <form class="panel panel-accent" id="setup" novalidate>
             <h2>Новая попытка</h2>
-            <p>Выберите темы и режим. Прогресс копится по имени между попытками.</p>
+            <p>Вопросы идут от простых к сложным. Прогресс сохраняется после каждого ответа: можно закрыть и продолжить позже, в том числе с другого устройства под тем же именем.</p>
             <div class="field">
               <label class="field-label" for="name">Имя или ник</label>
               <input class="text-input" id="name" name="name" maxlength="60" autocomplete="nickname" required value="${esc(name)}" placeholder="например, a.petrov" />
@@ -193,7 +194,8 @@
       try {
         const p = await api(`api/profile?name=${encodeURIComponent(name)}`);
         const box = document.getElementById('profile');
-        if (box) box.innerHTML = `<h2>${esc(p.name)}</h2>${gradeBlock(p)}${p.attempts ? masteryBars(p) + achievementsBlock(p) : '<p class="empty">Попыток пока нет.</p>'}`;
+        if (box) box.innerHTML = `<h2>${esc(p.name)}</h2>${gradeBlock(p)}${p.attempts ? masteryBars(p) + achievementsBlock(p) : '<p class="empty">Завершённых попыток пока нет.</p>'}`;
+        resumeCard(p);
       } catch { /* профиль не обязателен */ }
     }
   }
@@ -274,6 +276,10 @@
           ${md(res.explanation)}
           ${links ? `<div class="refs">${links}</div>` : ''}
         </div>`;
+      if (window.matchMedia('(max-width: 700px)').matches) {
+        const fb = document.querySelector('#feedback .feedback');
+        if (fb) fb.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
       const hud = app.querySelector('.hud');
       if (hud) hud.innerHTML = `<span class="hud-streak ${run.streak >= 3 ? 'is-hot' : ''}" title="Серия верных ответов">серия ×${run.streak}</span><span class="hud-xp">+${run.xp} XP</span>`;
     } else {
@@ -294,6 +300,47 @@
   function next() {
     if (!run) return;
     if (run.index < run.questions.length - 1) { run.index += 1; viewQuestion(); } else finish();
+  }
+
+  // ---------- продолжение незаконченной попытки ----------
+  function resumeCard(p) {
+    const slot = document.getElementById('resume');
+    const o = p && p.open_attempt;
+    if (!slot || !o) return;
+    slot.innerHTML = `
+      <div class="resume-card" role="region" aria-label="Незаконченная попытка">
+        <div class="resume-info">
+          <span class="resume-label">Незаконченная попытка · ${o.mode === 'exam' ? 'экзамен' : 'тренировка'}</span>
+          <strong>Отвечено ${o.answered} из ${o.total}</strong>
+          <div class="resume-track" aria-hidden="true"><div style="width:${pct(o.answered, o.total)}%"></div></div>
+        </div>
+        <button class="btn btn-primary" type="button" id="resume-btn">Продолжить</button>
+      </div>`;
+    document.getElementById('resume-btn').addEventListener('click', () => resume(o.id, p.name, p));
+  }
+  async function resume(id, name, before) {
+    const btn = document.getElementById('resume-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api(`api/attempts/${id}`);
+      const answers = {};
+      let streak = 0, bestStreak = 0;
+      data.questions.forEach((q) => {
+        const a = data.answers[q.id];
+        if (!a) return;
+        answers[q.id] = { choice: a.choice, is_correct: a.is_correct };
+        if (a.is_correct) { streak += 1; bestStreak = Math.max(bestStreak, streak); } else if (a.is_correct === false) streak = 0;
+      });
+      const first = data.questions.findIndex((q) => !answers[q.id]);
+      run = { ...data, answers, streak, bestStreak, xp: data.xp || 0, before, name, index: first === -1 ? data.questions.length - 1 : first };
+      if (first === -1) { finish(); return; }
+      viewQuestion();
+      toast(`Продолжаем с вопроса ${run.index + 1} из ${run.questions.length}`, 'is-ok');
+    } catch (ex) {
+      if (btn) btn.disabled = false;
+      const slot = document.getElementById('resume');
+      if (slot) slot.insertAdjacentHTML('beforeend', `<p class="error" role="alert">${esc(ex.message)}</p>`);
+    }
   }
 
   // ---------- итоги ----------

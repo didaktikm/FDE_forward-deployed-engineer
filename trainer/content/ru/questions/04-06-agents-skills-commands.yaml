@@ -29,7 +29,7 @@ questions:
 
   - id: "04-013"
     topic: "04"
-    level: junior
+    level: senior
     q: "Для чего нужно поле `disallowedTools` во frontmatter агента?"
     o:
       a: "Перечисляет инструменты, которые агент обязан использовать"
@@ -115,7 +115,7 @@ questions:
 
   - id: "06-001"
     topic: "06"
-    level: junior
+    level: senior
     q: "Куда положить свои команды (навыки, вызываемые пользователем), чтобы они стали доступны в проекте?"
     o:
       a: "`~/.claude/skills/`"
