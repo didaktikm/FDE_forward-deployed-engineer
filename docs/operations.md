@@ -101,6 +101,18 @@ unset TG_TOKEN TG_CHAT
 
 Без Secret выкладка с включённым relay не пройдёт (`--atomic` откатит релиз), поэтому сначала Secret, потом деплой.
 
+## Тренажёр Claude Code (`/trainer/`)
+
+Отдельный сервис из каталога `trainer/`: свой образ `ghcr.io/didaktikm/fde_forward-deployed-engineer/trainer` (Python, только стандартная библиотека) и своя SQLite-база. Образ сайта он не меняет. Из `main` workflow собирает оба образа и передаёт Helm оба digest. Подробности о содержимом и локальном запуске — `trainer/README.md`.
+
+- В production чарт создаёт Deployment и Service `site-fdecraft-trainer`, PVC того же имени на 1 Gi (StorageClass кластера по умолчанию, `trainer.persistence.storageClassName` меняет его) и путь `/trainer` в Ingress перед `/`. Путь не переписывается: сервис сам работает под `/trainer`.
+- Одна реплика со стратегией `Recreate`: SQLite и том `ReadWriteOnce`. У PVC стоит `helm.sh/resource-policy: keep`, поэтому `helm uninstall` не удаляет результаты; удалять PVC нужно вручную.
+- Учётной записи деплоя дополнительно нужны права на PersistentVolumeClaim в `fdecraft`.
+- После первой публикации пакет `trainer` в GHCR может оказаться приватным. Сделайте его публичным, как `site`, или добавьте pull Secret в `imagePullSecrets`; иначе под не скачает образ и `--atomic` откатит релиз.
+- Отключить тренажёр: `trainer.enabled: false` в `values-prod.yaml`.
+
+Проверки: `bash scripts/check-chart.sh` и `docker build -t fdecraft-trainer:local trainer && bash scripts/smoke-trainer.sh fdecraft-trainer:local` (ограниченный контейнер, одна попытка, сохранность данных после перезапуска).
+
 ## Персональные данные
 
 `collectsPersonalData` в `src/data/site.mjs` сейчас `false`. Если сайт когда-нибудь начнёт собирать контакты, поставьте `true` и заполните `operator.name`: без оператора публичная сборка (`PUBLIC_RELEASE=1`) завершится ошибкой.

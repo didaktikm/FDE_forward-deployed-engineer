@@ -48,6 +48,7 @@ const path = Astro.url.pathname;
         <a class="l" href="/library/market/" aria-current={path === '/library/market/' ? 'page' : undefined}>Рынок</a>
         <a class="l" href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Методология</a>
         <a class="l" href="/#engineers">Инженерам</a>
+        <a class="l" href="/trainer/">Тренажёр</a>
         {author.bio.length > 0 && <a class="l" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
         <a class="btn btn-primary sm" href="/#quiz">Нужен ли FDE вам?</a>
       </nav>
@@ -70,6 +71,7 @@ const path = Astro.url.pathname;
       <div>
         <strong>Ещё</strong>
         <a href="/library/roadmap/">Инженерам: 15 шагов</a>
+        <a href="/trainer/">Тренажёр Claude Code</a>
         <a href="/#quiz">Квиз «Нужен ли FDE вам?»</a>
         <a href="/rights/">Источники и права</a>
         <a href="/privacy/">Конфиденциальность</a>

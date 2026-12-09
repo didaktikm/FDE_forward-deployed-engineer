@@ -1,0 +1,8 @@
+**
+!Dockerfile
+
+!app/
+!app/**
+!content/ru/content.json
+**/__pycache__
+**/*.pyc

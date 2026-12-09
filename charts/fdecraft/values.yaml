@@ -1,6 +1,8 @@
 # Use a single image reference; deploy published builds by their registry digest.
 images:
   site: fdecraft:local
+  # Образ тренажёра (каталог trainer/); в production — тоже по digest.
+  trainer: fdecraft-trainer:local
 requireDigest: false
 # List of existing registry Secret names in the release namespace (not credentials).
 imagePullSecrets: []
@@ -40,3 +42,19 @@ relay:
     limits:
       cpu: 100m
       memory: 64Mi
+
+# Тренажёр Claude Code (/trainer/): отдельный образ и своя SQLite-база на PVC.
+# Одна реплика: SQLite и том ReadWriteOnce. PVC сохраняется при helm uninstall.
+trainer:
+  enabled: false
+  persistence:
+    size: 1Gi
+    # Пусто — StorageClass кластера по умолчанию.
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 25m
+      memory: 48Mi
+    limits:
+      cpu: 300m
+      memory: 160Mi

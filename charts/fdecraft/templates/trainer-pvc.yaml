@@ -1,0 +1,19 @@
+{{- if .Values.trainer.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "fdecraft.trainerFullname" . }}
+  labels:
+    {{- include "fdecraft.trainerLabels" . | nindent 4 }}
+  annotations:
+    # Результаты пользователей не удаляются при helm uninstall.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.trainer.persistence.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.trainer.persistence.size | quote }}
+{{- end }}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Тренажёр Claude Code — FDE Craft</title>
+  <meta name="description" content="Тренажёр по Claude Code для всех, кто работает с Claude: от основ и экономии токенов до прав, хуков, MCP и безопасности. Ответы сверены с официальной документацией Anthropic." />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#1c1b19" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="app.css" />
+  <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.dataset.embed = '1';</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="masthead" data-chrome>
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="FDE Craft — главная">
+        <img width="30" height="30" src="icon.svg" alt="" />
+        <span>FDE Craft</span>
+      </a>
+      <nav class="main-nav" aria-label="Навигация тренажёра">
+        <a class="l l-site" href="/library/">Методология</a>
+        <a class="l" href="#/" data-nav="home">Тренажёр</a>
+        <a class="l" href="#/notes" data-nav="notes">Конспект</a>
+        <a class="l" href="#/stats" data-nav="stats">Статистика</a>
+        <a class="btn btn-primary sm nav-cta" href="#/">Новая попытка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <noscript><div class="wrap single-page"><p>Для работы тренажёра нужен JavaScript.</p></div></noscript>
+    <div id="app" aria-live="polite"></div>
+  </main>
+
+  <footer class="site-footer" data-chrome>
+    <div class="wrap footer-grid">
+      <div>
+        <strong>Тренажёр Claude Code</strong>
+        <p>Вопросы основаны на <a href="https://github.com/FlorianBruniaux/claude-code-ultimate-guide">Claude Code Ultimate Guide</a> (CC BY-SA 4.0), переведены и сверены с <a href="https://code.claude.com/docs/ru/overview">официальной документацией Anthropic</a>. Результаты хранятся только на этом сервере.</p>
+      </div>
+      <div>
+        <strong>Тренажёр</strong>
+        <a href="#/">Начать попытку</a>
+        <a href="#/notes">Конспект и словарь</a>
+        <a href="#/stats">Статистика команды</a>
+      </div>
+      <div>
+        <strong>Ещё</strong>
+        <a href="/library/">Методология FDE</a>
+        <a href="https://code.claude.com/docs/ru/overview">Документация Claude Code</a>
+        <a href="/rights/">Источники и права</a>
+        <a href="/privacy/">Конфиденциальность</a>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

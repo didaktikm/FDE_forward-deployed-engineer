@@ -1,0 +1,290 @@
+questions:
+  - id: "09-003"
+    topic: "09"
+    level: senior
+    q: "Какой флаг запускает Claude Code без интерактивных запросов для CI/CD?"
+    o:
+      a: "`-p` (промпт в аргументе, неинтерактивное выполнение)"
+      b: "`--headless`"
+      c: "`--batch`"
+      d: "`--automated`"
+    a: a
+    e: |
+      Флаг `-p` передаёт промпт прямо в командной строке, и Claude Code работает без интерактивных запросов:
+
+      ```bash
+      claude -p "Run the tests and report results"
+      claude -p --max-budget-usd 5.00 "Build the project"
+      claude -p --model sonnet "Analyze code quality"
+      ```
+
+      Флага `--headless` не существует. Режим `-p` — основа интеграции с CI/CD, конвейерами и скриптами.
+    ref: "guide/ultimate-guide.md#headless-mode"
+    docs: "https://code.claude.com/docs/ru/headless"
+
+  - id: "09-004"
+    topic: "09"
+    level: senior
+    q: "Как передать содержимое в Claude Code через конвейер вместе с промптом?"
+    o:
+      a: "`claude | cat file.txt -p 'analyze'`"
+      b: "`cat file.txt | claude -p 'analyze this code'`"
+      c: "`claude < file.txt --prompt 'analyze'`"
+      d: "`file.txt > claude -p 'analyze'`"
+    a: b
+    e: |
+      Работает обычный конвейер Unix с флагом `-p`:
+
+      ```bash
+      git diff | claude -p 'explain these changes'
+      npm test 2>&1 | claude -p 'summarize test failures'
+      ```
+
+      Обратите внимание на `2>&1`: без него ошибки тестов из stderr до Claude не дойдут.
+    ref: "guide/ultimate-guide.md#unix-piping-workflows"
+
+  - id: "09-006"
+    topic: "09"
+    level: senior
+    q: "Какой флаг даёт структурированный JSON-вывод для скриптов?"
+    o:
+      a: "`--format json`"
+      b: "`--output-format json`"
+      c: "`--json`"
+      d: "`--structured`"
+    a: b
+    e: |
+      Формат ответа задаётся флагом `--output-format`: `text` (по умолчанию, для человека), `json` (для машинного разбора), `stream-json` (потоковый вывод для длинных ответов).
+
+      ```bash
+      git log --oneline -10 | claude -p 'Categorize commits' --output-format json
+      ```
+    ref: "guide/ultimate-guide.md#headless-mode"
+    docs: "https://code.claude.com/docs/ru/headless"
+
+  - id: "09-008"
+    topic: "09"
+    level: power
+    q: "Что такое шаблон «шлюз проверки» (Verify Gate) перед созданием PR?"
+    o:
+      a: "Просто прогнать тесты"
+      b: "Сборка → линтер → тесты → проверка типов → и только потом PR"
+      c: "Сначала создать PR, потом исправлять"
+      d: "Только ручное ревью"
+    a: b
+    e: |
+      Шлюз проверки требует, чтобы все проверки прошли до создания PR: сборка, линтер, тесты, проверка типов. Если любой шаг падает, работа останавливается: агент сообщает, что сломалось и почему, предлагает исправление и НЕ создаёт PR. Это экономит циклы CI и время ревьюеров.
+    ref: "guide/ultimate-guide.md#verify-gate-pattern"
+
+  - id: "09-013"
+    topic: "09"
+    level: power
+    q: "Где НЕЛЬЗЯ использовать `--dangerously-skip-permissions`?"
+    o:
+      a: "В конвейерах CI/CD"
+      b: "На боевых системах и в кодовых базах с чувствительными данными"
+      c: "В автоматизированном тестировании"
+      d: "В Docker-контейнерах"
+    a: b
+    e: |
+      Никогда не используйте флаг на боевых системах, в кодовых базах с секретами и в окружениях с чувствительными данными. Допустимо: изолированные CI-окружения, тестирование с ограниченной областью, контейнеры разработки. Официальная документация описывает режим `bypassPermissions` как предназначенный «только для изолированных контейнеров и виртуальных машин». Правила `deny` при этом продолжают действовать.
+    ref: "guide/ultimate-guide.md#security-pitfalls"
+    docs: "https://code.claude.com/docs/ru/permission-modes"
+
+  - id: "09-016"
+    topic: "09"
+    level: power
+    q: "Какой механизм git позволяет вести несколько задач одновременно с изолированными контекстами?"
+    o:
+      a: "`git stash`"
+      b: "Git worktrees"
+      c: "Только ветки"
+      d: "Git submodules"
+    a: b
+    e: |
+      Git worktrees создают несколько рабочих каталогов из одного репозитория. В каждом своя сессия Claude Code со своим контекстом, не нужно переключаться через stash, можно параллельно тестировать и разрабатывать.
+
+      ```bash
+      git worktree add ../myproject-hotfix hotfix
+      git worktree add ../myproject-feature-a feature-a
+      ```
+    ref: "guide/ultimate-guide.md#git-worktrees-for-parallel-development"
+
+  - id: "09-034"
+    topic: "09"
+    level: senior
+    q: "Что делает `isolation: \"worktree\"` во frontmatter агента (v2.1.50+)?"
+    o:
+      a: "Запрещает агенту читать файлы за пределами текущего каталога"
+      b: "Запускает агента в новом git worktree при каждом вызове"
+      c: "Запускает агента в Docker-контейнере с сетевой изоляцией"
+      d: "Создаёт виртуальную песочницу, блокирующую любую запись"
+    a: b
+    e: |
+      С `isolation: "worktree"` агент при каждом вызове получает временный git worktree, отдельную копию репозитория. По умолчанию копия ответвляется от ветки по умолчанию, а не от текущего `HEAD` сессии. Если агент ничего не изменил, Claude Code может удалить worktree сам. Раньше это приходилось передавать в каждый вызов Task вручную. Подходит для агентов, которые делают масштабный рефакторинг и не должны засорять основное рабочее дерево.
+    ref: "guide/ultimate-guide.md#declarative-isolation-in-agent-definitions"
+
+  - id: "09-040"
+    topic: "09"
+    level: power
+    q: "Как включить команды агентов (agent teams)?"
+    o:
+      a: "Командой `/agent-teams`"
+      b: "Переменной `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` в окружении или в `settings.json`"
+      c: "Установить плагин agent-teams"
+      d: "Флагом `--teams`"
+    a: b
+    e: |
+      Команды агентов экспериментальные и по умолчанию выключены. Включаются переменной окружения `export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` или через `settings.json`: `{"env": {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"}}`. У каждого участника команды своё контекстное окно, поэтому расход токенов растёт линейно с числом участников.
+    ref: "guide/workflows/agent-teams.md#3-setup-configuration"
+    docs: "https://code.claude.com/docs/ru/agent-teams"
+
+  - id: "09-042"
+    topic: "09"
+    level: power
+    q: "В чём главное ограничение команд агентов?"
+    o:
+      a: "Нельзя запустить больше двух агентов"
+      b: "Задачи на чтение идут хорошо, а задачи с интенсивной записью рискуют конфликтами слияния"
+      c: "Работает только на macOS"
+      d: "Нужно дорогое железо"
+    a: b
+    e: |
+      Ключевой компромисс: чтение против записи. Хорошо подходят ревью кода и поиск причин багов (агенты читают, анализируют, докладывают). Рискованно: рефакторинг общих типов. Плохо: один файл правят несколько агентов. Что делать: раздавать непересекающиеся наборы файлов и сначала фиксировать интерфейсы. Плюс заметно растёт расход токенов.
+    ref: "guide/workflows/agent-teams.md#6-limitations-gotchas"
+
+  - id: "10-002"
+    topic: "10"
+    level: junior
+    q: "Какое сочетание клавиш откатывает к предыдущей контрольной точке (отмена изменений Claude)?"
+    o:
+      a: "`Ctrl+Z`"
+      b: "Двойное нажатие `Esc`"
+      c: "`Ctrl+R`"
+      d: "`Alt+Z`"
+    a: b
+    e: |
+      Двойное нажатие `Esc` открывает откат к контрольной точке, как команда `/rewind`. Отменяются недавние изменения Claude в текущей сессии, коммиты при этом не создаются. `Ctrl+R` — это поиск по истории команд.
+    ref: "guide/ultimate-guide.md#session-control"
+
+  - id: "10-006"
+    topic: "10"
+    level: senior
+    q: "Какой шаблон прав разрешает ВСЕ команды git?"
+    o:
+      a: "`Bash(git)`"
+      b: "`Bash(git *)`"
+      c: "`git:*`"
+      d: "`Bash(*git*)`"
+    a: b
+    e: |
+      `Bash(git *)` разрешает любую команду git. Ещё примеры: `Bash(npm test)` — ровно `npm test`; `Edit` — любые правки файлов; `mcp__serena__*` — все инструменты Serena.
+    ref: "guide/ultimate-guide.md#permission-patterns"
+    docs: "https://code.claude.com/docs/ru/permissions"
+
+  - id: "10-008"
+    topic: "10"
+    level: senior
+    q: "Что делает флаг `--debug='mcp'`?"
+    o:
+      a: "Отключает MCP-серверы"
+      b: "Выводит подробную отладку подключений MCP-серверов"
+      c: "Тестирует конфигурации MCP"
+      d: "Включает автообнаружение MCP"
+    a: b
+    e: |
+      `claude --debug='mcp'` включает отладку подключений MCP-серверов, а `/mcp` внутри сессии показывает их состояние. Пригодится, когда сервер не подключается или его инструменты не появляются.
+    ref: "guide/ultimate-guide.md#mcp-debugging-techniques"
+
+  - id: "10-010"
+    topic: "10"
+    level: junior
+    q: "Какая команда показывает стоимость сессии, лимиты плана и статистику активности?"
+    o:
+      a: "`/info`"
+      b: "`/usage`"
+      c: "`/session`"
+      d: "`/status`"
+    a: b
+    e: |
+      `/usage` показывает стоимость сессии, лимиты плана и статистику; `/cost` и `/stats` открывают тот же экран на своих вкладках. `/status` — другое: вкладка Status в настройках с версией, моделью, аккаунтом и состоянием подключения. Заполненность контекстного окна показывает `/context`.
+    ref: "guide/ultimate-guide.md#built-in-commands"
+
+  - id: "10-011"
+    topic: "10"
+    level: senior
+    q: "Какой флаг ограничивает максимальные расходы на API в неинтерактивном режиме?"
+    o:
+      a: "`--cost-limit`"
+      b: "`--max-budget-usd`"
+      c: "`--spending-cap`"
+      d: "`--budget`"
+    a: b
+    e: |
+      `--max-budget-usd` задаёт потолок расходов и работает только вместе с `-p`:
+
+      ```bash
+      claude -p "analyze" --max-budget-usd 5.00
+      ```
+
+      При превышении бюджета выполнение останавливается. Вместе с `--max-turns` это защита от «убегающих» расходов в конвейерах.
+    ref: "guide/ultimate-guide.md#cli-flags-reference"
+    docs: "https://code.claude.com/docs/ru/cli-reference"
+
+  - id: "10-013"
+    topic: "10"
+    level: senior
+    q: "Как правильно возобновить конкретную сессию по идентификатору?"
+    o:
+      a: "`claude --session abc123`"
+      b: "`claude -r abc123`"
+      c: "`claude --load abc123`"
+      d: "`claude -s abc123`"
+    a: b
+    e: |
+      Используйте `-r` или `--resume`: `claude -r abc123`. Последнюю сессию продолжает `claude -c` (`--continue`). Для скриптов флаг комбинируется с `-p`: `claude -r abc123 -p "check status"`.
+    ref: "guide/ultimate-guide.md#cli-flags-reference"
+
+  - id: "10-014"
+    topic: "10"
+    level: power
+    q: "Какой шаблон `.gitignore` рекомендуется для файлов Claude Code?"
+    o:
+      a: "Игнорировать весь `.claude/`"
+      b: "Игнорировать `settings.local.json` и `CLAUDE.local.md`, а агентов, команды и хуки коммитить"
+      c: "Ничего не игнорировать"
+      d: "Игнорировать только `agents/`"
+    a: b
+    e: |
+      ```gitignore
+      # Claude Code: личное (игнорировать)
+      .claude/settings.local.json
+      CLAUDE.local.md
+
+      # Claude Code: командное (коммитить)
+      # CLAUDE.md, .claude/agents/, .claude/skills/,
+      # .claude/hooks/, .claude/settings.json
+      ```
+
+      Командные процессы остаются общими, а личные настройки не попадают в репозиторий.
+    ref: "guide/ultimate-guide.md#recommended-gitignore"
+
+  - id: "10-016"
+    topic: "10"
+    level: senior
+    q: "Какой флаг открывает инструментам Claude доступ к каталогам за пределами рабочего?"
+    o:
+      a: "`--include-dir`"
+      b: "`--add-dir`"
+      c: "`--context-dir`"
+      d: "`--load-dir`"
+    a: b
+    e: |
+      `--add-dir` расширяет доступ инструментов на дополнительные каталоги:
+
+      ```bash
+      claude --add-dir ../shared ../utils
+      ```
+
+      По умолчанию Claude работает только с текущим рабочим каталогом. Типичный случай — общие библиотеки в монорепозитории.
+    ref: "guide/ultimate-guide.md#cli-flags-reference"

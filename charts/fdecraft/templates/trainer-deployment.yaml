@@ -1,0 +1,81 @@
+{{- if .Values.trainer.enabled }}
+# Тренажёр: отдельный образ и своя SQLite-база на PVC. Одна реплика: SQLite и RWO-том.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fdecraft.trainerFullname" . }}
+  labels:
+    {{- include "fdecraft.trainerLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "fdecraft.trainerSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "fdecraft.trainerLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: trainer
+          image: {{ .Values.images.trainer | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: BASE_PATH
+              value: /trainer
+            - name: DB_PATH
+              value: /data/trainer.db
+          startupProbe:
+            httpGet:
+              path: /trainer/healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          readinessProbe:
+            httpGet:
+              path: /trainer/healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /trainer/healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.trainer.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "fdecraft.trainerFullname" . }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+{{- end }}
