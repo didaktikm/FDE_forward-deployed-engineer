@@ -85,6 +85,30 @@ class Ranking(unittest.TestCase):
         self.assertLess(rank.score(s, NOW), fresh / 3)
 
 
+class Pipeline(unittest.TestCase):
+    def test_saved_before_llm_and_triage_reused(self):
+        sources = json.loads((FX / "sources.json").read_text(encoding="utf-8"))
+        store = MemoryStore()
+        seen_before_llm = []
+
+        class FakeLLM:
+            calls = 0
+
+            def triage(self, story):
+                seen_before_llm.append(len(store.stories))
+                FakeLLM.calls += 1
+                apply_triage(story, json.dumps({"category": "models", "interest": 7,
+                                                "headline_ru": "Заголовок", "teaser_ru": "Анонс"}))
+
+        llm = FakeLLM()
+        pipeline.run_once(sources, store, llm=llm, get=fixture_getter(FX, sources), now=NOW)
+        self.assertTrue(seen_before_llm and min(seen_before_llm) > 0, "истории в базе до LLM")
+        first = FakeLLM.calls
+        pipeline.run_once(sources, store, llm=llm, get=fixture_getter(FX, sources), now=NOW)
+        self.assertEqual(FakeLLM.calls, first, "повторный проход не зовёт LLM для уже разобранных")
+        self.assertTrue(all(s.teaser_ru == "Анонс" for s in store.stories.values()))
+
+
 class Feed(unittest.TestCase):
     def test_more_returns_next_less_important_without_repeats(self):
         _, ranked = run_fixtures()
