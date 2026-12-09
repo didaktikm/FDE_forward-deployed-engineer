@@ -120,7 +120,14 @@ news=(--set news-digest.enabled=true --set-string "news-digest.image=$news_image
   --set-string news-digest.existingSecret=fdecraft-news)
 render "${prod[@]}"
 absent 'news-digest'
-render "${prod[@]}" --namespace fdecraft "${news[@]}" \
+render "${prod[@]}" "${news[@]}"
+contains 'args: ["worker"]'
+contains 'key: TELEGRAM_BOT_TOKEN'
+contains 'key: ALLOWED_CHAT_IDS'
+contains 'value: "60"'
+absent 'args: ["api"]'
+count '^kind: Ingress$' 2
+render "${prod[@]}" --namespace fdecraft "${news[@]}" --set news-digest.api.enabled=true \
   --set news-digest.ingress.enabled=true,news-digest.ingress.tls.enabled=true \
   --set-string news-digest.ingress.host=fdecraft.ru,news-digest.ingress.tls.secretName=fdecraft-tls
 contains "image: \"$news_image\""
@@ -182,6 +189,7 @@ reject trainer --set trainer.replicas=2
 reject existingSecret "${prod[@]}" --set news-digest.enabled=true --set-string "news-digest.image=$news_image"
 reject image "${prod[@]}" "${news[@]}" --set news-digest.requireDigest=true --set-string news-digest.image=news:latest
 reject host "${prod[@]}" "${news[@]}" --set news-digest.ingress.enabled=true
+reject collectEveryMin "${prod[@]}" "${news[@]}" --set news-digest.worker.collectEveryMin=1
 reject secretName "${prod[@]}" "${news[@]}" --set news-digest.ingress.enabled=true,news-digest.ingress.tls.enabled=true \
   --set-string news-digest.ingress.host=fdecraft.ru
 reject mode "${prod[@]}" "${news[@]}" --set-string news-digest.postgres.mode=sqlite

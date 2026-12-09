@@ -8,8 +8,8 @@ requireDigest: false
 # Имена существующих pull Secret в namespace релиза (не учётные данные).
 imagePullSecrets: []
 
-# Имя Secret в namespace релиза с ключами LLM_API_KEY, TG_API_ID, TG_API_HASH и
-# TELETHON_SESSION. Чарт Secret не создаёт: его заводит деплой из GitHub Environment
+# Имя Secret в namespace релиза с ключами TELEGRAM_BOT_TOKEN, ALLOWED_CHAT_IDS, LLM_API_KEY,
+# TG_API_ID, TG_API_HASH и TELETHON_SESSION. Чарт Secret не создаёт: его заводит деплой из GitHub Environment
 # secrets (см. docs/operations.md), значения не попадают в values и историю Helm.
 existingSecret: ""
 
@@ -21,7 +21,9 @@ llm:
   # Полный перевод.
   translateModel: jun/ext/gpt-6.2-astra
 
+# HTTP API для страницы /news. Пока дайджест только в Telegram (решение Alda), выключено.
 api:
+  enabled: false
   port: 8080
   # API сам работает под этим префиксом: Ingress путь не переписывает.
   basePath: /api
@@ -34,6 +36,8 @@ api:
       memory: 192Mi
 
 worker:
+  # Интервал сбора источников, минут.
+  collectEveryMin: 60
   # Как у relay: Telegram из подов кластера недоступен, с ноды доступен.
   # Порт worker не слушает, поэтому на ноде он ничего не занимает.
   hostNetwork: true

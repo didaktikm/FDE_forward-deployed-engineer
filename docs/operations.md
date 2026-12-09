@@ -117,15 +117,18 @@ unset TG_TOKEN TG_CHAT
 
 Сабчарт `charts/fdecraft/charts/news-digest/`, по умолчанию выключен (`news-digest.enabled: false`). Один образ `ghcr.io/didaktikm/fde_forward-deployed-engineer/news-digest`, два процесса:
 
-- `worker` (`args: ["worker"]`): Telethon собирает каналы, LLM делает триаж, тезисы и перевод. Одна реплика, `Recreate`: сессия Telethon не должна работать из двух подов. По умолчанию `hostNetwork: true`, как у relay: Telegram из подов кластера недоступен. Порт не слушает.
-- `api` (`args: ["api"]`): HTTP для страницы `/news`, сам работает под `BASE_PATH=/api`, проверки `/api/healthz`.
+- `worker` (`args: ["worker"]`): собирает источники из `news-digest/sources.yaml`, LLM делает триаж, анонсы и перевод, Telegram-бот отвечает на `/start` и «Ещё новости» (long polling, входящий трафик не нужен). Одна реплика, `Recreate`: сессия Telethon не должна работать из двух подов. По умолчанию `hostNetwork: true`, как у relay: Telegram из подов кластера недоступен. Порт не слушает.
+- `api` (`args: ["api"]`, `news-digest.api.enabled`, по умолчанию выключен): HTTP для страницы `/news` под `BASE_PATH=/api`. Пока дайджест только в Telegram.
+
+Код бота, тесты и порядок проверки — `news-digest/README.md`.
 
 Модели и endpoint задаются в `news-digest.llm` (`jun/ext/gpt-6.2-sol` для триажа и тезисов, `jun/ext/gpt-6.2-astra` для перевода, `https://agents.ai.atechlab.ru/v1`).
 
-**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `LLM_API_KEY`, `TG_API_ID`, `TG_API_HASH`, `TELETHON_SESSION`. Значения хранятся в GitHub Environment secrets и до `helm upgrade` записываются в кластер так, чтобы не попасть ни в values, ни в историю Helm, ни в лог:
+**Секреты.** Чарт Secret не создаёт, только ссылается на `news-digest.existingSecret` с ключами `TELEGRAM_BOT_TOKEN`, `ALLOWED_CHAT_IDS`, `LLM_API_KEY`, `TG_API_ID`, `TG_API_HASH`, `TELETHON_SESSION`. Значения хранятся в GitHub Environment secrets и до `helm upgrade` записываются в кластер так, чтобы не попасть ни в values, ни в историю Helm, ни в лог:
 
 ```sh
 kubectl -n fdecraft create secret generic fdecraft-news \
+  --from-literal=TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" --from-literal=ALLOWED_CHAT_IDS="$ALLOWED_CHAT_IDS" \
   --from-literal=LLM_API_KEY="$LLM_API_KEY" --from-literal=TG_API_ID="$TG_API_ID" \
   --from-literal=TG_API_HASH="$TG_API_HASH" --from-literal=TELETHON_SESSION="$TELETHON_SESSION" \
   --dry-run=client -o yaml | kubectl apply -f -

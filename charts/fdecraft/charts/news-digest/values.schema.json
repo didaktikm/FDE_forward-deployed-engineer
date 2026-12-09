@@ -123,11 +123,15 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "enabled",
         "port",
         "basePath",
         "resources"
       ],
       "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
         "port": {
           "type": "integer",
           "minimum": 1024,
@@ -146,10 +150,16 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "collectEveryMin",
         "hostNetwork",
         "resources"
       ],
       "properties": {
+        "collectEveryMin": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440
+        },
         "hostNetwork": {
           "type": "boolean"
         },

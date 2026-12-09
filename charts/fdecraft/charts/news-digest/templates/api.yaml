@@ -1,4 +1,4 @@
-{{- if .Values.enabled }}
+{{- if and .Values.enabled .Values.api.enabled }}
 # HTTP API для страницы /news. Только читает базу, Telegram и LLM не трогает.
 apiVersion: apps/v1
 kind: Deployment

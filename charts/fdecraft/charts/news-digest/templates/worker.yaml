@@ -1,5 +1,5 @@
 {{- if .Values.enabled }}
-# Сборщик Telegram (Telethon) и LLM-обработка. Одна реплика: одна сессия Telethon
+# Сбор источников, LLM-обработка и Telegram-бот (long polling, входящий трафик не нужен). Одна реплика: одна сессия Telethon
 # не должна работать из двух процессов одновременно.
 apiVersion: apps/v1
 kind: Deployment
@@ -34,6 +34,18 @@ spec:
           {{- include "news.containerSecurity" . | nindent 10 }}
           env:
             {{- include "news.env" . | nindent 12 }}
+            - name: COLLECT_EVERY_MIN
+              value: {{ .Values.worker.collectEveryMin | quote }}
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: TELEGRAM_BOT_TOKEN
+            - name: ALLOWED_CHAT_IDS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: ALLOWED_CHAT_IDS
             - name: TG_API_ID
               valueFrom:
                 secretKeyRef:
