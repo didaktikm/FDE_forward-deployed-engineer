@@ -42,7 +42,10 @@ const path = Astro.url.pathname;
         <img width="30" height="30" src="/icon.svg" alt="" />
         <span>FDE Craft</span>
       </a>
-      <nav class="main-nav" aria-label="Основная навигация">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню" hidden>
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+      <nav class="main-nav" id="site-nav" aria-label="Основная навигация">
         <a class="l" href="/#how">Как работает</a>
         <a class="l" href="/#roles">Роли</a>
         <a class="l" href="/library/market/" aria-current={path === '/library/market/' ? 'page' : undefined}>Рынок</a>
@@ -55,6 +58,9 @@ const path = Astro.url.pathname;
     </div>
   </header>
   <main id="main" tabindex="-1"><slot /></main>
+  <a class="to-top" href="#main" aria-label="Наверх" hidden>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M5 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
@@ -78,5 +84,6 @@ const path = Astro.url.pathname;
       </div>
     </div>
   </footer>
+  <script is:inline src="/nav.js" defer></script>
 </body>
 </html>
