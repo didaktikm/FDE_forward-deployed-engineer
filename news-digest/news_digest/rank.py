@@ -31,6 +31,14 @@ def guess_category(text: str) -> str:
     return "other"
 
 
+# Предрелизы (alpha/beta/rc/nightly) — шум: в ленте только если больше нечего читать.
+_PRERELEASE = re.compile(r"(\b|[-.])(alpha|beta|rc|nightly|preview|dev)[.\d-]*\b", re.I)
+
+
+def is_prerelease(title: str) -> bool:
+    return bool(_PRERELEASE.search(title))
+
+
 def score(story: Story, now: datetime | None = None, half_life_h: float = 36.0) -> float:
     """Итоговый балл. Чем выше, тем раньше показываем."""
     now = now or datetime.now(timezone.utc)
@@ -46,7 +54,8 @@ def score(story: Story, now: datetime | None = None, half_life_h: float = 36.0) 
             published = published.replace(tzinfo=timezone.utc)
         age_h = max(0.0, (now - published).total_seconds() / 3600)
         freshness = 0.5 ** (age_h / half_life_h)
-    return round(story.interest * weight * tier_bonus * resonance * freshness, 4)
+    pre = 0.3 if is_prerelease(story.primary.title) else 1.0
+    return round(story.interest * weight * tier_bonus * resonance * freshness * pre, 4)
 
 
 def rank(stories: list[Story], now: datetime | None = None) -> list[Story]:
