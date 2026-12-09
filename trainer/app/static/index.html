@@ -6,32 +6,28 @@
   <title>Тренажёр Claude Code — FDE Craft</title>
   <meta name="description" content="Тренажёр по Claude Code для DevOps- и FD-инженеров: права, хуки, MCP, CI/CD, безопасность и наблюдаемость. Вопросы сверены с официальной документацией Anthropic." />
   <meta name="robots" content="noindex,nofollow" />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#1c1b19" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <script src="theme-init.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" />
+  <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="app.css" />
+  <script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.dataset.embed = '1';</script>
 </head>
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
   <header class="masthead" data-chrome>
     <div class="wrap masthead-inner">
       <a class="brand" href="/" aria-label="FDE Craft — главная">
-        <img width="32" height="32" src="icon.svg" alt="" />
-        <span class="brand-name">FDE <span>Craft</span></span>
-        <span class="brand-tag">AI Delivery Lab</span>
+        <img width="30" height="30" src="icon.svg" alt="" />
+        <span>FDE Craft</span>
       </a>
-      <nav class="main-nav" aria-label="Основная навигация">
-        <a href="/library/">База знаний</a>
-        <a href="#/" data-nav="home">Тренажёр</a>
-        <a href="#/notes" data-nav="notes">Конспект</a>
-        <a href="#/stats" data-nav="stats">Статистика</a>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Переключить тему" title="Переключить тему">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
+      <nav class="main-nav" aria-label="Навигация тренажёра">
+        <a class="l" href="/library/">Методология</a>
+        <a class="l" href="#/" data-nav="home">Тренажёр</a>
+        <a class="l" href="#/notes" data-nav="notes">Конспект</a>
+        <a class="l" href="#/stats" data-nav="stats">Статистика</a>
+        <a class="btn btn-primary sm" href="#/">Новая попытка</a>
       </nav>
     </div>
   </header>
@@ -43,27 +39,25 @@
 
   <footer class="site-footer" data-chrome>
     <div class="wrap footer-grid">
-      <div class="footer-brand">
+      <div>
         <strong>Тренажёр Claude Code</strong>
         <p>Вопросы основаны на <a href="https://github.com/FlorianBruniaux/claude-code-ultimate-guide">Claude Code Ultimate Guide</a> (CC BY-SA 4.0), переведены и сверены с <a href="https://code.claude.com/docs/ru/overview">официальной документацией Anthropic</a>. Результаты хранятся только на этом сервере.</p>
       </div>
-      <div class="footer-links">
-        <div>
-          <span class="footer-heading">Тренажёр</span>
-          <a href="#/">Начать тест</a>
-          <a href="#/notes">Конспект и словарь</a>
-          <a href="#/stats">Статистика команды</a>
-        </div>
-        <div>
-          <span class="footer-heading">Первоисточники</span>
-          <a href="https://code.claude.com/docs/ru/overview">Документация Claude Code</a>
-          <a href="https://github.com/FlorianBruniaux/claude-code-ultimate-guide">Ultimate Guide (EN)</a>
-          <a href="/rights/">Источники и права</a>
-        </div>
+      <div>
+        <strong>Тренажёр</strong>
+        <a href="#/">Начать попытку</a>
+        <a href="#/notes">Конспект и словарь</a>
+        <a href="#/stats">Статистика команды</a>
+      </div>
+      <div>
+        <strong>Ещё</strong>
+        <a href="/library/">Методология FDE</a>
+        <a href="https://code.claude.com/docs/ru/overview">Документация Claude Code</a>
+        <a href="/rights/">Источники и права</a>
+        <a href="/privacy/">Конфиденциальность</a>
       </div>
     </div>
   </footer>
-  <script src="theme-toggle.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

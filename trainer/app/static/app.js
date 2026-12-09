@@ -73,14 +73,15 @@
     const span = g.next_at ? g.next_at - g.from : 1;
     const into = g.next_at ? p.xp - g.from : span;
     const next = g.next_title ? `до ${esc(g.next_title)}: ${g.next_at - p.xp} XP` : 'максимальный грейд';
+    const v = pct(into, span);
     return `
       <div class="grade">
-        <div class="grade-head">
+        <div class="ring" style="--v:${v}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="Прогресс до следующего грейда"><span>${v}%</span></div>
+        <div class="grade-info">
           <span class="grade-title">${esc(g.title)}</span>
-          <span class="grade-xp">${p.xp} XP</span>
+          <span class="grade-meta">${p.xp} XP · ${next}</span>
+          <span class="grade-meta">освоено ${p.mastered} из ${p.total}</span>
         </div>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(into, span)}" aria-label="Прогресс до следующего грейда"><div style="width:${pct(into, span)}%"></div></div>
-        <div class="grade-meta"><span>${next}</span><span>освоено ${p.mastered} из ${p.total}</span></div>
       </div>`;
   }
   function masteryBars(p) {
@@ -94,7 +95,7 @@
   function achievementsBlock(p, fresh = new Set()) {
     return `<ul class="achievements">${p.achievements.map((a) => `
       <li class="achievement ${a.earned ? 'is-earned' : ''} ${fresh.has(a.id) ? 'is-new' : ''}" title="${esc(a.description)}">
-        <span class="medal" aria-hidden="true">${a.earned ? '◆' : '◇'}</span>
+        <span class="medal" aria-hidden="true"></span>
         <span><strong>${esc(a.title)}</strong><small>${esc(a.description)}</small></span>
         <span class="visually-hidden">${a.earned ? 'получено' : 'не получено'}</span>
       </li>`).join('')}</ul>`;
@@ -223,12 +224,14 @@
           <span class="badge ${q.level === 'power' ? 'is-power' : ''}">${LEVEL_LABEL[q.level] || q.level}</span>
           ${q.id.startsWith('D-') ? '<span class="badge is-docs">по официальной документации</span>' : ''}
         </div>
+        <div class="panel quiz-card">
         <h1 class="question-text">${inline(q.text)}</h1>
         <ul class="options">${q.options.map((o, i) => `
           <li><button type="button" class="option" data-key="${o.key}"><span class="key">${i + 1}</span><span>${inline(o.text)}</span></button></li>`).join('')}
         </ul>
         <div id="feedback"></div>
         <div class="actions" id="nav-actions"></div>
+        </div>
         <p class="kbd-hint">Клавиши: 1–${q.options.length} — ответ, Enter — дальше</p>
       </div>`;
     focusMain();
@@ -256,7 +259,7 @@
       if (res.is_correct) {
         run.streak += 1; run.bestStreak = Math.max(run.bestStreak, run.streak); run.xp += res.xp_gain;
         const streakNote = run.streak >= 3 && run.streak % 5 === 0 ? ` · серия ×${run.streak}` : '';
-        toast(`<span class="medal" aria-hidden="true">◆</span> Верно · +${res.xp_gain} XP${streakNote}`, 'is-ok');
+        toast(`<span class="medal" aria-hidden="true"></span> Верно · +${res.xp_gain} XP${streakNote}`, 'is-ok');
       } else {
         if (run.streak >= 3) toast(`Серия ×${run.streak} прервана`, 'is-bad');
         run.streak = 0;
@@ -320,7 +323,7 @@
             <span class="score-value">${res.score}/${res.total}</span>
             <span class="score-label">${pct(res.score, res.total)}% верно${gained > 0 ? ` · +${gained} XP` : ''}${r.bestStreak >= 3 ? ` · лучшая серия ×${r.bestStreak}` : ''}</span>
           </div>
-          ${promoted ? `<p class="promo"><span class="medal" aria-hidden="true">◆</span> Новый грейд: <strong>${esc(after.grade.title)}</strong></p>` : ''}
+          ${promoted ? `<p class="promo"><span class="medal" aria-hidden="true"></span> Новый грейд: <strong>${esc(after.grade.title)}</strong></p>` : ''}
           ${fresh.size ? `<p class="promo">Новые достижения: ${after.achievements.filter((a) => fresh.has(a.id)).map((a) => `<strong>${esc(a.title)}</strong>`).join(', ')}</p>` : ''}
           <div class="setup-grid" style="margin-top:1.5rem">
             <div class="panel">
@@ -349,7 +352,7 @@
         </div>
       </section>`;
     focusMain();
-    if (promoted) toast(`<span class="medal" aria-hidden="true">◆</span> Грейд ${esc(after.grade.title)}`, 'is-ok');
+    if (promoted) toast(`<span class="medal" aria-hidden="true"></span> Грейд ${esc(after.grade.title)}`, 'is-ok');
   }
 
   // ---------- конспект ----------
