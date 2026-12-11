@@ -28,7 +28,8 @@ class Page(HTMLParser):
 
 
 def verify(root):
-    pages = {p.relative_to(root).as_posix(): Page(p) for p in root.rglob('*.html')}
+    # Файлы подтверждения поисковиков (yandex_*.html, google*.html) отдаются как есть, это не страницы сайта.
+    pages = {p.relative_to(root).as_posix(): Page(p) for p in root.rglob('*.html') if not (p.parent == root and p.name.startswith(('yandex_', 'google')))}
     expected = {'index.html','404.html','rights/index.html','library/index.html','privacy/index.html','brief/index.html'}
     expected.update(f'library/{slug}/index.html' for slug in ['role','practice','market','glossary','reading','roadmap'])
     assert expected <= pages.keys(), expected - pages.keys()
