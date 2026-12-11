@@ -1,9 +1,11 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
-import { origin, pages, ready, operatorReady } from './src/data/site.mjs';
+import { origin, pages, ready, operatorReady, analytics } from './src/data/site.mjs';
 
 if (process.env.PUBLIC_RELEASE === '1' && !ready) throw new Error('Для публикации укажите корректный публичный Telegram username в src/data/site.mjs');
 if (process.env.PUBLIC_RELEASE === '1' && !operatorReady) throw new Error('Для публикации укажите оператора персональных данных (operator.name): сайт собирает персональные данные (collectsPersonalData) в src/data/site.mjs');
+if (analytics.metrikaId && !/^\d{5,12}$/.test(analytics.metrikaId)) throw new Error('analytics.metrikaId в src/data/site.mjs: нужен номер счётчика Метрики, только цифры');
+for (const k of ['yandexVerification', 'googleVerification']) if (!/^[\w-]*$/.test(analytics[k])) throw new Error(`analytics.${k} в src/data/site.mjs: вставьте только значение content из мета-тега`);
 // Markdown remains navigable as source files on GitHub; translate only local links for the web edition.
 function publicationLinks() {
   const known = new Set(pages.map(p => p.slug));
