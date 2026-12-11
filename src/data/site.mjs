@@ -94,7 +94,7 @@ export const author = {
 // Счётчика посещаемости нет: с ним сайт начал бы собирать персональные данные (cookie и IP по 152-ФЗ).
 export const analytics = {
   yandexVerification: '',
-  googleVerification: ''
+  googleVerification: 'JyO5zcV75XcihWEpzYEluASOLqx-nkVPhjrq1eZNvhs'
 };
 
 // Квиз не собирает контакты: человек сам пишет в Telegram кнопкой с готовым текстом,
