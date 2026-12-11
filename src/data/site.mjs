@@ -84,25 +84,23 @@ export const author = {
   email: { user: 'pilot', domain: 'fdecraft.ru' }
 };
 
-// Аналитика и поисковые сервисы. Пустая строка выключает пункт: на сайте от него ничего не появится.
+// Поисковые сервисы. Пустая строка выключает пункт: на сайте от него ничего не появится.
 // ЗАПОЛНИТЬ:
-//   metrikaId — номер счётчика Яндекс.Метрики (metrika.yandex.ru → «Добавить счётчик»), только цифры, например '98765432'.
 //   yandexVerification — код из мета-тега Яндекс.Вебмастера (webmaster.yandex.ru → «Добавить сайт» → способ «Мета-тег»):
 //     из <meta name="yandex-verification" content="abc123" /> сюда идёт только abc123.
 //   googleVerification — код из мета-тега Google Search Console (search.google.com/search-console → «Префикс URL» → «Тег HTML»):
 //     из <meta name="google-site-verification" content="xyz789" /> сюда идёт только xyz789.
-// Коды подтверждения выводятся только в публичной сборке (PUBLIC_RELEASE=1), как и canonical.
+// Коды выводятся только в публичной сборке (PUBLIC_RELEASE=1), как и canonical.
+// Счётчика посещаемости нет: с ним сайт начал бы собирать персональные данные (cookie и IP по 152-ФЗ).
 export const analytics = {
-  metrikaId: '',
   yandexVerification: '',
   googleVerification: ''
 };
-export const metrikaOn = analytics.metrikaId !== '';
 
 // Квиз не собирает контакты: человек сам пишет в Telegram кнопкой с готовым текстом,
-// а на сервер уходят только анонимные ответы. Метрика ставит cookie и видит IP, а по 152-ФЗ
-// это персональные данные: с включённым счётчиком сайт их собирает, и нужен оператор (ФИО или ИП),
-// без него публичная сборка не пройдёт. Счётчик запускается только после согласия посетителя.
-export const collectsPersonalData = metrikaOn;
+// а на сервер уходят только анонимные ответы. Если когда-нибудь сайт начнёт собирать
+// персональные данные, поставьте true и укажите оператора (ФИО или ИП):
+// без него публичная сборка не пройдёт.
+export const collectsPersonalData = false;
 export const operator = { name: '', contact: telegramUrl };
 export const operatorReady = !collectsPersonalData || operator.name.trim().length > 0;

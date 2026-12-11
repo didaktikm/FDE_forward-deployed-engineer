@@ -8,15 +8,13 @@ import '@fontsource/roboto-condensed/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/site.css';
-import { author, origin, ready, telegramUsername, telegramUrl, analytics, metrikaOn } from '../data/site.mjs';
+import { author, origin, ready, telegramUsername, telegramUrl, analytics } from '../data/site.mjs';
 // image — путь к картинке 1200×630 для превью в соцсетях и мессенджерах; type — 'article' для статей методологии.
 const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — открытая методология Forward Deployed Engineering', type = 'website' } = Astro.props;
 const published = process.env.PUBLIC_RELEASE === '1' && ready;
 const url = new URL(Astro.url.pathname, origin);
 const path = Astro.url.pathname;
 const ogImage = new URL(image, origin);
-// Счётчик только в публичной сборке: локальные и тестовые запуски не попадают в статистику.
-const metrika = published && metrikaOn;
 ---
 <!doctype html>
 <html lang="ru">
@@ -45,7 +43,6 @@ const metrika = published && metrikaOn;
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={imageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
-  {metrika && <link rel="preconnect" href="https://mc.yandex.ru" />}
 </head>
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
@@ -94,20 +91,9 @@ const metrika = published && metrikaOn;
         <a href="/#quiz">Квиз «Нужен ли FDE вам?»</a>
         <a href="/rights/">Источники и права</a>
         <a href="/privacy/">Конфиденциальность</a>
-        {metrika && <button class="footer-link" type="button" data-consent-open hidden>Настройки cookie</button>}
       </div>
     </div>
   </footer>
-  {metrika && (
-    <section class="consent" id="consent" data-ym={analytics.metrikaId} aria-label="Согласие на cookie" hidden>
-      <p>Сайт считает посещения через Яндекс.Метрику: она ставит cookie и получает ваш IP-адрес. Счётчик включится, только если вы согласитесь. <a href="/consent/">Текст согласия</a> и <a href="/privacy/">политика конфиденциальности</a>.</p>
-      <div class="consent-actions">
-        <button type="button" class="btn p sm" data-choice="yes">Согласен</button>
-        <button type="button" class="btn s sm" data-choice="no">Отказаться</button>
-      </div>
-    </section>
-  )}
   <script is:inline src="/nav.js" defer></script>
-  {metrika && <script is:inline src="/consent.js" defer></script>}
 </body>
 </html>
