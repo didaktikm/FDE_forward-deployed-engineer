@@ -15,7 +15,7 @@ const idx = pages.findIndex(p => p.slug === page.slug);
 const prev = idx > 0 ? pages[idx - 1] : null;
 const next = idx < pages.length - 1 ? pages[idx + 1] : null;
 ---
-<Shell title={page.title} description={page.desc}>
+<Shell title={page.title} description={page.desc} type="article">
   <div class="wrap reader-layout">
     <aside class="reader-rail" aria-label="Навигация по статье">
       <a class="rail-back" href="/library/">← База знаний</a>

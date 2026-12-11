@@ -84,6 +84,19 @@ export const author = {
   email: { user: 'pilot', domain: 'fdecraft.ru' }
 };
 
+// Поисковые сервисы. Пустая строка выключает пункт: на сайте от него ничего не появится.
+// ЗАПОЛНИТЬ:
+//   yandexVerification — код из мета-тега Яндекс.Вебмастера (webmaster.yandex.ru → «Добавить сайт» → способ «Мета-тег»):
+//     из <meta name="yandex-verification" content="abc123" /> сюда идёт только abc123.
+//   googleVerification — код из мета-тега Google Search Console (search.google.com/search-console → «Префикс URL» → «Тег HTML»):
+//     из <meta name="google-site-verification" content="xyz789" /> сюда идёт только xyz789.
+// Коды выводятся только в публичной сборке (PUBLIC_RELEASE=1), как и canonical.
+// Счётчика посещаемости нет: с ним сайт начал бы собирать персональные данные (cookie и IP по 152-ФЗ).
+export const analytics = {
+  yandexVerification: '',
+  googleVerification: 'JyO5zcV75XcihWEpzYEluASOLqx-nkVPhjrq1eZNvhs'
+};
+
 // Квиз не собирает контакты: человек сам пишет в Telegram кнопкой с готовым текстом,
 // а на сервер уходят только анонимные ответы. Если когда-нибудь сайт начнёт собирать
 // персональные данные, поставьте true и укажите оператора (ФИО или ИП):
