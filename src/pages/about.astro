@@ -11,9 +11,9 @@ const path = [
   ['Руководство', 'Около 10 лет во главе инженерных подразделений: DevOps, эксплуатация и всё, что заканчивается на Ops.']
 ];
 const ways = [
-  ['Напрямую', 'Вы говорите с тем, кто реализует решение. Без посредников и потерь на передаче требований.'],
-  ['На месте', 'Погружаюсь в ваши процессы там, где идёт работа, а не по пересказу в созвоне.'],
-  ['Бизнес → инженерия', 'Перевожу задачу бизнеса в инженерное решение, которое можно построить и проверить.'],
+  ['Напрямую', 'Вы говорите с тем, кто реализует решение.'],
+  ['На месте', 'Погружаюсь в ваши процессы там, где идёт работа.'],
+  ['Перевод задачи', 'Перевожу задачу бизнеса в инженерное решение, которое можно построить и проверить.'],
   ['До результата', 'Сопровождаю внедрение, пока эффект не станет измеримым, а команда не начнёт пользоваться сама.']
 ];
 const { user, domain } = author.email;
@@ -24,7 +24,6 @@ const { user, domain } = author.email;
   <div class="w pf-top">
     {author.photo && <PhotoZoom class="pf-photo" src={author.photo} full={author.photoFull} alt={author.name ? `${author.name}, ${author.role}` : "Фото автора методологии"} eager />}
     <div>
-      <p class="eb">Об авторе</p>
       <h1 id="h1">{author.headline}</h1>
       {author.name && <p class="pf-by"><b>{author.name}</b><span>{author.role}</span></p>}
       <p class="lead">{author.bio[0]}</p>
@@ -36,18 +35,18 @@ const { user, domain } = author.email;
 
 <section class="band" aria-labelledby="path-h" style="padding-top:0">
   <div class="w">
-    <div class="sec-h"><div><p class="eb">Путь</p><h2 id="path-h">От железа и сетей к внедрению на стороне заказчика</h2></div><p>Каждый этап добавлял ответственности за то, что система работает не на стенде, а у людей.</p></div>
+    <div class="sec-h"><div><h2 id="path-h">От железа и сетей к внедрению на стороне заказчика</h2></div></div>
     <ol class="route pf-route">
       {path.map(([t, d], i) => <li class="st"><div class="dot">{i + 1}</div><h3>{t}</h3><p>{d}</p></li>)}
     </ol>
   </div>
 </section>
 
-<section class="band rel" aria-labelledby="way-h" style="border-block:1px solid #2e2c28;background:radial-gradient(70% 80% at 100% 0%,rgba(205,184,148,.08),transparent 60%)">
+<section class="band rel" aria-labelledby="way-h" style="border-block:1px solid #2e2c28">
   <div class="w">
-    <div class="sec-h"><div><p class="eb">Как я работаю</p><h2 id="way-h">Без посредников и потерь на передаче</h2></div><p>{author.bio[1]}</p></div>
+    <div class="sec-h"><div><h2 id="way-h">Без посредников и потерь на передаче</h2></div></div>
     <div class="pf-ways">
-      {ways.map(([t, d], i) => <div class="panel gb"><span class="pf-n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
+      {ways.map(([t, d]) => <div class="panel gb"><h3>{t}</h3><p>{d}</p></div>)}
     </div>
   </div>
 </section>
@@ -55,7 +54,6 @@ const { user, domain } = author.email;
 <section class="band" id="contact" aria-labelledby="ct-h">
   <div class="w"><div class="panel gb pf-contact">
     <div>
-      <p class="eb">Контакты</p>
       <h2 id="ct-h">Обсудим вашу задачу</h2>
       <p>Опишите, что не получается довести до работы. Отвечаю сам. Если не уверены, нужен ли вам FDE, пройдите <a href="/#quiz">квиз за минуту</a>.</p>
     </div>

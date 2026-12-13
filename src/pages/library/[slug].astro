@@ -18,7 +18,7 @@ const next = idx < pages.length - 1 ? pages[idx + 1] : null;
 <Shell title={page.title} description={page.desc} type="article">
   <div class="wrap reader-layout">
     <aside class="reader-rail" aria-label="Навигация по статье">
-      <a class="rail-back" href="/library/">← База знаний</a>
+      <a class="rail-back" href="/library/">Методология</a>
       <p class="eyebrow" style="margin-bottom:0.25rem;">{page.kind}</p>
       <p style="margin:0; font-size:0.84rem; color:var(--ink-muted);">{page.meta}</p>
 
@@ -81,8 +81,8 @@ const next = idx < pages.length - 1 ? pages[idx + 1] : null;
       {page.slug === 'practice' && <PilotChecklist />}
 
       <nav class="article-nav" aria-label="Переход между материалами">
-        <span>{prev ? <a href={`/library/${prev.slug}/`}>← {prev.title}</a> : <a href="/library/">← Каталог</a>}</span>
-        <span>{next ? <a href={`/library/${next.slug}/`}>Далее: {next.title} →</a> : <a href="/library/">Все материалы →</a>}</span>
+        <span>{prev ? <a href={`/library/${prev.slug}/`}>Назад: {prev.title}</a> : <a href="/library/">Методология</a>}</span>
+        <span>{next ? <a href={`/library/${next.slug}/`}>Далее: {next.title}</a> : <a href="/library/">Все материалы</a>}</span>
       </nav>
     </article>
   </div>
