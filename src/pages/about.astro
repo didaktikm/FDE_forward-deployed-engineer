@@ -10,6 +10,7 @@ const ways = [
   ['До результата', 'Сопровождаю внедрение, пока эффект не станет измеримым, а команда не начнёт пользоваться сама.']
 ];
 const { user, domain } = author.email;
+const [lead, summary] = author.bio[0].split(' Итог: ');
 ---
 <Shell title="Об авторе: практикующий Forward Deployed Engineer" description="Павел Шекурдяев, Forward Deployed Engineer: проектирую и внедряю решения в процессы компании и отвечаю за измеримый результат. Банк из топ-3, федеральные проекты, 30 ПБ данных, более 10 лет во главе инженерных команд.">
 
@@ -19,7 +20,8 @@ const { user, domain } = author.email;
     <div>
       <h1 id="h1">{author.headline}</h1>
       {author.name && <p class="pf-by"><b>{author.name}</b><span>{author.role}</span></p>}
-      <p class="lead pf-lead">{author.bio[0]}</p>
+      <p class="lead pf-lead">{lead}</p>
+      {summary && <div class="pf-summary"><p class="pf-sum-h">Итог</p><p class="pf-sum-t">{summary}</p></div>}
       <div class="cta"><a class="btn p" href={telegramUrl}>Написать в Telegram</a><a class="btn s" href="#contact">Все контакты</a></div>
     </div>
   </div>
