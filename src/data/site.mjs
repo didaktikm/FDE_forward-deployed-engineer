@@ -73,7 +73,7 @@ export const ready = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(telegramUsername);
 export const author = {
   name: 'Павел Шекурдяев',
   role: 'Forward Deployed Engineer',
-  headline: 'Выбор технологии ничего не меняет.',
+  headline: 'Выбор технологии ничего не меняет',
   photo: '/author.webp',
   photoFull: '/author-full.webp',
   bio: [
