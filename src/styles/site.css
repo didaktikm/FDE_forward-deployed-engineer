@@ -580,7 +580,7 @@ h3 { font-size: 19px; line-height: 1.3; }
 .pf-h { font-size: clamp(24px, 2.6vw, 32px); margin: 8px 0 24px; }
 .pf-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
 .pf-cols > li { padding-top: 20px; border-top: 1px solid var(--line); }
-.pf-proof b { display: block; font: 700 34px/1 var(--cond); color: var(--ink); }
+.pf-proof b { display: block; font: 700 clamp(20px, 1.9vw, 28px)/1 var(--cond); color: var(--ink); }
 @media (min-width: 981px) { .pf-proof b { min-height: 2em; } }
 .pf-proof span { display: block; margin-top: 8px; color: var(--mute); font-size: 15px; }
 .pf-ways h3 { margin: 0 0 10px; font-size: 19px; }
