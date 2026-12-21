@@ -23,10 +23,10 @@ const tracks = [
     <header class="catalog-header">
       <h1>Методология внедрения ИИ</h1>
       <p class="lead">Шесть материалов о том, как довести ИИ-прототип до стабильной работы в процессах компании.</p>
-      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.35rem;" data-catalog-filter>
-        <button type="button" class="btn btn-primary" data-filter="all">Все материалы ({pages.length})</button>
-        <button type="button" class="btn btn-secondary" data-filter="manager">Руководителю ({pages.filter(p => p.track === 'manager').length})</button>
-        <button type="button" class="btn btn-secondary" data-filter="engineer">Инженеру ({pages.filter(p => p.track === 'engineer').length})</button>
+      <div class="filter-bar" role="group" aria-label="Фильтр по маршруту" data-catalog-filter>
+        <button type="button" class="filter-btn" aria-pressed="true" data-filter="all">Все материалы ({pages.length})</button>
+        <button type="button" class="filter-btn" aria-pressed="false" data-filter="manager">Руководителю ({pages.filter(p => p.track === 'manager').length})</button>
+        <button type="button" class="filter-btn" aria-pressed="false" data-filter="engineer">Инженеру ({pages.filter(p => p.track === 'engineer').length})</button>
       </div>
     </header>
 
@@ -38,7 +38,7 @@ const tracks = [
             <h2>{track.name}</h2>
             <p>{track.aim}</p>
           </div>
-          <div class="atlas-grid">
+          <div class="atlas-grid atlas-grid-2">
             {items.map(p => (
               <article class="atlas-card">
                 <div class="atlas-top">
@@ -50,6 +50,7 @@ const tracks = [
                 <ul class="atlas-points">
                   {p.highlights.map(h => <li>{h}</li>)}
                 </ul>
+                <span class="atlas-cta" aria-hidden="true">Открыть материал →</span>
               </article>
             ))}
           </div>
@@ -68,9 +69,7 @@ const tracks = [
         btn.addEventListener('click', () => {
           const mode = btn.dataset.filter;
           buttons.forEach(b => {
-            const active = b === btn;
-            b.classList.toggle('btn-primary', active);
-            b.classList.toggle('btn-secondary', !active);
+            b.setAttribute('aria-pressed', String(b === btn));
           });
           sections.forEach(sec => {
             sec.hidden = mode !== 'all' && sec.dataset.trackSection !== mode;

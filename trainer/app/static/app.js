@@ -146,16 +146,20 @@
               <legend class="field-label">Сложность</legend>
               <div class="chips">${levels.map((l) => `<label class="chip"><input type="checkbox" name="level" value="${l}" checked><span>${LEVEL_LABEL[l] || l} <small>${meta.levels[l]}</small></span></label>`).join('')}</div>
             </fieldset>
-            <fieldset class="field">
-              <legend class="field-label">Темы</legend>
-              <span class="field-hint">Ничего не выбрано — значит, все темы основного курса. <button type="button" class="link-btn" data-act="topics-none">Сбросить</button></span>
-              <div class="chips">${meta.topics.filter((t) => !t.optional).map((t) => `<label class="chip"><input type="checkbox" name="topic" value="${t.id}"><span>${esc(t.title)} <small>${t.questions}</small></span></label>`).join('')}</div>
-            </fieldset>
-            ${meta.topics.filter((t) => t.optional).map((t) => `
-            <fieldset class="field">
-              <legend class="field-label">Экспертная секция · по желанию</legend>
-              <label class="chip chip-wide"><input type="checkbox" name="topic" value="${t.id}"><span><strong>${esc(t.title)} · ${t.questions}</strong><em>Задачи для программистов и людей с математическим образованием: вероятности, теория информации, алгоритмы, вычислимость. В обычные попытки не входят; отметьте, чтобы добавить.</em></span></label>
-            </fieldset>`).join('')}
+            <details class="topic-disclosure" id="topic-picker">
+              <summary>
+                <span>Фильтр по темам и экспертная секция</span>
+                <span class="topic-summary-meta" id="topic-count-badge">Все ${meta.topics.filter((t) => !t.optional).length} тем курса</span>
+              </summary>
+              <div class="topic-drawer-body">
+                <span class="field-hint" style="margin:0">Ничего не выбрано — значит, все темы основного курса. <button type="button" class="link-btn" data-act="topics-none">Сбросить</button></span>
+                <div class="chips">${meta.topics.filter((t) => !t.optional).map((t) => `<label class="chip"><input type="checkbox" name="topic" value="${t.id}"><span>${esc(t.title)} <small>${t.questions}</small></span></label>`).join('')}</div>
+                ${meta.topics.filter((t) => t.optional).map((t) => `
+                <div style="padding-top:10px;border-top:1px solid var(--line)">
+                  <label class="chip chip-wide"><input type="checkbox" name="topic" value="${t.id}"><span><strong>${esc(t.title)} · ${t.questions}</strong><em>Задачи для программистов и людей с математическим образованием. В обычные попытки не входят; отметьте, чтобы добавить.</em></span></label>
+                </div>`).join('')}
+              </div>
+            </details>
             <fieldset class="field">
               <legend class="field-label">Длина</legend>
               <div class="chips">${[10, 20, 40].map((n, i) => `<label class="chip"><input type="radio" name="count" value="${n}" ${i === 1 ? 'checked' : ''}><span>${n}</span></label>`).join('')}<label class="chip"><input type="radio" name="count" value="200"><span>Все</span></label></div>
@@ -193,7 +197,14 @@
         if (p.attempts || p.open_attempt || p.xp) warn.textContent = `Ник «${n}» уже занят: под ним есть прогресс (${p.xp} XP). Если это вы, продолжайте. Если нет, выберите другой ник.`;
       } catch { /* необязательно */ }
     });
-    form.querySelector('[data-act="topics-none"]').addEventListener('click', () => form.querySelectorAll('input[name="topic"]').forEach((i) => { i.checked = false; }));
+    const mainCount = meta.topics.filter((t) => !t.optional).length;
+    const syncTopicBadge = () => {
+      const checked = form.querySelectorAll('input[name="topic"]:checked').length;
+      const badge = document.getElementById('topic-count-badge');
+      if (badge) badge.textContent = checked ? `Выбрано тем: ${checked}` : `Все ${mainCount} тем курса`;
+    };
+    form.addEventListener('change', syncTopicBadge);
+    form.querySelector('[data-act="topics-none"]').addEventListener('click', () => { form.querySelectorAll('input[name="topic"]').forEach((i) => { i.checked = false; }); syncTopicBadge(); });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = document.getElementById('setup-error');
@@ -249,7 +260,7 @@
         <div class="panel quiz-card">
         <h1 class="question-text">${inline(q.text)}</h1>
         <ul class="options">${q.options.map((o, i) => `
-          <li><button type="button" class="option" data-key="${o.key}"><span class="key">${i + 1}</span><span>${inline(o.text)}</span></button></li>`).join('')}
+          <li><button type="button" class="option" data-key="${o.key}"><span class="key">${i + 1}</span><span>${inline(o.text)}</span><span class="state-pill" aria-hidden="true"></span></button></li>`).join('')}
         </ul>
         <div id="feedback"></div>
         <div class="actions" id="nav-actions"></div>
@@ -275,8 +286,9 @@
     run.answers[q.id] = { choice: key, is_correct: res.is_correct };
     if (run.mode === 'train') {
       buttons.forEach((b) => {
-        if (b.dataset.key === res.correct) b.classList.add('is-correct');
-        else if (b.dataset.key === key) b.classList.add('is-wrong');
+        const pill = b.querySelector('.state-pill');
+        if (b.dataset.key === res.correct) { b.classList.add('is-correct'); if (pill) pill.textContent = '✓ Верно'; }
+        else if (b.dataset.key === key) { b.classList.add('is-wrong'); if (pill) pill.textContent = '✕ Ваш выбор'; }
       });
       if (res.is_correct) {
         run.streak += 1; run.bestStreak = Math.max(run.bestStreak, run.streak); run.xp += res.xp_gain;
@@ -309,11 +321,14 @@
     if (strip) strip.outerHTML = trackStrip();
     const last = run.index === run.questions.length - 1;
     const nav = document.getElementById('nav-actions');
-    nav.innerHTML = `<button class="btn btn-primary" type="button" id="next">${last ? 'Завершить' : 'Дальше'}</button>
-      ${!last ? '<button class="link-btn" type="button" id="finish-early">Завершить досрочно</button>' : ''}`;
+    nav.innerHTML = `${!last ? '<button class="btn btn-ghost" type="button" id="finish-early">Завершить досрочно…</button>' : '<span></span>'}
+      <button class="btn btn-primary" type="button" id="next">${last ? 'Завершить' : 'Дальше'}</button>`;
     document.getElementById('next').addEventListener('click', next);
     const early = document.getElementById('finish-early');
-    if (early) early.addEventListener('click', finish);
+    if (early) early.addEventListener('click', () => {
+      const dlg = document.getElementById('early-finish-dialog');
+      if (dlg && dlg.showModal) dlg.showModal(); else finish();
+    });
     if (run.mode === 'exam' && !reducedMotion) setTimeout(() => { if (run && run.questions[run.index] === q) next(); }, 350);
     else document.getElementById('next').focus();
   }
@@ -517,7 +532,13 @@
         if (pre) {
           sessionStorage.removeItem('trainer_topic');
           const box = app.querySelector(`input[name="topic"][value="${CSS.escape(pre)}"]`);
-          if (box) { box.checked = true; box.closest('fieldset').scrollIntoView({ block: 'center' }); }
+          if (box) {
+            box.checked = true;
+            const det = box.closest('details');
+            if (det) det.open = true;
+            box.dispatchEvent(new Event('change', { bubbles: true }));
+            box.scrollIntoView({ block: 'center' });
+          }
         }
       }
     } catch (ex) {
@@ -535,6 +556,11 @@
     else if (e.key === 'Enter') { const b = document.getElementById('next'); if (b && document.activeElement !== b) { e.preventDefault(); b.click(); } }
   });
 
+  const dlg = document.getElementById('early-finish-dialog');
+  if (dlg) {
+    document.getElementById('dlg-cancel')?.addEventListener('click', () => dlg.close());
+    document.getElementById('dlg-confirm')?.addEventListener('click', () => { dlg.close(); finish(); });
+  }
   window.addEventListener('hashchange', route);
   (async () => {
     try { meta = await api('api/meta'); } catch (ex) {
