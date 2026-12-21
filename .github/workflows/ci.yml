@@ -1,9 +1,7 @@
 name: Site CI/CD
 
 on:
-  pull_request:
-  push:
-    branches: [main, dev]
+  # Временно выключен автозапуск на push/pull_request: сборка и деплой выполняются локально.
   workflow_dispatch:
 
 permissions:

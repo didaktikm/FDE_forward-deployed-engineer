@@ -1,0 +1,211 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { telegramUsername, telegramUrl } from '../data/site.mjs';
+---
+<Shell
+  title="Инженерам: методология и профессия Forward Deployed Engineer"
+  description="Отдельный инженерный раздел FDE Craft: кто такой Forward Deployed Engineer, отличие от других ролей, мировой рынок и зарплаты, дорожная карта из 15 шагов, словарь и тренажёр Claude Code."
+>
+
+<section class="band eng-hero" aria-labelledby="h1">
+  <div class="w">
+    <p class="eb">Инженерный контур FDE Craft</p>
+    <h1 id="h1">Forward Deployed Engineer: открытая методология, рынок и практика</h1>
+    <p class="lead">Этот раздел собран для инженеров, тимлидов и CTO. Здесь открытая русскоязычная база знаний о профессии инженера прямого внедрения: как доводить ИИ-пилоты до продакшена, чем роль отличается от классической разработки, что происходит с наймом в мире и как прокачать инструментарий.</p>
+
+    <div class="cta">
+      <a class="btn p" href="/library/roadmap/">Дорожная карта: 15 шагов</a>
+      <a class="btn s" href="/trainer/">Тренажёр Claude Code</a>
+      <a class="btn g" href="/library/">Весь каталог материалов</a>
+    </div>
+
+    <div class="chips" aria-label="Профессия в цифрах">
+      <span class="chip"><b>2009</b>роль зафиксирована в Palantir</span>
+      <span class="chip"><b>×26</b>рост публикаций вакансий в США с 2024 года</span>
+      <span class="chip"><b>68,33%</b>спроса Китая в 4 технохабах</span>
+      <span class="chip"><b>15 шагов</b>в открытой дорожной карте</span>
+    </div>
+  </div>
+</section>
+
+<section class="band teal" id="trainer-block" aria-labelledby="tr-h" style="border-block:1px solid #2e2c28">
+  <div class="w">
+    <div class="panel gb trainer-spotlight">
+      <div>
+        <p class="eb" style="margin-bottom:8px">Интерактивная практика</p>
+        <h2 id="tr-h" style="font-size:clamp(26px,3vw,38px)">Инженерный тренажёр Claude Code</h2>
+        <p class="lead" style="margin-top:12px">Практические сценарии работы с агентной разработкой в терминале: контекст репозитория, безопасные правки, диагностика и проверка решений на живых задачах.</p>
+      </div>
+      <div class="trainer-cta">
+        <a class="btn p" href="/trainer/">Запустить тренажёр</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="library" aria-labelledby="lib-h">
+  <div class="w">
+    <div class="sec-h">
+      <div>
+        <p class="eb">База знаний</p>
+        <h2 id="lib-h">Шесть материалов методологии с первоисточниками</h2>
+      </div>
+      <p>Все статьи опираются на проверяемые источники, отчёты площадок и инженерную практику приёмки систем. <a href="/library/">Открыть каталог с фильтрами</a></p>
+    </div>
+
+    <div class="lib">
+      <a class="panel card big gb" href="/library/roadmap/">
+        <small>Маршрут в профессию · 25 мин</small>
+        <h3>Дорожная карта инженера: 15 шагов</h3>
+        <p>Полный перевод маршрута Amit Shekhar / Outcome School (Apache 2.0) с трекером прогресса: от основ LLM и работы с контекстом до RAG, агентов, evals, защиты, голосовых систем и технических интервью.</p>
+        <span>Открыть карту</span>
+      </a>
+      <a class="panel card" href="/library/role/">
+        <small>Разбор роли · 7 мин</small>
+        <h3>Кто такой Forward Deployed Engineer</h3>
+        <p>История от Palantir и Airbus до OpenAI, границы ответственности и вопросы на входе в проект.</p>
+        <span>Читать статью</span>
+      </a>
+      <a class="panel card" href="/library/practice/">
+        <small>Практикум · 8 мин</small>
+        <h3>От пилота до эксплуатации</h3>
+        <p>Теневой режим, интерактивный бланк приёмки из 9 пунктов и расчёт экономики модели против скрипта.</p>
+        <span>Читать статью</span>
+      </a>
+      <a class="panel card" href="/library/market/">
+        <small>Исследование · 8 мин</small>
+        <h3>Мировой рынок и зарплаты</h3>
+        <p>США, Китай, Европа и Япония: реальные вилки и методология чтения статистики вакансий.</p>
+        <span>Читать статью</span>
+      </a>
+      <a class="panel card" href="/library/glossary/">
+        <small>Справочник · 6 мин</small>
+        <h3>Словарь внедрения с живым поиском</h3>
+        <p>RAG, агенты, tool call, evals, RPO/RTO и операционные термины без двусмысленности.</p>
+        <span>Открыть словарь</span>
+      </a>
+    </div>
+
+    <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:12px;">
+      <a class="btn s sm" href="/library/reading/">Книга Фань Бина (первоисточник на китайском)</a>
+      <a class="btn g sm" href="/rights/">Источники, лицензии и атрибуция</a>
+    </div>
+  </div>
+</section>
+
+<section class="band teal" id="roles" aria-labelledby="roles-h" style="border-block:1px solid #2e2c28">
+  <div class="w">
+    <div class="sec-h">
+      <div>
+        <p class="eb">Границы ответственности</p>
+        <h2 id="roles-h">Чем FDE отличается от соседних инженерных ролей</h2>
+      </div>
+      <p>Граница проходит по критерию готовности: FDE отвечает за то, что изменился живой рабочий процесс конкретного заказчика, а повторяемое решение вернулось в платформу.</p>
+    </div>
+
+    <div class="tbl" tabindex="0" role="region" aria-labelledby="roles-h">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Роль</th>
+            <th scope="col">Что считается результатом</th>
+            <th scope="col">Проверочный вопрос</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Продуктовый разработчик</th>
+            <td>Функция платформы, одинаковая для многих клиентов</td>
+            <td>Кто погружается в редкие исключения конкретного заказчика?</td>
+          </tr>
+          <tr>
+            <th scope="row">Пресейл-инженер</th>
+            <td>Техническая демонстрация и проверка перед сделкой</td>
+            <td>Остаётся ли этот инженер писать боевой код после договора?</td>
+          </tr>
+          <tr>
+            <th scope="row">Архитектор решений</th>
+            <td>Согласованная схема интеграции и контуров безопасности</td>
+            <td>Кто своими руками соберёт, протестирует и выкатит сервис?</td>
+          </tr>
+          <tr>
+            <th scope="row">Классический интегратор</th>
+            <td>Система подключена строго по исходному ТЗ</td>
+            <td>Можно ли пересобрать задачу по ходу, если ТЗ разошлось с жизнью?</td>
+          </tr>
+          <tr class="me">
+            <th scope="row">Forward Deployed Engineer</th>
+            <td>Процесс заработал у людей и измерен против «до», команды обучены</td>
+            <td>Что происходит с системой через месяц после ухода инженера?</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band copper" id="market" aria-labelledby="mk-h">
+  <div class="w">
+    <div class="sec-h">
+      <div>
+        <p class="eb">Срез мирового рынка</p>
+        <h2 id="mk-h">Спрос на инженеров внедрения в мире</h2>
+      </div>
+      <p>Модели перестали быть дефицитом — дефицитом стали инженеры, способные приземлить их в реальный контур данных и безопасности предприятия.</p>
+    </div>
+
+    <div class="mk">
+      <div class="panel gb">
+        <h3>Публикации вакансий FDE в США</h3>
+        <div class="bars">
+          <div class="bar"><span>2024</span><div class="t"><i style="width:3.8%"></i></div><b>≈200</b></div>
+          <div class="bar"><span>2025</span><div class="t"><i style="width:23%"></i></div><b>≈1 200</b></div>
+          <div class="bar"><span>янв–июл 2026</span><div class="t"><i style="width:100%"></i></div><b>5 200+</b></div>
+        </div>
+        <p class="src">Число публикаций за период, не открытых позиций одновременно. Источник: <a href="https://lightcast.io/resources/blog/forward-deployed-engineer-ai-job">Lightcast, 15.09.2026</a></p>
+        <div class="cn">
+          <div class="panel"><b>68,33%</b><p>новых вакансий в КНР сосредоточены в Шанхае, Пекине, Шэньчжэне и Ханчжоу (<a href="https://static.nfnews.com/content/202609/20/c12837330.html">Liepin</a>)</p></div>
+          <div class="panel"><b>2 → 16</b><p>рост команды FDE в финтех-компании Ramp за полтора года (<a href="https://engineering.ramp.com/post/forward-deployed-engineering">Ramp</a>)</p></div>
+          <div class="panel"><b>2026</b><p>Минпром КНР рекомендует поставщикам ИИ формировать команды FDE (<a href="https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2026/art_6fbc038bf15c445ab53b2a94a3f9d4e4.html">MIIT</a>)</p></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Примеры годовых вилок в открытых вакансиях</h3>
+        <div class="pay">
+          <div><strong>OpenAI, Сан-Франциско</strong><b>$185–300 тыс.</b><span>базовая ставка по карточке вакансии, без учёта акций</span></div>
+          <div><strong>Palantir, выпускники</strong><b>$135–145 тыс.</b><span>вилка стартовой позиции без бонусной части</span></div>
+          <div><strong>Replit, Лондон</strong><b>£100–180 тыс.</b><span>опубликованная вилка конкретной роли</span></div>
+          <div><strong>Китай, медиана Liepin</strong><b>¥366 тыс.</b><span>предлагаемая годовая оплата, сен 2025 – авг 2026</span></div>
+          <div><strong>LayerX, Токио</strong><b>от ¥10 млн</b><span>нижняя граница в описании вакансии</span></div>
+        </div>
+        <p class="src"><a href="/library/market/">Подробный разбор цифр и ограничений выборки</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="back-biz-h" style="padding-top:0">
+  <div class="w">
+    <div class="panel eng-bridge">
+      <div>
+        <p class="eb" style="margin-bottom:8px">Коммерческие проекты и аудит</p>
+        <h2 id="back-biz-h" class="eng-bridge-title">Пришли со стороны бизнеса или ищете усиление под сложный проект?</h2>
+        <p>Реальные внедрения Павла Шекурдяева, форматы входа для собственников, операционных директоров и CTO, а также экспресс-диагностика задачи находятся на главной странице практики.</p>
+      </div>
+      <div class="eng-bridge-cta">
+        <a class="btn p" href="/#cases">Кейсы и условия для бизнеса</a>
+        <a class="btn s sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  for (const c of document.querySelectorAll('.stack td')) {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan || 1;
+    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+  }
+</script>
+</Shell>

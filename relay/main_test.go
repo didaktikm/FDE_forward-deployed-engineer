@@ -102,7 +102,7 @@ func TestAssess(t *testing.T) {
 
 func TestMessageIsAnonymous(t *testing.T) {
 	text, cold := message(lead{Answers: []int{0, 2, 0, 0, 0, 3}})
-	if !cold || !strings.Contains(text, "Анонимно") || !strings.Contains(text, "Только идея") {
+	if !cold || !strings.Contains(text, "Анонимно") || !strings.Contains(text, "идея на будущее") {
 		t.Errorf("unexpected message: %v %q", cold, text)
 	}
 }
