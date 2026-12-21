@@ -7,39 +7,40 @@ import { telegramUsername, telegramUrl } from '../data/site.mjs';
   description="Отдельный инженерный раздел FDE Craft: кто такой Forward Deployed Engineer, отличие от других ролей, мировой рынок и зарплаты, дорожная карта из 15 шагов, словарь и тренажёр Claude Code."
 >
 
-<section class="band eng-hero" aria-labelledby="h1">
-  <div class="w">
-    <p class="eb">Инженерный контур FDE Craft</p>
-    <h1 id="h1">Forward Deployed Engineer: открытая методология, рынок и практика</h1>
-    <p class="lead">Этот раздел собран для инженеров, тимлидов и CTO. Здесь открытая русскоязычная база знаний о профессии инженера прямого внедрения: как доводить ИИ-пилоты до продакшена, чем роль отличается от классической разработки, что происходит с наймом в мире и как прокачать инструментарий.</p>
+<section class="eng-hero" aria-labelledby="h1">
+  <div class="w eng-hero-grid">
+    <div>
+      <p class="eb eb-pill">Инженерный контур FDE Craft</p>
+      <h1 id="h1">Forward Deployed Engineer: открытая методология, рынок и практика</h1>
+      <p class="lead">Этот раздел собран для инженеров, тимлидов и CTO. Здесь открытая русскоязычная база знаний о профессии инженера прямого внедрения: как доводить ИИ-пилоты до продакшена, чем роль отличается от классической разработки, что происходит с наймом в мире и как прокачать инструментарий.</p>
 
-    <div class="cta">
-      <a class="btn p" href="/library/roadmap/">Дорожная карта: 15 шагов</a>
-      <a class="btn s" href="/trainer/">Тренажёр Claude Code</a>
-      <a class="btn g" href="/library/">Весь каталог материалов</a>
-    </div>
-
-    <div class="chips" aria-label="Профессия в цифрах">
-      <span class="chip"><b>2009</b>роль зафиксирована в Palantir</span>
-      <span class="chip"><b>×26</b>рост публикаций вакансий в США с 2024 года</span>
-      <span class="chip"><b>68,33%</b>спроса Китая в 4 технохабах</span>
-      <span class="chip"><b>15 шагов</b>в открытой дорожной карте</span>
-    </div>
-  </div>
-</section>
-
-<section class="band teal" id="trainer-block" aria-labelledby="tr-h" style="border-block:1px solid #2e2c28">
-  <div class="w">
-    <div class="panel gb trainer-spotlight">
-      <div>
-        <p class="eb" style="margin-bottom:8px">Интерактивная практика</p>
-        <h2 id="tr-h" style="font-size:clamp(26px,3vw,38px)">Инженерный тренажёр Claude Code</h2>
-        <p class="lead" style="margin-top:12px">Практические сценарии работы с агентной разработкой в терминале: контекст репозитория, безопасные правки, диагностика и проверка решений на живых задачах.</p>
+      <div class="cta-row" style="margin-top:22px">
+        <a class="btn p" href="/library/roadmap/">Дорожная карта: 15 шагов</a>
+        <a class="btn s" href="/library/">Весь каталог материалов</a>
       </div>
-      <div class="trainer-cta">
-        <a class="btn p" href="/trainer/">Запустить тренажёр</a>
+
+      <div class="eng-metrics-2x2" aria-label="Профессия в цифрах">
+        <div class="eng-metric"><b>2009</b><span>роль зафиксирована в Palantir</span></div>
+        <div class="eng-metric"><b>×26</b><span>рост публикаций вакансий в США с 2024</span></div>
+        <div class="eng-metric"><b>68,33%</b><span>спроса Китая в 4 технохабах</span></div>
+        <div class="eng-metric"><b>15 шагов</b><span>в открытой дорожной карте</span></div>
       </div>
     </div>
+
+    <aside class="panel gb trainer-spotlight-card" id="trainer-block" aria-labelledby="tr-h">
+      <p class="eb" style="margin-bottom:0">Интерактивная практика · Бесплатно</p>
+      <h2 id="tr-h">Инженерный тренажёр Claude Code</h2>
+      <p>Практические сценарии работы с агентной разработкой в терминале: контекст репозитория, безопасные правки, диагностика и проверка решений на живых задачах по официальной документации Anthropic.</p>
+      <div class="tr-meta-pills">
+        <span class="tr-pill"><b>132</b> вопроса</span>
+        <span class="tr-pill"><b>16</b> тем</span>
+        <span class="tr-pill"><b>+12</b> задач экспертов</span>
+        <span class="tr-pill"><b>5</b> грейдов</span>
+      </div>
+      <div style="margin-top:4px">
+        <a class="btn p" href="/trainer/" style="width:100%">Запустить тренажёр Claude Code →</a>
+      </div>
+    </aside>
   </div>
 </section>
 
@@ -53,41 +54,46 @@ import { telegramUsername, telegramUrl } from '../data/site.mjs';
       <p>Все статьи опираются на проверяемые источники, отчёты площадок и инженерную практику приёмки систем. <a href="/library/">Открыть каталог с фильтрами</a></p>
     </div>
 
-    <div class="lib">
-      <a class="panel card big gb" href="/library/roadmap/">
-        <small>Маршрут в профессию · 25 мин</small>
+    <div class="lib-6">
+      <a class="card-6 is-featured" href="/library/roadmap/">
+        <div class="card-6-top"><span class="card-6-tag">Маршрут · EN → RU</span><span>25 мин</span></div>
         <h3>Дорожная карта инженера: 15 шагов</h3>
-        <p>Полный перевод маршрута Amit Shekhar / Outcome School (Apache 2.0) с трекером прогресса: от основ LLM и работы с контекстом до RAG, агентов, evals, защиты, голосовых систем и технических интервью.</p>
-        <span>Открыть карту</span>
+        <p>Полный перевод маршрута Amit Shekhar / Outcome School (Apache 2.0) с трекером прогресса: от основ LLM до RAG, агентов, evals, голосовых систем и интервью.</p>
+        <span class="card-6-cta">Открыть карту →</span>
       </a>
-      <a class="panel card" href="/library/role/">
-        <small>Разбор роли · 7 мин</small>
+      <a class="card-6" href="/library/role/">
+        <div class="card-6-top"><span class="card-6-tag">Разбор роли</span><span>7 мин</span></div>
         <h3>Кто такой Forward Deployed Engineer</h3>
         <p>История от Palantir и Airbus до OpenAI, границы ответственности и вопросы на входе в проект.</p>
-        <span>Читать статью</span>
+        <span class="card-6-cta">Читать статью →</span>
       </a>
-      <a class="panel card" href="/library/practice/">
-        <small>Практикум · 8 мин</small>
+      <a class="card-6" href="/library/practice/">
+        <div class="card-6-top"><span class="card-6-tag">Практикум</span><span>8 мин</span></div>
         <h3>От пилота до эксплуатации</h3>
         <p>Теневой режим, интерактивный бланк приёмки из 9 пунктов и расчёт экономики модели против скрипта.</p>
-        <span>Читать статью</span>
+        <span class="card-6-cta">Читать статью →</span>
       </a>
-      <a class="panel card" href="/library/market/">
-        <small>Исследование · 8 мин</small>
+      <a class="card-6" href="/library/market/">
+        <div class="card-6-top"><span class="card-6-tag">Исследование</span><span>8 мин</span></div>
         <h3>Мировой рынок и зарплаты</h3>
         <p>США, Китай, Европа и Япония: реальные вилки и методология чтения статистики вакансий.</p>
-        <span>Читать статью</span>
+        <span class="card-6-cta">Читать статью →</span>
       </a>
-      <a class="panel card" href="/library/glossary/">
-        <small>Справочник · 6 мин</small>
+      <a class="card-6" href="/library/glossary/">
+        <div class="card-6-top"><span class="card-6-tag">Справочник</span><span>6 мин</span></div>
         <h3>Словарь внедрения с живым поиском</h3>
         <p>RAG, агенты, tool call, evals, RPO/RTO и операционные термины без двусмысленности.</p>
-        <span>Открыть словарь</span>
+        <span class="card-6-cta">Открыть словарь →</span>
+      </a>
+      <a class="card-6" href="/library/reading/">
+        <div class="card-6-top"><span class="card-6-tag">Первоисточник</span><span>2 мин</span></div>
+        <h3>Книга Фань Бина о практике FDE</h3>
+        <p>Китайский оригинал 范冰 (XDash) о полевой работе инженера внедрения, структура издания, статус прав и ссылки на автора.</p>
+        <span class="card-6-cta">Перейти к библиографии →</span>
       </a>
     </div>
 
     <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:12px;">
-      <a class="btn s sm" href="/library/reading/">Книга Фань Бина (первоисточник на китайском)</a>
       <a class="btn g sm" href="/rights/">Источники, лицензии и атрибуция</a>
     </div>
   </div>
@@ -155,7 +161,7 @@ import { telegramUsername, telegramUrl } from '../data/site.mjs';
     </div>
 
     <div class="mk">
-      <div class="panel gb">
+      <div class="panel gb mk-panel">
         <h3>Публикации вакансий FDE в США</h3>
         <div class="bars">
           <div class="bar"><span>2024</span><div class="t"><i style="width:3.8%"></i></div><b>≈200</b></div>
@@ -163,14 +169,9 @@ import { telegramUsername, telegramUrl } from '../data/site.mjs';
           <div class="bar"><span>янв–июл 2026</span><div class="t"><i style="width:100%"></i></div><b>5 200+</b></div>
         </div>
         <p class="src">Число публикаций за период, не открытых позиций одновременно. Источник: <a href="https://lightcast.io/resources/blog/forward-deployed-engineer-ai-job">Lightcast, 15.09.2026</a></p>
-        <div class="cn">
-          <div class="panel"><b>68,33%</b><p>новых вакансий в КНР сосредоточены в Шанхае, Пекине, Шэньчжэне и Ханчжоу (<a href="https://static.nfnews.com/content/202609/20/c12837330.html">Liepin</a>)</p></div>
-          <div class="panel"><b>2 → 16</b><p>рост команды FDE в финтех-компании Ramp за полтора года (<a href="https://engineering.ramp.com/post/forward-deployed-engineering">Ramp</a>)</p></div>
-          <div class="panel"><b>2026</b><p>Минпром КНР рекомендует поставщикам ИИ формировать команды FDE (<a href="https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2026/art_6fbc038bf15c445ab53b2a94a3f9d4e4.html">MIIT</a>)</p></div>
-        </div>
       </div>
 
-      <div class="panel">
+      <div class="panel mk-panel">
         <h3>Примеры годовых вилок в открытых вакансиях</h3>
         <div class="pay">
           <div><strong>OpenAI, Сан-Франциско</strong><b>$185–300 тыс.</b><span>базовая ставка по карточке вакансии, без учёта акций</span></div>
@@ -181,6 +182,21 @@ import { telegramUsername, telegramUrl } from '../data/site.mjs';
         </div>
         <p class="src"><a href="/library/market/">Подробный разбор цифр и ограничений выборки</a></p>
       </div>
+    </div>
+
+    <div class="mk-signals" aria-label="Международные сигналы рынка">
+      <article class="panel sig-card">
+        <div class="sig-top"><b>68,33%</b><a class="sig-src" href="https://static.nfnews.com/content/202609/20/c12837330.html">Liepin ↗</a></div>
+        <p>новых вакансий в КНР сосредоточены в Шанхае, Пекине, Шэньчжэне и Ханчжоу.</p>
+      </article>
+      <article class="panel sig-card">
+        <div class="sig-top"><b>2 → 16</b><a class="sig-src" href="https://engineering.ramp.com/post/forward-deployed-engineering">Ramp ↗</a></div>
+        <p>рост команды FDE в финтех-компании Ramp за полтора года.</p>
+      </article>
+      <article class="panel sig-card">
+        <div class="sig-top"><b>2026</b><a class="sig-src" href="https://www.miit.gov.cn/zwgk/zcwj/wjfb/tz/art/2026/art_6fbc038bf15c445ab53b2a94a3f9d4e4.html">MIIT ↗</a></div>
+        <p>Минпром КНР рекомендует поставщикам ИИ формировать команды инженеров внедрения.</p>
+      </article>
     </div>
   </div>
 </section>

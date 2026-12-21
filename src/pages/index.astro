@@ -26,15 +26,20 @@ const scenarioLink = (title) =>
   <svg class="bgfx" id="bgfx" aria-hidden="true"></svg>
   <div class="w hero-exec">
     <div class="hero-copy">
-      <p class="eb">Павел Шекурдяев · Инженерная практика FDE Craft</p>
+      <p class="eb eb-pill">Павел Шекурдяев · Инженерная практика FDE Craft</p>
       <h1 id="h1">Цифровая трансформация бизнеса напрямую с инженером-архитектором</h1>
       <p class="sub">Снимаю слепок с процессов, соединяю разрозненный софт и запускаю прикладной ИИ и веб-продукты без консилиумов интеграторов и вечной абонентки за виджеты.</p>
       <p class="lead">Вы работаете лично с тем, кто проектирует архитектуру и пишет код. 25+ лет в боевом IT: от инфраструктуры для банка из топ-3 и снижения ИТ-затрат на 40–50% до 3D-платформы «Лужников» и закрытых ИИ-инструментов в медицине.</p>
 
-      <div class="cta">
-        <a class="btn p" href="#quiz">Разобрать мою задачу · 1 мин</a>
-        <a class="btn s" href="#cases">Смотреть реальные кейсы</a>
-        <a class="btn g" href={telegramUrl} target="_blank" rel="noopener noreferrer">Написать в Telegram @{telegramUsername}</a>
+      <div class="cta-stack">
+        <div class="cta-row">
+          <a class="btn p" href="#quiz">Разобрать мою задачу · 1 мин</a>
+          <a class="btn s" href="#cases">Смотреть реальные кейсы</a>
+        </div>
+        <p class="cta-direct">
+          <span>Без брифов и ТЗ — можно сразу написать лично:</span>
+          <a href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername} →</a>
+        </p>
       </div>
 
       <div class="proof-strip" aria-label="Опыт и результаты в цифрах">
@@ -70,25 +75,36 @@ const scenarioLink = (title) =>
     </aside>
   </div>
 
-  <div class="w fig" id="sys" role="img" aria-label="Схема работы: разрозненные системы, ручные стыки и знания компании проходят через инженера FDE Craft и превращаются в единый работающий контур на сервере заказчика">
-    <svg id="sv" aria-hidden="true"></svg>
-    <div class="dg" aria-hidden="true">
-      <div class="col l">
-        <p class="ch">Что тормозит бизнес сейчас</p>
-        <div class="nd"><b>Зоопарк софта</b><span>1С, Битрикс24, amoCRM, Excel, Telegram</span></div>
-        <div class="nd"><b>Ручной клей и рента</b><span>падающий обмен, подписки по 30+ тыс./мес</span></div>
-        <div class="nd"><b>Разрозненные данные</b><span>каталоги, звонки, документы без системы</span></div>
+</section>
+
+<section class="sys-band" aria-label="Схема трансформации бизнеса">
+  <div class="w">
+    <div class="sys-frame">
+      <div class="sys-top-bar">
+        <strong>Как меняется операционный контур компании</strong>
+        <span>Прямое внедрение · без цепочки посредников</span>
       </div>
-      <div class="core"><b>FDE Craft</b><span>слепок, код, запуск</span></div>
-      <div class="col r">
-        <p class="ch">Что получает собственник</p>
-        <div class="nd"><b>Единый контур</b><span>системы связаны, сбои под мониторингом</span></div>
-        <div class="nd"><b>Разово и ваше</b><span>код и данные у вас, без абонентской иглы</span></div>
-        <div class="nd"><b>Измеримый эффект</b><span>быстрее операции, ниже затраты на ИТ</span></div>
+      <div class="fig" id="sys" role="img" aria-label="Схема работы: разрозненные системы, ручные стыки и знания компании проходят через инженера FDE Craft и превращаются в единый работающий контур на сервере заказчика">
+        <svg id="sv" aria-hidden="true"></svg>
+        <div class="dg" aria-hidden="true">
+          <div class="col l">
+            <p class="ch">Что тормозит бизнес сейчас</p>
+            <div class="nd"><b>Зоопарк софта</b><span>1С, Битрикс24, amoCRM, Excel, Telegram</span></div>
+            <div class="nd"><b>Ручной клей и рента</b><span>падающий обмен, подписки по 30+ тыс./мес</span></div>
+            <div class="nd"><b>Разрозненные данные</b><span>каталоги, звонки, документы без системы</span></div>
+          </div>
+          <div class="core"><b>FDE Craft</b><span>слепок, код, запуск</span></div>
+          <div class="col r">
+            <p class="ch">Что получает собственник</p>
+            <div class="nd"><b>Единый контур</b><span>системы связаны, сбои под мониторингом</span></div>
+            <div class="nd"><b>Разово и ваше</b><span>код и данные у вас, без абонентской иглы</span></div>
+            <div class="nd"><b>Измеримый эффект</b><span>быстрее операции, ниже затраты на ИТ</span></div>
+          </div>
+        </div>
       </div>
+      <p class="cap">Один взрослый инженер-архитектор заменяет длинную цепочку из пресейла, бизнес-аналитика, проектного менеджера и подрядчиков, кивающих друг на друга.</p>
     </div>
   </div>
-  <p class="w cap">Один взрослый инженер-архитектор заменяет длинную цепочку из пресейла, бизнес-аналитика, проектного менеджера и подрядчиков, кивающих друг на друга.</p>
 </section>
 
 <section class="band" id="pains" aria-labelledby="pain-h" style="border-top:1px solid var(--line)">
@@ -447,5 +463,5 @@ const scenarioLink = (title) =>
     if (sp) sp.textContent = addr;
   });
 </script>
-<script is:inline src="/home.js" defer></script>
+<script src="../scripts/home.js"></script>
 </Shell>

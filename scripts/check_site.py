@@ -60,7 +60,7 @@ def verify(root):
     home = pages['index.html']
     assert {'qbox', 'quiz', 'sys'} <= home.ids, 'quiz or diagram missing on home'
     home_refs = {urljoin('/index.html', ref) for ref in home.refs}
-    assert '/home.js' in home_refs and '/privacy/' in home_refs, 'home script or privacy link missing'
+    assert any(r == '/home.js' or (r.startswith('/_astro/') and r.endswith('.js')) for r in home_refs) and '/privacy/' in home_refs, 'home script or privacy link missing'
     assert 'privacy/index.html' in pages and 'brief/index.html' in pages
     assert not (root/'brief-form.js').exists() and not (root/'brief.txt').exists()
     assert '/licenses/Apache-2.0.txt' in {urljoin('/rights/index.html', ref) for ref in pages['rights/index.html'].refs}

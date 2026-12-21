@@ -7,7 +7,7 @@
   <meta name="description" content="Тренажёр по Claude Code для всех, кто работает с Claude: от основ и экономии токенов до прав, хуков, MCP и безопасности. Ответы сверены с официальной документацией Anthropic." />
   <meta name="robots" content="noindex,nofollow" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#1c1b19" />
+  <meta name="theme-color" content="#171614" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts.css" />
@@ -52,6 +52,7 @@
       </div>
       <div>
         <strong>Ещё</strong>
+        <a href="/engineers/">Раздел «Инженерам»</a>
         <a href="/library/">Методология FDE</a>
         <a href="https://code.claude.com/docs/ru/overview">Документация Claude Code</a>
         <a href="/rights/">Источники и права</a>
@@ -59,6 +60,14 @@
       </div>
     </div>
   </footer>
+  <dialog id="early-finish-dialog" class="confirm-dialog" aria-labelledby="dlg-title">
+    <h2 id="dlg-title">Завершить попытку досрочно?</h2>
+    <p>Оставшиеся вопросы будут засчитаны как пропущенные. Текущие ответы сохранятся в статистике.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-secondary" id="dlg-cancel">Продолжить</button>
+      <button type="button" class="btn btn-danger" id="dlg-confirm">Завершить</button>
+    </div>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
