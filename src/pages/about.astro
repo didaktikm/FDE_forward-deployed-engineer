@@ -45,7 +45,7 @@ const { user, domain } = author.email;
     <div class="sec-h">
       <div>
         <p class="eb">Инженерный фундамент</p>
-        <h2 id="path-h">От серверных стоек и сетей к цифровой трансформации предприятий</h2>
+        <h2 id="path-h">От серверных стоек и сетей к пересборке ИТ-контуров предприятий</h2>
       </div>
       <p>За каждым решением стоит четверть века работы в реальной эксплуатации — там, где любой сбой сразу виден в деньгах компании.</p>
     </div>
@@ -65,7 +65,7 @@ const { user, domain } = author.email;
       <p>Модель Forward Deployed Engineering создана для задач, где типовые коробки не налезают на живой бизнес, а классический консалтинг оставляет после себя только слайды.</p>
     </div>
     <div class="pf-ways">
-      {ways.map(([t, d], i) => <div class="panel gb"><span class="pf-n">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}
+      {ways.map(([t, d]) => <div class="panel gb"><h3>{t}</h3><p>{d}</p></div>)}
     </div>
   </div>
 </section>
