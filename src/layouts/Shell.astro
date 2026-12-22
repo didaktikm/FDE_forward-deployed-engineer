@@ -9,7 +9,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/site.css';
 import { author, origin, ready, telegramUsername, telegramUrl, analytics } from '../data/site.mjs';
-const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: внешний инженер-архитектор, инфраструктура, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
+const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: инженер-архитектор, инфраструктура, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
 const published = process.env.PUBLIC_RELEASE === '1' && ready;
 const url = new URL(Astro.url.pathname, origin);
 const path = Astro.url.pathname;
@@ -57,13 +57,13 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
       </a>
 
       <nav class="main-nav" aria-label="Основная навигация">
-        <a class="l" href="/#cases">Кейсы</a>
+        <a class="l" href="/#cases">Проекты</a>
         <a class="l" href="/#scenarios">Форматы работы</a>
-        <a class="l" href="/#economics">Экономика</a>
+        <a class="l" href="/#economics">Сравнение</a>
         {author.bio.length > 0 && <a class="l" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
         <span class="nav-sep" aria-hidden="true"></span>
         <a class={`l is-eng ${isEngSection ? 'is-active' : ''}`} href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Инженерам</a>
-        <a class="btn btn-primary sm nav-cta" href="/#quiz">Разобрать задачу</a>
+        <a class="btn btn-primary sm nav-cta" href="/#quiz">Оценить задачу</a>
 
         <button
           type="button"
@@ -81,11 +81,11 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
 
         <div id="mobile-drawer" class="mobile-drawer" popover="auto">
           <p class="drawer-group">Бизнесу и заказчикам</p>
-          <a href="/#pains">Почему буксуют задачи</a>
-          <a href="/#cases">Реальные кейсы</a>
+          <a href="/#pains">Типичные ситуации</a>
+          <a href="/#cases">Выполненные проекты</a>
           <a href="/#scenarios">Форматы работы</a>
           <a href="/#economics">Сравнение подходов</a>
-          <a href="/#quiz">Разобрать задачу (1 мин)</a>
+          <a href="/#quiz">Оценить задачу (1 мин)</a>
           {author.bio.length > 0 && <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе — Павел Шекурдяев</a>}
           <p class="drawer-group">Инженерам и CTO</p>
           <a href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Инженерный раздел</a>
@@ -106,15 +106,15 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
     <div class="wrap footer-grid">
       <div>
         <strong>FDE Craft · Павел Шекурдяев</strong>
-        <p>Инженерная практика для собственников, операционных директоров и CTO: архитектура, ревизия инфраструктуры, связка систем и прикладной ИИ. Работаю лично — от разбора с бизнесом и вашими инженерами до запуска в прод и передачи команде. Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p>
+        <p>Практика инженера-архитектора для собственников, операционных директоров и CTO: обследование и оптимизация инфраструктуры, связка систем, закрытый ИИ и разработка веб-сервисов с передачей вашей команде. Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p>
       </div>
       <div>
         <strong>Бизнесу</strong>
-        <a href="/#cases">Реальные кейсы</a>
-        <a href="/#scenarios">Форматы входа без ТЗ</a>
-        <a href="/#economics">Экономика и собственность</a>
-        <a href="/#quiz">Диагностика задачи за 1 минуту</a>
-        <a href="/about/">Об авторе и опыте (25+ лет)</a>
+        <a href="/#cases">Выполненные проекты</a>
+        <a href="/#scenarios">Форматы работы</a>
+        <a href="/#economics">Сравнение подходов</a>
+        <a href="/#quiz">Оценка задачи за 1 минуту</a>
+        <a href="/about/">Об авторе (25+ лет в ИТ)</a>
       </div>
       <div>
         <strong>Инженерам и справка</strong>
