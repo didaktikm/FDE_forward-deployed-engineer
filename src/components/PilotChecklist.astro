@@ -1,26 +1,164 @@
-<section class="pilot-check" data-checklist>
-  <h2>Готов ли пилот к пробному запуску?</h2>
-  <p>Перед запуском в теневом режиме проверьте четыре условия. Это дополнение к бланку приёмки, а не разрешение на внедрение.</p>
-  <div class="check-items">
-    <label class="check-item"><input type="checkbox" />Владелец процесса показал живую работу и дорогие исключения.</label>
-    <label class="check-item"><input type="checkbox" />Есть замер времени и стоимости без ИИ. С ним можно сравнить результат с моделью, включая перепроверку.</label>
-    <label class="check-item"><input type="checkbox" />Понятно, какую ошибку нельзя пропустить и где решение принимает человек.</label>
-    <label class="check-item"><input type="checkbox" />Команда может отключить автоматизацию и вернуться к ручному процессу.</label>
+---
+const criteria = [
+  {
+    id: 'goal',
+    gate: true,
+    title: '1. Цель и граница',
+    desc: 'Зафиксировано одно конкретное решение человека, которое ускоряет система, и явно перечислены запрещённые действия.',
+    example: 'Пример CI: найти прошлое исправление; без права менять код и одобрять релиз.'
+  },
+  {
+    id: 'owners',
+    gate: false,
+    title: '2. Ответственные лица',
+    desc: 'Назначены владелец процесса со стороны бизнеса (принимает эффект) и технический владелец контура (принимает эксплуатацию).',
+    example: 'Пример CI: дежурные разработчики оценивают подсказки, владелец CI отвечает за коннектор.'
+  },
+  {
+    id: 'baseline',
+    gate: true,
+    title: '3. Исходный уровень (Baseline)',
+    desc: 'Измерены время и стоимость операции вручную и лучшим доступным способом без нейросети.',
+    example: 'Пример CI: замер активных минут на 100 сбоях вручную, точным скриптом и полнотекстовым поиском.'
+  },
+  {
+    id: 'permissions',
+    gate: false,
+    title: '4. Данные и разграничение прав',
+    desc: 'Определён белый список источников, правила очистки секретов и запрет на показ чужих закрытых записей.',
+    example: 'Пример CI: очищенный фрагмент лога и только те задачи трекера, к которым имеет доступ дежурный.'
+  },
+  {
+    id: 'evalset',
+    gate: false,
+    title: '5. Отложенная контрольная выборка',
+    desc: 'Собраны реальные исторические случаи с эталонными ответами, которые не использовались при настройке промптов.',
+    example: 'Пример CI: 100 архивных падений — типовой повтор, изменённый текст ошибки, ложное сходство и новый дефект.'
+  },
+  {
+    id: 'threshold',
+    gate: true,
+    title: '6. Порог опасной ошибки',
+    desc: 'Определено, какой промах системы блокирует выкладку, а где решение всегда остаётся за человеком.',
+    example: 'Пример CI: любая выдача закрытой задачи чужой команды блокирует запуск; ложная ссылка считается ошибкой.'
+  },
+  {
+    id: 'economics',
+    gate: false,
+    title: '7. Полная экономика операции',
+    desc: 'В стоимость решения включены время сотрудников на перепроверку ответов, оплата токенов, сопровождение и разовая разработка.',
+    example: 'Пример CI: при 100 сбоях/мес модель уходит в минус на 2 000 ₽, при 600 сбоях окупается за 2 месяца.'
+  },
+  {
+    id: 'fallback',
+    gate: true,
+    title: '8. Режим отказа (Fallback)',
+    desc: 'Проверено, что при отключении или сбое модели основной процесс компании продолжает штатно работать.',
+    example: 'Пример CI: конвейер сборок не падает, остаются точные совпадения скрипта и прямая ссылка на лог.'
+  },
+  {
+    id: 'exit',
+    gate: false,
+    title: '9. Критерий приёмки или остановки',
+    desc: 'Заранее согласовано условие, при котором бизнес запускает систему в штат, отправляет на доработку или выбирает вариант без ИИ.',
+    example: 'Пример CI: в прод уходит самый экономный вариант, выдержавший ограничения ИБ — включая обычный скрипт.'
+  }
+];
+---
+<section class="pilot-check" data-checklist aria-labelledby="pilot-sheet-h">
+  <div class="pilot-check-head">
+    <h3 id="pilot-sheet-h">Интерактивный бланк готовности и приёмки пилота</h3>
   </div>
-  <p role="status" data-verdict></p>
+  <p class="pilot-check-sub">Отметьте согласованные пункты. Четыре критерия с пометкой «Базовый допуск» обязательны перед запуском теневого режима.</p>
+
+  <div class="check-items">
+    {criteria.map((c) => (
+      <label class="check-item">
+        <input type="checkbox" data-crit-id={c.id} data-gate={c.gate ? '1' : '0'} />
+        <span>
+          <span class="check-item-title">
+            <span>{c.title}</span>
+            {c.gate && <span class="check-gate-badge">Базовый допуск</span>}
+          </span>
+          <span class="check-item-desc">{c.desc}</span>
+          <span class="check-item-ex">{c.example}</span>
+        </span>
+      </label>
+    ))}
+  </div>
+
+  <div class="pilot-check-foot">
+    <p role="status" data-verdict></p>
+    <div class="pilot-check-actions">
+      <button type="button" class="btn s sm" data-copy-sheet>Скопировать бланк (Markdown)</button>
+      <button type="button" class="btn g sm" data-reset-sheet>Сбросить</button>
+    </div>
+  </div>
 </section>
 
 <script is:inline>
   (() => {
     const box = document.querySelector('[data-checklist]');
-    const inputs = [...box.querySelectorAll('input')];
+    if (!box) return;
+    const slot = document.querySelector('[data-pilot-slot]');
+    if (slot) slot.replaceWith(box);
+
+    const KEY = 'fdecraft_pilot_sheet_v1';
+    const inputs = [...box.querySelectorAll('input[data-crit-id]')];
+    const verdict = box.querySelector('[data-verdict]');
+    const copyBtn = box.querySelector('[data-copy-sheet]');
+    const resetBtn = box.querySelector('[data-reset-sheet]');
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (Array.isArray(saved)) {
+        const set = new Set(saved);
+        inputs.forEach((inp) => { inp.checked = set.has(inp.dataset.critId); });
+      }
+    } catch {}
+
     const update = () => {
-      const count = inputs.filter(input => input.checked).length;
-      box.querySelector('[data-verdict]').textContent = count === inputs.length
-        ? '4 из 4: можно планировать теневой запуск без влияния на работу команды.'
-        : `Закрыто ${count} из ${inputs.length}. Оставшиеся условия стоит обсудить до запуска.`;
+      const checked = inputs.filter((i) => i.checked);
+      const gates = inputs.filter((i) => i.dataset.gate === '1');
+      const gatesDone = gates.filter((i) => i.checked).length;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(checked.map((i) => i.dataset.critId)));
+      } catch {}
+
+      if (checked.length === inputs.length) {
+        verdict.textContent = '9 из 9: бланк приёмки полностью сформирован — проект готов к защищённому пилоту и оценке окупаемости.';
+      } else if (gatesDone === gates.length) {
+        verdict.textContent = `Согласовано ${checked.length} из 9 критериев. Все 4 базовых допуска закрыты — можно начинать теневой прогон.`;
+      } else {
+        verdict.textContent = `Согласовано ${checked.length} из 9 критериев (базовый допуск к теневому запуску: ${gatesDone} из ${gates.length}).`;
+      }
     };
+
     box.addEventListener('change', update);
+    resetBtn?.addEventListener('click', () => {
+      inputs.forEach((i) => { i.checked = false; });
+      update();
+    });
+    copyBtn?.addEventListener('click', async () => {
+      const lines = [
+        '# Бланк приёмки ИИ-пилота (FDE Craft)',
+        '',
+        ...inputs.map((inp) => {
+          const item = inp.closest('.check-item');
+          const title = item.querySelector('.check-item-title span')?.textContent?.trim() || '';
+          const desc = item.querySelector('.check-item-desc')?.textContent?.trim() || '';
+          const mark = inp.checked ? 'x' : ' ';
+          return `- [${mark}] **${title}** — ${desc}`;
+        })
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = 'Скопировано в буфер';
+        setTimeout(() => { copyBtn.textContent = prev; }, 1800);
+      } catch {}
+    });
+
     update();
   })();
 </script>

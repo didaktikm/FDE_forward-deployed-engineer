@@ -1,12 +1,131 @@
-// Главная: адаптивные подписи таблиц, схема трансформации со стрелками потока,
-// фон и доступная бизнес-диагностика (WAI-ARIA radiogroup + roving tabindex).
+// Главная: адаптивные подписи таблиц, мобильный переключатель сравнения,
+// вкладки сценариев, snap-навигация кейсов, схема прямого внедрения и диагностика задачи.
 {
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
   for (const c of document.querySelectorAll('.stack td')) {
     let i = 0, p = c;
     while ((p = p.previousElementSibling)) i += p.colSpan || 1;
     c.dataset.l = c.closest('table')?.rows[0]?.cells[i]?.textContent || '';
   }
 
+  // Мобильный переключатель столбцов таблицы сравнения (#economics)
+  const econBar = document.querySelector('[data-econ-bar]');
+  const econWrap = document.querySelector('[data-econ-wrap]');
+  if (econBar && econWrap) {
+    econWrap.dataset.econCmp = 'integrator';
+    econBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cmp]');
+      if (!btn) return;
+      const mode = btn.dataset.cmp;
+      econWrap.dataset.econCmp = mode;
+      econBar.querySelectorAll('[data-cmp]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+    });
+  }
+
+  // Мобильные вкладки сценариев (#scenarios): selection-follows-focus + roving tabindex
+  const scenTablist = document.querySelector('[data-scen-tablist]');
+  const scenPanels = document.querySelector('[data-scen-panels]');
+  if (scenTablist && scenPanels) {
+    scenPanels.classList.add('has-tabs');
+    const tabs = [...scenTablist.querySelectorAll('[role="tab"]')];
+    const panels = [...scenPanels.querySelectorAll('[data-scen-panel]')];
+    const activateScen = (idx, focus = false) => {
+      tabs.forEach((t, i) => {
+        const sel = i === idx;
+        t.setAttribute('aria-selected', String(sel));
+        t.tabIndex = sel ? 0 : -1;
+        if (sel && focus) {
+          t.focus();
+          t.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+      panels.forEach((p, i) => {
+        p.dataset.active = String(i === idx);
+      });
+    };
+    scenTablist.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab) activateScen(Number(tab.dataset.scenIdx), false);
+    });
+    scenTablist.addEventListener('keydown', (e) => {
+      const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      if (cur < 0) return;
+      let nxt = cur;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nxt = (cur + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nxt = (cur - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nxt = 0;
+      else if (e.key === 'End') nxt = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      activateScen(nxt, true);
+    });
+  }
+
+  // Мобильная snap-лента для 3 карточек кейсов (#cases)
+  const casesTrack = document.querySelector('[data-cases-track]');
+  const casesMarkers = document.querySelector('[data-cases-markers]');
+  const casesStatus = document.getElementById('cases-status');
+  if (casesTrack && casesMarkers) {
+    const slides = [...casesTrack.querySelectorAll('[data-case-slide]')];
+    const markers = [...casesMarkers.querySelectorAll('[data-case-target]')];
+    let settledIdx = 0;
+
+    const nearestSlide = () => {
+      const center = casesTrack.scrollLeft + casesTrack.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      slides.forEach((s, i) => {
+        const dist = Math.abs(s.offsetLeft + s.offsetWidth / 2 - center);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      });
+      return best;
+    };
+
+    const syncMarkers = (idx) => {
+      markers.forEach((m, i) => m.setAttribute('aria-current', String(i === idx)));
+    };
+
+    casesMarkers.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-case-target]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.caseTarget);
+      const slide = slides[idx];
+      if (!slide) return;
+      syncMarkers(idx);
+      casesTrack.scrollTo({
+        left: slide.offsetLeft - casesTrack.offsetLeft,
+        behavior: reducedMotion ? 'auto' : 'smooth'
+      });
+    });
+
+    let rafId = 0;
+    casesTrack.addEventListener('scroll', () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        syncMarkers(nearestSlide());
+      });
+    }, { passive: true });
+
+    const onSettle = () => {
+      const idx = nearestSlide();
+      syncMarkers(idx);
+      if (idx !== settledIdx && casesStatus) {
+        settledIdx = idx;
+        casesStatus.textContent = `Проект ${idx + 1} из ${slides.length}: ${markers[idx]?.textContent?.trim() || ''}`;
+      }
+    };
+    if ('onscrollend' in window) {
+      casesTrack.addEventListener('scrollend', onSettle);
+    } else {
+      let t = 0;
+      casesTrack.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(onSettle, 160); }, { passive: true });
+    }
+  }
+
+  // Потоковая схема прямого внедрения (#sys)
   const svg = document.getElementById('sv'), box = document.getElementById('sys');
   if (svg && box) {
     const draw = () => {
@@ -14,13 +133,14 @@
       const coreEl = box.querySelector('.core');
       if (!coreEl || !W || !H) return;
       const core = coreEl.getBoundingClientRect();
-      const cx = core.left - b.left + core.width / 2, cy = core.top - b.top + core.height / 2, r = core.width / 2;
+      const cx = core.left - b.left + core.width / 2, cy = core.top - b.top + core.height / 2;
+      const rx = core.width / 2, ry = core.height / 2;
       const vert = getComputedStyle(box.querySelector('.dg')).gridTemplateColumns.split(' ').length < 3;
       let o = `<defs>
-        <radialGradient id="gl"><stop offset="0" stop-color="#f5a524" stop-opacity=".28"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gl"><stop offset="0" stop-color="#f5a524" stop-opacity=".26"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/></radialGradient>
         <marker id="arr-in" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5 L8 5 L1 8.5" fill="none" stroke="#d2be9c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
         <marker id="arr-out" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5 L8 5 L1 8.5" fill="none" stroke="#f5a524" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-      </defs><circle cx="${cx}" cy="${cy}" r="${r * 1.9}" fill="url(#gl)"/>`;
+      </defs><circle cx="${cx}" cy="${cy}" r="${Math.max(rx, ry) * 1.75}" fill="url(#gl)"/>`;
       const curve = (x1, y1, x2, y2, c, c2, mk) => {
         const d = vert ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
         return `<path d="${d}" stroke="${c}" stroke-opacity=".55" stroke-width="1.6" fill="none" marker-end="url(#${mk})"/><path class="flow" d="${d}" stroke="${c2}" stroke-width="2" fill="none" stroke-dasharray="4 36"/>`;
@@ -28,16 +148,16 @@
       if (vert) {
         const lastLeft = [...box.querySelectorAll('.l .nd')].pop().getBoundingClientRect();
         const rightHead = box.querySelector('.r .ch').getBoundingClientRect();
-        o += curve(cx, lastLeft.bottom - b.top + 2, cx, cy - r - 4, '#d2be9c', '#d2be9c', 'arr-in') +
-             curve(cx, cy + r + 2, cx, rightHead.top - b.top - 6, '#f5a524', '#ffc766', 'arr-out');
+        o += curve(cx, lastLeft.bottom - b.top + 2, cx, cy - ry - 4, '#d2be9c', '#d2be9c', 'arr-in') +
+             curve(cx, cy + ry + 2, cx, rightHead.top - b.top - 6, '#f5a524', '#ffc766', 'arr-out');
       } else {
         box.querySelectorAll('.l .nd').forEach((n, idx) => {
           const q = n.getBoundingClientRect();
-          o += curve(q.right - b.left, q.top - b.top + q.height / 2, cx - r - 3, cy + (idx - 1) * 10, '#d2be9c', '#d2be9c', 'arr-in');
+          o += curve(q.right - b.left, q.top - b.top + q.height / 2, cx - rx - 3, cy + (idx - 1) * 10, '#d2be9c', '#d2be9c', 'arr-in');
         });
         box.querySelectorAll('.r .nd').forEach((n, idx) => {
           const q = n.getBoundingClientRect();
-          o += curve(cx + r + 2, cy + (idx - 1) * 10, q.left - b.left - 3, q.top - b.top + q.height / 2, '#f5a524', '#ffc766', 'arr-out');
+          o += curve(cx + rx + 2, cy + (idx - 1) * 10, q.left - b.left - 3, q.top - b.top + q.height / 2, '#f5a524', '#ffc766', 'arr-out');
         });
       }
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -97,82 +217,82 @@
     {
       q: 'Какая задача сейчас стоит перед компанией?',
       o: [
-        'Навести порядок в инфраструктуре, связать системы (1С, CRM, БД) и снизить затраты',
-        'Внедрить прикладной ИИ для работы с документами и заявками с учётом 152-ФЗ',
-        'Задачи застряли между бизнесом и ИТ — нужен аудит и понятный план',
-        'Разработать нестандартный веб-сервис, платформу или инструмент для клиентов',
-        'Есть несколько проблем — нужен объективный взгляд архитектора со стороны'
+        'Навести порядок в инфраструктуре, связать 1С / CRM / БД и снизить затраты',
+        'Внедрить закрытый ИИ по документам и заявкам с соблюдением 152-ФЗ',
+        'Задачи застряли между бизнесом и ИТ — нужен аудит и трезвый план',
+        'Разработать нестандартный веб-сервис, калькулятор или клиентскую платформу',
+        'Накопилось несколько узких мест — нужен взгляд архитектора со стороны'
       ],
-      n: 'Начинаем с участка, где компания уже сегодня теряет время сотрудников, заявки или переплачивает за инфраструктуру.',
+      n: 'Начинаем с узла, где компания уже сегодня теряет деньги, время сотрудников или клиентские заявки.',
       l: 'Смотреть проекты',
       h: '#cases'
     },
     {
-      q: 'На каком этапе эта задача находится сейчас?',
+      q: 'В каком состоянии эта задача находится сейчас?',
       o: [
-        'Свои специалисты или подрядчики есть, но проект буксует без ТЗ и архитектуры',
-        'Пробовали решить через интегратора, готовый софт или пилот — результата нет',
-        'Пока только идея на будущее, оцениваем варианты',
-        'Процесс работает вручную и держится на постоянном контроле руководителей'
+        'Свои специалисты или подрядчики есть, но работа стоит без архитектуры и ТЗ',
+        'Пробовали через интегратора, коробочный софт или пилот — рабочего результата нет',
+        'Пока идея на будущее — прицениваемся к вариантам решения',
+        'Процесс держится на ручных сверках и постоянном контроле руководителей'
       ],
-      n: 'Когда штатные специалисты загружены текущей работой, участие внешнего архитектора позволяет сдвинуть проект за несколько недель.',
+      n: 'Точечное подключение играющего архитектора сдвигает застрявший узел за недели без найма целого отдела.',
       l: 'Сравнение подходов',
       h: '#economics'
     },
     {
-      q: 'Как устроена ваша ИТ-инфраструктура?',
+      q: 'Как устроен ваш текущий ИТ-контур?',
       o: [
-        'Единый контур (свои серверы или облако), доступ к данным есть',
-        'Несколько систем (1С, CRM, базы, облака), данные между ними расходятся',
-        'Закрытый внутренний контур со строгими требованиями безопасности и 152-ФЗ',
-        'Инфраструктура только формируется, основная работа идёт в таблицах и чатах'
+        'Единый контур (свои серверы или облако), доступ к данным открыт',
+        'Несколько систем (1С, CRM, базы, облака), цифры между ними расходятся',
+        'Закрытый периметр с жёсткими требованиями безопасности и 152-ФЗ',
+        'Системный контур только строится, работа идёт в таблицах и мессенджерах'
       ],
-      n: 'Работа с закрытым контуром, локальными серверами и несколькими учётными системами — привычная задача: все данные остаются под вашим контролем.',
-      l: 'Форматы работы',
+      n: 'Локальные серверы, закрытый периметр и связка разнородных баз — штатная среда работы: данные не покидают ваш контур.',
+      l: 'Сценарии работы',
       h: '#scenarios'
     },
     {
-      q: 'Оценивали ли уже потери времени или переплату в деньгах?',
+      q: 'Считали ли уже потери времени или переплату в деньгах?',
       o: [
-        'Да, понимаем объём лишних расходов или потерь в рублях',
-        'Проблему видим, но точный расчёт ещё не делали',
-        'Нет, нужно посчитать вместе на этапе обследования'
+        'Да, понимаем объём ежемесячных потерь или лишних счетов в рублях',
+        'Потери очевидны, но точный расчёт ещё не собирали',
+        'Нет, нужно посчитать экономику вместе на обследовании'
       ],
-      n: 'Если точного расчёта пока нет — проведём его вместе с вашими специалистами до начала разработки.',
+      n: 'Если точной цифры пока нет — соберём фактуру вместе с вашими специалистами до старта разработки.',
       l: 'Порядок работы',
       h: '#how'
     },
     {
-      q: 'Кто со стороны компании будет участвовать в обсуждении?',
+      q: 'Кто со стороны компании подключится к обсуждению?',
       o: [
-        'Я сам (собственник / генеральный директор) или ИТ-директор с командой',
-        'Операционный директор или руководитель направления',
-        'Штатные инженеры или подрядчики, которым нужна архитектура и помощь в разработке',
-        'Ответственного внутри компании пока не назначили'
+        'Я лично (собственник / CEO) или ИТ-директор с профильной командой',
+        'Операционный директор или руководитель бизнес-направления',
+        'Штатные инженеры или подрядчики, которым нужна архитектура и сложный код',
+        'Владельца задачи внутри компании ещё предстоит определить'
       ],
-      n: 'Прямой диалог с руководителем направления и вашими инженерами экономит недели согласований.',
-      l: 'Об авторе практики',
+      n: 'Прямой контакт с владельцем процесса и вашими инженерами экономит недели переписки.',
+      l: 'Об авторе',
       h: '/about/'
     },
     {
-      q: 'В какие сроки нужен первый ощутимый результат?',
+      q: 'В какой горизонт нужен первый ощутимый результат?',
       o: [
         'В ближайшие 2–4 недели',
-        'В этом квартале',
-        'В течение полугода',
-        'Пока просто изучаю возможности'
+        'В текущем квартале',
+        'В горизонте полугода',
+        'Пока изучаю подходы на будущее'
       ],
-      n: 'Обследование с планом оптимизации или рабочий прототип ключевого узла занимают недели, а не полгода.',
-      l: 'Четыре формата работы',
+      n: 'Ревизия затрат с планом действий или боевой прототип ключевого узла занимают недели, а не полгода.',
+      l: 'Форматы работы',
       h: '#scenarios'
     }
   ];
 
   const formatsByGoal = [
-    'Формат Б · Связка систем и порядок в инфраструктуре',
-    'Формат В · Закрытый ИИ-инструмент для сотрудников (152-ФЗ)',
+    'Формат Б · Связка систем и снижение ИТ-затрат',
+    'Формат В · Закрытый ИИ-инструмент в контуре 152-ФЗ',
     'Формат А · Аудит процессов и ИТ-инфраструктуры',
-    'Формат Г · Собственный веб-сервис или платформа под ключ',
+    'Формат Г · Разработка веб-сервиса или платформы под ключ',
     'Формат А · Аудит процессов и ИТ-инфраструктуры (старт без ТЗ)'
   ];
 
@@ -191,36 +311,42 @@
         `<h3 id="q-step-h">${it.q}</h3>` +
         `<div class="opts" role="radiogroup" aria-labelledby="q-step-h">${it.o.map((t, i) => `<button type="button" role="radio" aria-checked="${a === i}" tabindex="${i === activeIdx ? '0' : '-1'}" class="opt${a === i ? ' sel' : ''}" data-i="${i}"><kbd>${'АБВГД'[i]}</kbd><span>${t}</span><span class="opt-radio" aria-hidden="true">✓</span></button>`).join('')}</div>` +
         (a !== null ? `<div class="note" role="status">${it.n} <a href="${it.h}">${it.l}</a></div>` : '') +
-        `<div class="qnav"><button type="button" class="btn s sm" id="back" ${step ? '' : 'hidden'}>Назад</button><button type="button" class="btn p" id="next" ${a === null ? 'disabled' : ''}>${step === Q.length - 1 ? 'Показать рекомендацию' : 'Дальше'}</button></div>`;
+        `<div class="qnav"><button type="button" class="btn s sm" id="back" ${step ? '' : 'hidden'}>Назад</button><button type="button" class="btn p" id="next" ${a === null ? 'disabled' : ''}>${step === Q.length - 1 ? 'Показать сводку' : 'Дальше'}</button></div>`;
       if (focusIdx !== null) {
         qb.querySelector(`.opt[data-i="${focusIdx}"]`)?.focus();
       }
     }
 
     function result() {
-      const s = [[3, 3, 0, 1][A[1]] ?? 0, [3, 2, 2, 0][A[2]], [3, 1, 0][A[3]], [3, 1, 2, 0][A[4]]];
-      const v = Math.round(s.reduce((x, y) => x + y, 0) / 12 * 100);
-      const lvl = v >= 67 ? 'Высокая готовность к старту проекта' : v >= 40 ? 'Хорошая основа: начнём с короткого аудита' : 'Рекомендую начать с предварительного обследования';
-      const recFormat = formatsByGoal[A[0]] || formatsByGoal[4];
-      const adv = [`<strong>Рекомендуемый формат:</strong> ${recFormat}.`];
+      const exploring = A[1] === 2 || A[5] === 3;
+      const urgentReady = !exploring && A[3] === 0 && A[5] <= 1;
+      const summaryHeading = exploring
+        ? 'Начнём с 20-минутной сверки вариантов, чтобы не заложить лишнего'
+        : urgentReady
+          ? 'Можно начинать с предметного разбора живого контура'
+          : 'Оптимальный старт — короткая ревизия контура и расчёт экономики';
 
-      if (A[3] !== 0) adv.push('На старте оценим текущие затраты на участок (серверы, лицензии, рабочее время сотрудников и потери на стыках), чтобы опираться на точные цифры.');
-      if (A[2] === 1) adv.push('Изучим текущие системы (1С, CRM, базы данных, серверы и облака), определим узкие места и настроим прямой обмен данными с контролем сбоев.');
-      else if (A[2] === 2) adv.push('Спроектируем решение под ваш закрытый контур и требования 152-ФЗ — без передачи конфиденциальных данных во внешние сервисы.');
-      if (A[1] === 0) adv.push('Обсудим задачу вместе с вашими специалистами: помогу сформулировать архитектуру, разработаю сложную часть и передам систему на штатную поддержку.');
-      else if (A[4] === 3) adv.push('До начала работ определим ответственного со стороны бизнеса и контактного специалиста в ИТ-отделе.');
-      if (adv.length < 3) adv.push('Работаем поэтапно: сначала обследование и проверка решения на реальных данных, затем запуск и передача документации вашим инженерам.');
+      const recFormat = formatsByGoal[A[0]] || formatsByGoal[4];
+      const adv = [`<strong>Рекомендуемый сценарий:</strong> ${recFormat}.`];
+
+      if (A[3] !== 0) adv.push('На первом шаге оцифруем текущие затраты участка (серверы, лицензии и часы ручных операций), чтобы проверить окупаемость до написания кода.');
+      if (A[2] === 1) adv.push('Разберём стыки между 1С, CRM и базами данных, чтобы убрать ручные сверки и настроить контроль сбоев.');
+      else if (A[2] === 2) adv.push('Спроектируем архитектуру строго внутри вашего закрытого периметра по 152-ФЗ без выгрузки чувствительных данных наружу.');
+
+      if (A[1] === 0) adv.push('Снимем блокер отсутствия ТЗ: зафиксируем схему решения вместе с вашими специалистами, а самый сложный узел я напишу сам.');
+      else if (A[4] === 3) adv.push('На стартовом созвоне определим владельца процесса от бизнеса и контактного инженера внутри штата.');
+      if (adv.length < 3) adv.push('Двигаемся короткими этапами: сначала проверка решения на реальной выборке данных, затем промышленный запуск и передача репозитория команде.');
 
       qb.innerHTML =
         prog(Q.length) +
-        `<div class="lvl"><div class="ring" style="--v:${v}"><span>${v}</span></div><div><p class="qn">Индекс готовности задачи</p><h3 style="margin:4px 0 0">${lvl}</h3></div></div>` +
+        `<div class="quiz-summary-head"><p class="eb" style="margin-bottom:4px">Инженерная сводка по вашим ответам</p><h3 style="margin:0">${summaryHeading}</h3></div>` +
         `<ol class="adv">${adv.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ol>` +
-        `<div class="qnav" style="justify-content:flex-start"><a class="btn p" id="talk" target="_blank" rel="noopener noreferrer">Обсудить с Павлом в Telegram</a><button type="button" class="btn s sm" id="redo">Пройти заново</button></div>` +
-        `<p class="qn" style="margin-top:14px">Кнопка откроет личный чат @didaktik с уже собранным текстом ваших ответов — вы сами решаете, отправлять его или дополнить.</p>`;
+        `<div class="qnav" style="justify-content:flex-start"><a class="btn p" id="talk" target="_blank" rel="noopener noreferrer">Переслать сводку Павлу в Telegram ↗</a><button type="button" class="btn s sm" id="redo">Пройти заново</button></div>` +
+        `<p class="qn" style="margin-top:14px">Откроется личный чат @didaktik с готовым текстом ваших ответов — вы сами решаете, отправить его сразу или дополнить своими деталями.</p>`;
 
       const text = [
         'Здравствуйте, Павел! Прошёл диагностику задачи на fdecraft.ru.',
-        `Ориентир: ${recFormat} (готовность ${v}/100)`,
+        `Ориентир: ${recFormat}`,
         ...Q.map((q, i) => `• ${q.q} ${q.o[A[i]]}`),
         'Хочу коротко обсудить задачу.'
       ].join('\n');

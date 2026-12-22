@@ -98,6 +98,7 @@ contains 'claimName: site-check-trainer'
 contains 'value: /data/trainer.db'
 [[ $(grep -c 'path: /trainer/healthz$' "$manifest") == 3 ]] || { printf 'Expected three trainer probes\n' >&2; exit 1; }
 grep -A1 -- '- path: /trainer$' "$manifest" | grep -Fq 'pathType: Prefix' || { printf 'Missing /trainer ingress path\n' >&2; exit 1; }
+grep -A1 -- '- path: /api/lead$' "$manifest" | grep -Fq 'pathType: Exact' || { printf 'Missing /api/lead exact ingress path\n' >&2; exit 1; }
 render "${prod[@]}" --set trainer.enabled=false
 absent 'trainer'
 render "${prod[@]}" --set-string trainer.persistence.storageClassName=local-path

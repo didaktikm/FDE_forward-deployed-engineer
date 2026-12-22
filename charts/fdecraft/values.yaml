@@ -35,6 +35,8 @@ relay:
   hostNetwork: true
   # Порт слушается на ноде: он должен быть свободен.
   port: 18089
+  # Необязательный адрес шлюза к Telegram Bot API (по умолчанию https://api.telegram.org).
+  telegramApi: ""
   resources:
     requests:
       cpu: 10m

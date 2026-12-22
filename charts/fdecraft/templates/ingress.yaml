@@ -36,6 +36,16 @@ spec:
                 port:
                   name: http
           {{- end }}
+          {{- if .Values.relay.enabled }}
+          {{/* Точный маршрут /api/lead в Caddy сайта, чтобы Prefix /api сабчарта не перехватывал заявки квиза. */}}
+          - path: /api/lead
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "fdecraft.fullname" . }}
+                port:
+                  name: http
+          {{- end }}
           - path: /
             pathType: Prefix
             backend:

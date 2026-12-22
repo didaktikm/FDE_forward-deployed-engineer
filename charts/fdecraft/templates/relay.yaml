@@ -67,6 +67,10 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.relay.existingSecret | quote }}
                   key: RELAY_SHARED_KEY
+            {{- if .Values.relay.telegramApi }}
+            - name: TELEGRAM_API
+              value: {{ .Values.relay.telegramApi | quote }}
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /healthz
