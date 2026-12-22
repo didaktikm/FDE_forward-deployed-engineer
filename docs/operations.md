@@ -36,7 +36,7 @@ Registry: `ghcr.io/didaktikm/fde_forward-deployed-engineer/site`. Разреши
 | Pull request или push `dev` | Только быстрая сборка Astro и проверка страниц и внутренних ссылок |
 | Push `main` или ручной запуск Site CI/CD из `main` | Проверки → сборка и публикация `prod-sha-<полный SHA>` в GHCR → Helm в `fdecraft` по digest из той же сборки |
 
-Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@didaktik`; имя владельца и личный кейс не обязательны. Адрес `/brief/` ведёт на квиз; пересылку ответов в Telegram см. ниже.
+Публичная сборка проверяет формат `telegramUsername` в `src/data/site.mjs`. Для сайта практики достаточно согласованного контакта `@fdecraft`; имя владельца и личный кейс не обязательны. Адрес `/brief/` ведёт на квиз; пересылку ответов в Telegram см. ниже.
 
 ## Подготовка Kubernetes
 

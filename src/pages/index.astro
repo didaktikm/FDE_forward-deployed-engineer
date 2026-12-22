@@ -6,6 +6,7 @@ import {
   telegramUrl,
   flagshipCase,
   portfolioCases,
+  rndProduct,
   entryScenarios,
   economicsRows,
   businessFaqs
@@ -13,7 +14,11 @@ import {
 
 const { user, domain } = author.email;
 const scenarioLink = (step, title) =>
-  `${telegramUrl}?text=${encodeURIComponent(`Здравствуйте, Павел! Изучил fdecraft.ru, интересует ${step} («${title}»). Хочу коротко обсудить задачу.`)}`;
+  `${telegramUrl}?text=${encodeURIComponent(
+    title
+      ? `Здравствуйте, Павел! Изучил fdecraft.ru, интересует ${step} («${title}»). Хочу коротко обсудить задачу.`
+      : `Здравствуйте, Павел! Изучил fdecraft.ru, интересует ${step}. Хочу коротко обсудить задачу.`
+  )}`;
 ---
 <Shell
   title="Павел Шекурдяев — инженер-архитектор прямого внедрения (FDE Craft)"
@@ -24,13 +29,12 @@ const scenarioLink = (step, title) =>
   <svg class="bgfx" id="bgfx" aria-hidden="true"></svg>
   <div class="w hero-exec">
     <div class="hero-copy">
-      <p class="eb eb-pill">Павел Шекурдяев · FDE Craft — инженер прямого внедрения</p>
       <h1 id="h1">Архитектор прямого внедрения: навожу порядок в ИТ-инфраструктуре и системах бизнеса</h1>
       <p class="lead">Подключаюсь лично, когда задачи застряли между руководством и штатным ИТ, счета за серверы растут, а звать крупного интегратора долго и дорого. Разбираюсь в процессах без готового ТЗ и сам пишу ключевой код.</p>
 
       <div class="cta-stack">
         <div class="cta-row">
-          <a class="btn p" href="#quiz">Оценить задачу · 1 мин</a>
+          <a class="btn p" href="#quiz">Оценить задачу</a>
           <a class="btn s" href="#cases">Смотреть проекты</a>
         </div>
         <p class="cta-direct">
@@ -77,7 +81,6 @@ const scenarioLink = (step, title) =>
     <div class="sys-frame">
       <div class="sys-top-bar">
         <strong>От разрозненных контуров — к управляемой системе</strong>
-        <span>Forward Deployed Engineering · без цепочки посредников</span>
       </div>
       <div class="fig" id="sys" role="img" aria-label="Схема работы: застрявшие на стыке задачи, разрозненные данные и незапущенные пилоты проходят через прямое участие архитектора FDE Craft и превращаются в связанный контур в полном владении заказчика">
         <svg id="sv" aria-hidden="true"></svg>
@@ -107,10 +110,9 @@ const scenarioLink = (step, title) =>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Выполненные проекты</p>
         <h2 id="cases-h">Задачи и измеримый эффект: от федеральных площадок до среднего бизнеса</h2>
       </div>
-      <p>Масштаб решения подбирается под экономику задачи. Сверху — бизнес-эффект, под спойлером — стек для CTO.</p>
+      <p>Масштаб решения подбирается под экономику задачи: на карточке показан бизнес-эффект, в раскрытии приведён стек для CTO.</p>
     </div>
 
     <!-- Флагманский кейс: ОК «Лужники» -->
@@ -181,56 +183,71 @@ const scenarioLink = (step, title) =>
           data-case-slide={idx}
         >
           <div class="dossier-head">
-            <span class="dossier-domain">{c.domain}</span>
             <p class="dossier-client">{c.client}</p>
             <h3 id={`case-${c.id}-h`}>{c.title}</h3>
           </div>
 
           <div class="dossier-viz" aria-hidden="true">
-            {c.id === 'amberdata' && (
-              <svg viewBox="0 0 340 86" role="presentation">
-                <text x="10" y="18" fill="#b0a89c" font-size="11" font-family="var(--mono)">Затраты ЦОД (−300+ ВМ)</text>
-                <text x="330" y="18" text-anchor="end" fill="#ffc766" font-weight="700" font-size="12" font-family="var(--mono)">−40…50%</text>
-                <rect x="10" y="25" width="320" height="12" rx="4" fill="#2a2824" stroke="#8c8478" stroke-dasharray="3 3" />
-                <rect x="10" y="25" width="176" height="12" rx="4" fill="#f5a524" />
-                <text x="10" y="57" fill="#b0a89c" font-size="11" font-family="var(--mono)">Дисковый I/O</text>
-                <text x="208" y="57" text-anchor="end" fill="#ffc766" font-weight="700" font-size="12" font-family="var(--mono)">×3 ниже</text>
-                <rect x="10" y="63" width="198" height="10" rx="3" fill="#2a2824" />
-                <rect x="10" y="63" width="66" height="10" rx="3" fill="#cdb894" />
-                <rect x="224" y="49" width="106" height="26" rx="6" fill="rgba(245,165,36,0.12)" stroke="#c98b27" />
-                <text x="277" y="66" text-anchor="middle" fill="#f4efe6" font-weight="600" font-size="11" font-family="var(--mono)">WORM-бэкапы</text>
-              </svg>
-            )}
             {c.id === 'verba' && (
-              <svg viewBox="0 0 340 86" role="presentation">
-                <rect x="8" y="12" width="96" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
-                <text x="56" y="30" text-anchor="middle" fill="#f4efe6" font-weight="700" font-size="11.5" font-family="var(--mono)">83 позиции</text>
-                <text x="56" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">14 брендов</text>
-                <path d="M106 33 H122" stroke="#cdb894" stroke-width="1.6" />
-                <rect x="124" y="12" width="96" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
-                <text x="172" y="30" text-anchor="middle" fill="#cdb894" font-weight="600" font-size="11" font-family="var(--mono)">Битрикс24</text>
-                <text x="172" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">REST + FastAPI</text>
-                <path d="M222 33 H238" stroke="#f5a524" stroke-width="1.8" />
-                <rect x="240" y="12" width="92" height="42" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
-                <text x="286" y="30" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="11.5" font-family="var(--mono)">0 выдумок</text>
-                <text x="286" y="45" text-anchor="middle" fill="#f4efe6" font-size="10" font-family="var(--mono)">за секунды</text>
-                <text x="170" y="74" text-anchor="middle" fill="#b0a89c" font-size="10.5" font-family="var(--mono)">черновик назначения вместо 15–20 мин поиска</text>
+              <svg viewBox="0 0 360 88" role="presentation">
+                <rect x="6" y="11" width="106" height="44" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="59" y="29" text-anchor="middle" fill="#f4efe6" font-weight="700" font-size="10.8" font-family="var(--mono)">83 препарата</text>
+                <text x="59" y="45" text-anchor="middle" fill="#b0a89c" font-size="9.6" font-family="var(--mono)">14 брендов</text>
+                <path d="M114 33 H125" stroke="#cdb894" stroke-width="1.6" />
+                <rect x="127" y="11" width="106" height="44" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="180" y="29" text-anchor="middle" fill="#cdb894" font-weight="600" font-size="10.5" font-family="var(--mono)">ИИ + Битрикс24</text>
+                <text x="180" y="45" text-anchor="middle" fill="#b0a89c" font-size="9.5" font-family="var(--mono)">REST 3.0 · API</text>
+                <path d="M235 33 H246" stroke="#f5a524" stroke-width="1.8" />
+                <rect x="248" y="11" width="106" height="44" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
+                <text x="301" y="29" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="10.5" font-family="var(--mono)">30 кейсов eval</text>
+                <text x="301" y="45" text-anchor="middle" fill="#f4efe6" font-size="9.5" font-family="var(--mono)">0 галлюцинаций</text>
+                <text x="180" y="75" text-anchor="middle" fill="#b0a89c" font-size="10.2" font-family="var(--mono)">схема назначений врача под цели заезда за секунды</text>
               </svg>
             )}
             {c.id === 'powermotors' && (
-              <svg viewBox="0 0 340 86" role="presentation">
-                <rect x="8" y="12" width="94" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
-                <text x="55" y="30" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="11.5" font-family="var(--mono)">&lt; 1 мин</text>
-                <text x="55" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">веб-расчёт</text>
-                <path d="M104 33 H120" stroke="#cdb894" stroke-width="1.6" />
-                <rect x="122" y="12" width="98" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
-                <text x="171" y="30" text-anchor="middle" fill="#f4efe6" font-weight="600" font-size="11" font-family="var(--mono)">Голос → Текст</text>
-                <text x="171" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">Telegram-бот</text>
-                <path d="M222 33 H238" stroke="#f5a524" stroke-width="1.8" />
-                <rect x="240" y="12" width="92" height="42" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
-                <text x="286" y="30" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="11.5" font-family="var(--mono)">0 ₽ ренты</text>
-                <text x="286" y="45" text-anchor="middle" fill="#f4efe6" font-size="10" font-family="var(--mono)">свой сервер</text>
-                <text x="170" y="74" text-anchor="middle" fill="#b0a89c" font-size="10.5" font-family="var(--mono)">готовая карточка заказа мастеру без пересказа</text>
+              <svg viewBox="0 0 360 88" role="presentation">
+                <rect x="6" y="11" width="106" height="44" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="59" y="29" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="10.8" font-family="var(--mono)">Веб-расчёт</text>
+                <text x="59" y="45" text-anchor="middle" fill="#b0a89c" font-size="9.6" font-family="var(--mono)">токен 24 часа</text>
+                <path d="M114 33 H125" stroke="#cdb894" stroke-width="1.6" />
+                <rect x="127" y="11" width="106" height="44" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="180" y="29" text-anchor="middle" fill="#f4efe6" font-weight="600" font-size="10.8" font-family="var(--mono)">Кабинет + ИИ</text>
+                <text x="180" y="45" text-anchor="middle" fill="#b0a89c" font-size="9.5" font-family="var(--mono)">2 этапа разбора</text>
+                <path d="M235 33 H246" stroke="#f5a524" stroke-width="1.8" />
+                <rect x="248" y="11" width="106" height="44" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
+                <text x="301" y="29" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="10.5" font-family="var(--mono)">Панель мастера</text>
+                <text x="301" y="45" text-anchor="middle" fill="#f4efe6" font-size="9.5" font-family="var(--mono)">очередь заказов</text>
+                <text x="180" y="75" text-anchor="middle" fill="#b0a89c" font-size="10.2" font-family="var(--mono)">сквозной цикл заказа в Telegram на своём сервере</text>
+              </svg>
+            )}
+            {c.id === 'ambersec' && (
+              <svg viewBox="0 0 360 88" role="presentation">
+                <rect x="6" y="11" width="106" height="44" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="59" y="29" text-anchor="middle" fill="#f4efe6" font-weight="700" font-size="10.8" font-family="var(--mono)">AmberVentory</text>
+                <text x="59" y="45" text-anchor="middle" fill="#b0a89c" font-size="9.5" font-family="var(--mono)">SSH · KEV · NVD</text>
+                <path d="M114 33 H125" stroke="#cdb894" stroke-width="1.6" />
+                <rect x="127" y="11" width="106" height="44" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="180" y="29" text-anchor="middle" fill="#cdb894" font-weight="700" font-size="10.8" font-family="var(--mono)">AmberScan</text>
+                <text x="180" y="45" text-anchor="middle" fill="#b0a89c" font-size="9.5" font-family="var(--mono)">K8s · Trivy</text>
+                <path d="M235 33 H246" stroke="#f5a524" stroke-width="1.8" />
+                <rect x="248" y="11" width="106" height="44" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
+                <text x="301" y="29" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="10.5" font-family="var(--mono)">Автофикс K8s</text>
+                <text x="301" y="45" text-anchor="middle" fill="#f4efe6" font-size="9.5" font-family="var(--mono)">строгий scope</text>
+                <text x="180" y="75" text-anchor="middle" fill="#b0a89c" font-size="10.2" font-family="var(--mono)">два SecOps-продукта на конвейере агентной разработки</text>
+              </svg>
+            )}
+            {c.id === 'amberdata' && (
+              <svg viewBox="0 0 360 88" role="presentation">
+                <text x="10" y="19" fill="#b0a89c" font-size="10.8" font-family="var(--mono)">Затраты ЦОД (−300+ ВМ)</text>
+                <text x="350" y="19" text-anchor="end" fill="#ffc766" font-weight="700" font-size="11.8" font-family="var(--mono)">−40…50%</text>
+                <rect x="10" y="26" width="340" height="12" rx="4" fill="#2a2824" stroke="#8c8478" stroke-dasharray="3 3" />
+                <rect x="10" y="26" width="187" height="12" rx="4" fill="#f5a524" />
+                <text x="10" y="58" fill="#b0a89c" font-size="10.8" font-family="var(--mono)">Дисковый I/O</text>
+                <text x="220" y="58" text-anchor="end" fill="#ffc766" font-weight="700" font-size="11.8" font-family="var(--mono)">×3 ниже</text>
+                <rect x="10" y="64" width="210" height="10" rx="3" fill="#2a2824" />
+                <rect x="10" y="64" width="70" height="10" rx="3" fill="#cdb894" />
+                <rect x="236" y="50" width="114" height="26" rx="6" fill="rgba(245,165,36,0.12)" stroke="#c98b27" />
+                <text x="293" y="67" text-anchor="middle" fill="#f4efe6" font-weight="600" font-size="10.8" font-family="var(--mono)">WORM-бэкапы</text>
               </svg>
             )}
           </div>
@@ -244,6 +261,26 @@ const scenarioLink = (step, title) =>
         </article>
       ))}
     </div>
+
+    <!-- Собственный R&D-продукт в работе: ReelFlow -->
+    <article class="panel rnd-banner" aria-labelledby="rnd-h">
+      <div class="rnd-main">
+        <div class="case-meta">
+          <span class="case-client">Собственная разработка</span>
+          <span class="status-badge is-rnd">{rndProduct.status}</span>
+        </div>
+        <h3 id="rnd-h">{rndProduct.name}: {rndProduct.subtitle}</h3>
+        <p class="rnd-lead">{rndProduct.summary}</p>
+        <p class="rnd-text">{rndProduct.details}</p>
+      </div>
+      <div class="rnd-side">
+        <div class="platform-tags" aria-label="Площадки публикации">
+          {rndProduct.platforms.map((p) => <span class="ptag">{p}</span>)}
+        </div>
+        <p class="rnd-hint">Нужен похожий автоматический конвейер под маркетинг, медиа или обработку видео в вашей компании? Архитектура адаптируется под ваш бренд.</p>
+        <a class="btn s sm" href={scenarioLink('медиа-конвейер по типу ReelFlow')} target="_blank" rel="noopener noreferrer">Обсудить медиа-конвейер ↗</a>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -252,7 +289,6 @@ const scenarioLink = (step, title) =>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Сценарии и форматы работы</p>
         <h2 id="scen-h">Четыре формата подключения — от вашей ситуации к результату</h2>
       </div>
       <p>Готовое ТЗ не нужно: выберите близкую ситуацию — границы этапа определим на коротком созвоне.</p>
@@ -282,7 +318,7 @@ const scenarioLink = (step, title) =>
           data-active={idx === 0 ? 'true' : 'false'}
           aria-labelledby={`scen-h-${sc.id}`}
         >
-          <span class="scen-step">{sc.step}</span>
+          <span class="scen-step">Формат {sc.code}</span>
           <h3 id={`scen-h-${sc.id}`}>{sc.title}</h3>
           <p class="scen-summary">{sc.when}</p>
           <div class="scen-deliverable">
@@ -302,7 +338,6 @@ const scenarioLink = (step, title) =>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Экономика и риски</p>
         <h2 id="econ-h">Чем прямая работа с архитектором отличается от привычных альтернатив</h2>
       </div>
       <p>Три пути решения нестандартной задачи, между которыми выбирает собственник или CTO.</p>
@@ -354,7 +389,6 @@ const scenarioLink = (step, title) =>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Порядок работы</p>
         <h2 id="how-h">Пять шагов от короткого созвона до работы в вашем штате</h2>
       </div>
       <p>Если задачу решает настройка текущих систем или короткий скрипт — ограничиваемся им без лишней разработки.</p>
@@ -399,12 +433,10 @@ const scenarioLink = (step, title) =>
   <svg class="secfx" data-fx="rings" aria-hidden="true"></svg>
   <div class="w qgrid">
     <div class="quiz-intro">
-      <p class="eb">Экспресс-диагностика · 1 минута</p>
       <h2 id="q-h">Прикиньте формат старта по шести вопросам</h2>
       <p>Сразу увидите подходящий сценарий и сможете одной кнопкой открыть готовый черновик в Telegram.</p>
       <ul>
         <li>Без телефонов и почты — правила <a href="/privacy/">приватности сайта</a></li>
-        <li>Вопросы на языке бизнеса и эксплуатации</li>
         <li>В Telegram отвечаю лично, без ботов и продавцов</li>
       </ul>
 
@@ -425,8 +457,8 @@ const scenarioLink = (step, title) =>
     </div>
 
     <div class="direct-box panel quiz-direct-mobile">
-      <p class="direct-title">Проще сразу описать задачу словами?</p>
-      <p class="direct-sub">Пришлите пару абзацев текста или голосовое сообщение — разберём ситуацию напрямую.</p>
+      <p class="direct-title">Удобнее написать сразу?</p>
+      <p class="direct-sub">Пришлите пару абзацев или голосовое — разберём задачу напрямую.</p>
       <div class="direct-actions">
         <a class="btn p sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername} ↗</a>
         <a class="btn s sm pf-mail" data-u={[...user].reverse().join('')} data-d={[...domain].reverse().join('')} href="#quiz"><span>pilot@fdecraft.ru</span></a>

@@ -306,7 +306,7 @@
     function show(focusIdx = null) {
       const it = Q[step], a = A[step], activeIdx = a !== null ? a : 0;
       qb.innerHTML =
-        `<div class="q-meta"><span class="qn">Вопрос ${step + 1} из ${Q.length}</span><span class="q-badge">Без контактов · 152-ФЗ</span></div>` +
+        `<div class="q-meta"><span class="qn">Вопрос ${step + 1} из ${Q.length}</span></div>` +
         prog(step) +
         `<h3 id="q-step-h">${it.q}</h3>` +
         `<div class="opts" role="radiogroup" aria-labelledby="q-step-h">${it.o.map((t, i) => `<button type="button" role="radio" aria-checked="${a === i}" tabindex="${i === activeIdx ? '0' : '-1'}" class="opt${a === i ? ' sel' : ''}" data-i="${i}"><kbd>${'АБВГД'[i]}</kbd><span>${t}</span><span class="opt-radio" aria-hidden="true">✓</span></button>`).join('')}</div>` +
@@ -339,10 +339,10 @@
 
       qb.innerHTML =
         prog(Q.length) +
-        `<div class="quiz-summary-head"><p class="eb" style="margin-bottom:4px">Инженерная сводка по вашим ответам</p><h3 style="margin:0">${summaryHeading}</h3></div>` +
+        `<div class="quiz-summary-head"><h3 style="margin:0">${summaryHeading}</h3></div>` +
         `<ol class="adv">${adv.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ol>` +
         `<div class="qnav" style="justify-content:flex-start"><a class="btn p" id="talk" target="_blank" rel="noopener noreferrer">Переслать сводку Павлу в Telegram ↗</a><button type="button" class="btn s sm" id="redo">Пройти заново</button></div>` +
-        `<p class="qn" style="margin-top:14px">Откроется личный чат @didaktik с готовым текстом ваших ответов — вы сами решаете, отправить его сразу или дополнить своими деталями.</p>`;
+        `<p class="qn" style="margin-top:14px">Откроется личный чат @fdecraft с готовым текстом ваших ответов — вы сами решаете, отправить его сразу или дополнить своими деталями.</p>`;
 
       const text = [
         'Здравствуйте, Павел! Прошёл диагностику задачи на fdecraft.ru.',

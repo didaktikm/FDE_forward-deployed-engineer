@@ -10,7 +10,7 @@
 
 [![Сайт](https://img.shields.io/badge/fdecraft.ru-f5a524?style=flat-square&logo=googlechrome&logoColor=1c1b19&labelColor=1c1b19&color=f5a524&label=%D1%81%D0%B0%D0%B9%D1%82)](https://fdecraft.ru)
 [![Site CI/CD](https://img.shields.io/github/actions/workflow/status/didaktikm/FDE_forward-deployed-engineer/ci.yml?branch=main&style=flat-square&label=CI%2FCD&labelColor=1c1b19)](https://github.com/didaktikm/FDE_forward-deployed-engineer/actions/workflows/ci.yml)
-[![Telegram](https://img.shields.io/badge/@didaktik-26A5E4?style=flat-square&logo=telegram&logoColor=white&labelColor=1c1b19&label=Telegram)](https://t.me/didaktik)
+[![Telegram](https://img.shields.io/badge/@fdecraft-26A5E4?style=flat-square&logo=telegram&logoColor=white&labelColor=1c1b19&label=Telegram)](https://t.me/fdecraft)
 
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro&logoColor=white&labelColor=1c1b19)](https://astro.build)
 [![Bun](https://img.shields.io/badge/Bun-1.4-fbf0df?style=flat-square&logo=bun&logoColor=fbf0df&labelColor=1c1b19)](https://bun.sh)
@@ -110,7 +110,7 @@ flowchart LR
 
 ## Публичный выпуск
 
-1. **Контакт.** Публичный контакт — Telegram `@didaktik` (`telegramUsername` в `src/data/site.mjs`). Сайт не собирает персональные данные: квиз отправляет через под `lead-relay` только анонимные ответы, а связаться человек может кнопкой «Обсудить в Telegram». Настройка бота и Secret — в [руководстве эксплуатации](docs/operations.md#квиз-и-пересылка-ответов-в-telegram). Старый адрес `/brief/` ведёт на квиз.
+1. **Контакт.** Публичный контакт — Telegram `@fdecraft` (`telegramUsername` в `src/data/site.mjs`). Сайт не собирает персональные данные: квиз отправляет через под `lead-relay` только анонимные ответы, а связаться человек может кнопкой «Обсудить в Telegram». Настройка бота и Secret — в [руководстве эксплуатации](docs/operations.md#квиз-и-пересылка-ответов-в-telegram). Старый адрес `/brief/` ведёт на квиз.
 2. **Сборка.** Проверьте `PUBLIC_RELEASE=1 bun run build && bun run verify`. Без корректного Telegram username команда намеренно завершается ошибкой.
 3. **Доступы.** Настройте права GitHub и Kubernetes по [руководству эксплуатации](docs/operations.md). TLS-сертификаты, kubeconfig, DNS и реальный кластер в репозиторий не входят. Успешная публикация образа запускает отдельный этап Helm; проверяйте его статус в Actions.
 
@@ -131,5 +131,5 @@ flowchart LR
 Перевод дорожной карты распространяется по [Apache License 2.0](public/licenses/Apache-2.0.txt) с указанием автора оригинала. Эта лицензия не распространяется на остальные тексты, внешние сайты и бренды. Подробности — в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <div align="center">
-<sub>FDE Craft · <a href="https://fdecraft.ru">fdecraft.ru</a> · <a href="https://t.me/didaktik">@didaktik</a></sub>
+<sub>FDE Craft · <a href="https://fdecraft.ru">fdecraft.ru</a> · <a href="https://t.me/fdecraft">@fdecraft</a></sub>
 </div>
