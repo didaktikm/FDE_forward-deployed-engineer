@@ -113,7 +113,6 @@
       <section class="trainer-hero">
         <div class="wrap">
           <div id="resume"></div>
-          <p class="eyebrow">Инженерный практикум FDE Craft · Бесплатно</p>
           <h1>Тренажёр Claude Code: агентная разработка без иллюзий</h1>
           <p class="lead">Практическая проверка для инженеров, тимлидов и архитекторов: от экономии контекста и настройки CLAUDE.md до хуков безопасности, MCP-серверов и метрик код-ревью в команде. Все разборы сверены с официальной документацией Anthropic.</p>
           <ul class="hero-facts">
@@ -406,7 +405,7 @@
     app.innerHTML = `
       <section class="band">
         <div class="wrap">
-          <p class="eyebrow">Итоги · ${res.mode === 'exam' ? 'экзамен' : 'тренировка'}</p>
+          <p class="eyebrow">Режим: ${res.mode === 'exam' ? 'экзамен' : 'тренировка'}</p>
           <div class="score">
             <span class="score-value">${res.score}/${res.total}</span>
             <span class="score-label">${pct(res.score, res.total)}% верно${gained > 0 ? ` · +${gained} XP` : ''}${r.bestStreak >= 3 ? ` · лучшая серия ×${r.bestStreak}` : ''}</span>
@@ -461,7 +460,6 @@
       <li><a href="#/notes" data-jump="glossary"><span class="toc-num">Aa</span><span>Термины (словарь)</span></a></li></ul>`;
     app.innerHTML = `
       <section class="catalog-header"><div class="wrap">
-        <p class="eyebrow">Конспект · Claude Code</p>
         <h1>Главное по 17 темам</h1>
         <p class="lead">Сжатые инженерные тезисы перед проверкой. Подробности — по прямым ссылкам на документацию Anthropic и исходное руководство.</p>
         <ul class="hero-facts"><li><strong>${meta.topics.length}</strong> ${plural(meta.topics.length, 'тема', 'темы', 'тем')}</li><li><strong>${total}</strong> ${plural(total, 'тезис', 'тезиса', 'тезисов')}</li><li><strong>${meta.glossary.length}</strong> ${plural(meta.glossary.length, 'термин', 'термина', 'терминов')} в словаре</li></ul>
@@ -514,11 +512,10 @@
     const date = (iso) => (iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '');
     app.innerHTML = `
       <section class="catalog-header"><div class="wrap">
-        <p class="eyebrow">Статистика</p>
         <h1>Где команда ошибается</h1>
         <p class="lead">Сводка по всем завершённым попыткам на этом сервере: слабые темы и вопросы, на которых чаще всего ошибаются.</p>
       </div></section>
-      <section class="band"><div class="wrap setup-grid">
+      <section class="band"><div class="wrap setup-grid" style="align-items:stretch">
         <div class="panel"><h2>Точность по темам</h2>${s.topics.length ? `<div class="bars">${s.topics.map((t) => `
           <div class="bar-row"><span>${esc(t.topic)}</span><span class="num">${t.accuracy}%</span>
           <div class="track"><div class="fill ${t.accuracy < 60 ? 'is-low' : ''}" style="width:${t.accuracy}%"></div></div></div>`).join('')}</div>` : '<p class="empty">Пока нет ответов.</p>'}</div>

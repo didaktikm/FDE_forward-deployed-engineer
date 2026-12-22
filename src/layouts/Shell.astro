@@ -80,13 +80,12 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
         </button>
 
         <div id="mobile-drawer" class="mobile-drawer" popover="auto">
-          <p class="drawer-group">Бизнесу и заказчикам</p>
           <a href="/#cases">Выполненные проекты</a>
           <a href="/#scenarios">Сценарии и форматы работы</a>
           <a href="/#economics">Сравнение подходов и FAQ</a>
-          <a href="/#quiz">Оценить задачу (1 мин)</a>
-          {author.bio.length > 0 && <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе — Павел Шекурдяев</a>}
-          <p class="drawer-group">Инженерам и CTO</p>
+          <a href="/#quiz">Оценить задачу</a>
+          {author.bio.length > 0 && <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
+          <hr class="drawer-sep" />
           <a href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Инженерный раздел</a>
           <a href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Методология FDE</a>
           <a href="/library/roadmap/" aria-current={path === '/library/roadmap/' ? 'page' : undefined}>Дорожная карта: 15 шагов</a>
@@ -112,8 +111,8 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
         <a href="/#cases">Выполненные проекты</a>
         <a href="/#scenarios">Сценарии и форматы</a>
         <a href="/#economics">Сравнение подходов</a>
-        <a href="/#quiz">Диагностика задачи за 1 минуту</a>
-        <a href="/about/">Об авторе (25+ лет в ИТ)</a>
+        <a href="/#quiz">Оценить задачу</a>
+        <a href="/about/">Об авторе</a>
       </div>
       <div>
         <strong>Инженерам и справка</strong>
