@@ -9,7 +9,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/site.css';
 import { author, origin, ready, telegramUsername, telegramUrl, analytics } from '../data/site.mjs';
-const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: автоматизация бизнеса, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
+const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: внешний инженер-архитектор, инфраструктура, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
 const published = process.env.PUBLIC_RELEASE === '1' && ready;
 const url = new URL(Astro.url.pathname, origin);
 const path = Astro.url.pathname;
@@ -81,10 +81,10 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
 
         <div id="mobile-drawer" class="mobile-drawer" popover="auto">
           <p class="drawer-group">Бизнесу и заказчикам</p>
-          <a href="/#pains">Боли операционки</a>
+          <a href="/#pains">Почему буксуют задачи</a>
           <a href="/#cases">Реальные кейсы</a>
           <a href="/#scenarios">Форматы работы</a>
-          <a href="/#economics">Экономика без подписок</a>
+          <a href="/#economics">Сравнение подходов</a>
           <a href="/#quiz">Разобрать задачу (1 мин)</a>
           {author.bio.length > 0 && <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе — Павел Шекурдяев</a>}
           <p class="drawer-group">Инженерам и CTO</p>
@@ -106,7 +106,7 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
     <div class="wrap footer-grid">
       <div>
         <strong>FDE Craft · Павел Шекурдяев</strong>
-        <p>Инженерная практика цифровой трансформации, связки систем и прикладного ИИ. Работаю лично — от слепка процессов до боевого запуска и передачи вашей команде. Связаться напрямую: Telegram <a href={telegramUrl}>@{telegramUsername}</a>.</p>
+        <p>Инженерная практика для собственников, операционных директоров и CTO: архитектура, ревизия инфраструктуры, связка систем и прикладной ИИ. Работаю лично — от разбора с бизнесом и вашими инженерами до запуска в прод и передачи команде. Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p>
       </div>
       <div>
         <strong>Бизнесу</strong>
