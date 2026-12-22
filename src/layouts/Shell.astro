@@ -9,7 +9,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/site.css';
 import { author, origin, ready, telegramUsername, telegramUrl, analytics } from '../data/site.mjs';
-const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: инженер-архитектор, инфраструктура, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
+const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: архитектор прямого внедрения, инфраструктура, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
 const published = process.env.PUBLIC_RELEASE === '1' && ready;
 const url = new URL(Astro.url.pathname, origin);
 const path = Astro.url.pathname;
@@ -58,7 +58,7 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
 
       <nav class="main-nav" aria-label="Основная навигация">
         <a class="l" href="/#cases">Проекты</a>
-        <a class="l" href="/#scenarios">Форматы работы</a>
+        <a class="l" href="/#scenarios">Сценарии работы</a>
         <a class="l" href="/#economics">Сравнение</a>
         {author.bio.length > 0 && <a class="l" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
         <span class="nav-sep" aria-hidden="true"></span>
@@ -81,19 +81,18 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
 
         <div id="mobile-drawer" class="mobile-drawer" popover="auto">
           <p class="drawer-group">Бизнесу и заказчикам</p>
-          <a href="/#pains">Типичные ситуации</a>
           <a href="/#cases">Выполненные проекты</a>
-          <a href="/#scenarios">Форматы работы</a>
-          <a href="/#economics">Сравнение подходов</a>
+          <a href="/#scenarios">Сценарии и форматы работы</a>
+          <a href="/#economics">Сравнение подходов и FAQ</a>
           <a href="/#quiz">Оценить задачу (1 мин)</a>
           {author.bio.length > 0 && <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе — Павел Шекурдяев</a>}
           <p class="drawer-group">Инженерам и CTO</p>
           <a href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Инженерный раздел</a>
-          <a href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Методология и статьи</a>
+          <a href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Методология FDE</a>
           <a href="/library/roadmap/" aria-current={path === '/library/roadmap/' ? 'page' : undefined}>Дорожная карта: 15 шагов</a>
           <a href="/trainer/">Тренажёр Claude Code</a>
           <div class="drawer-foot">
-            <a class="btn p sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Написать в Telegram @{telegramUsername}</a>
+            <a class="btn p sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Написать в Telegram @{telegramUsername} ↗</a>
           </div>
         </div>
       </nav>
@@ -106,14 +105,14 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
     <div class="wrap footer-grid">
       <div>
         <strong>FDE Craft · Павел Шекурдяев</strong>
-        <p>Практика инженера-архитектора для собственников, операционных директоров и CTO: обследование и оптимизация инфраструктуры, связка систем, закрытый ИИ и разработка веб-сервисов с передачей вашей команде. Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p>
+        <p>Прямая работа инженера-архитектора для собственников, операционных директоров и CTO. Ревизия серверных затрат, связка учётных контуров, закрытый ИИ и разработка веб-систем с передачей кода в ваш штат. Telegram: <a href={telegramUrl} target="_blank" rel="noopener noreferrer">@{telegramUsername} ↗</a>.</p>
       </div>
       <div>
         <strong>Бизнесу</strong>
         <a href="/#cases">Выполненные проекты</a>
-        <a href="/#scenarios">Форматы работы</a>
+        <a href="/#scenarios">Сценарии и форматы</a>
         <a href="/#economics">Сравнение подходов</a>
-        <a href="/#quiz">Оценка задачи за 1 минуту</a>
+        <a href="/#quiz">Диагностика задачи за 1 минуту</a>
         <a href="/about/">Об авторе (25+ лет в ИТ)</a>
       </div>
       <div>

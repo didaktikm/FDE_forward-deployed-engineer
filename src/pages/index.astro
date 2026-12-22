@@ -4,7 +4,6 @@ import {
   author,
   telegramUsername,
   telegramUrl,
-  businessPains,
   flagshipCase,
   portfolioCases,
   entryScenarios,
@@ -13,21 +12,21 @@ import {
 } from '../data/site.mjs';
 
 const { user, domain } = author.email;
-const scenarioLink = (title) =>
-  `${telegramUrl}?text=${encodeURIComponent(`Здравствуйте, Павел! Изучил fdecraft.ru, интересует формат «${title}». Хочу кратко обсудить задачу.`)}`;
+const scenarioLink = (step, title) =>
+  `${telegramUrl}?text=${encodeURIComponent(`Здравствуйте, Павел! Изучил fdecraft.ru, интересует ${step} («${title}»). Хочу коротко обсудить задачу.`)}`;
 ---
 <Shell
-  title="Павел Шекурдяев — инженер-архитектор: инфраструктура, связка систем и прикладной ИИ"
-  description="Инженерная практика FDE Craft Павла Шекурдяева (25+ лет в ИТ). Аудит и оптимизация инфраструктуры, связка учётных систем, внедрение закрытого ИИ и разработка сложных веб-сервисов с передачей вашей команде."
+  title="Павел Шекурдяев — инженер-архитектор прямого внедрения (FDE Craft)"
+  description="Павел Шекурдяев (FDE Craft, 25+ лет в ИТ): аудит и снижение затрат на инфраструктуру, связка 1С и CRM, закрытый ИИ по 152-ФЗ и веб-сервисы под ключ без посредников."
 >
 
 <section class="band hero" aria-labelledby="h1">
   <svg class="bgfx" id="bgfx" aria-hidden="true"></svg>
   <div class="w hero-exec">
     <div class="hero-copy">
-      <p class="eb eb-pill">Павел Шекурдяев · Инженерная практика FDE Craft</p>
-      <h1 id="h1">Инженер-архитектор для бизнеса: навожу порядок в системах, инфраструктуре и ИТ-проектах</h1>
-      <p class="lead">Подключаюсь лично, когда важные задачи застряли между руководством и ИТ-отделом, расходы на серверы и софт растут, а привлекать крупного интегратора долго и дорого. Помогаю сформулировать решение без многостраничных ТЗ, сам разрабатываю сложную часть и передаю готовую систему вашим специалистам.</p>
+      <p class="eb eb-pill">Павел Шекурдяев · FDE Craft — инженер прямого внедрения</p>
+      <h1 id="h1">Архитектор прямого внедрения: навожу порядок в ИТ-инфраструктуре и системах бизнеса</h1>
+      <p class="lead">Подключаюсь лично, когда задачи застряли между руководством и штатным ИТ, счета за серверы растут, а звать крупного интегратора долго и дорого. Разбираюсь в процессах без готового ТЗ и сам пишу ключевой код.</p>
 
       <div class="cta-stack">
         <div class="cta-row">
@@ -35,12 +34,12 @@ const scenarioLink = (title) =>
           <a class="btn s" href="#cases">Смотреть проекты</a>
         </div>
         <p class="cta-direct">
-          <span>Без анкет и ТЗ — можно сразу написать напрямую:</span>
+          <span>Без анкет — напишите сразу в</span>
           <a href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername} ↗</a>
         </p>
       </div>
 
-      <div class="proof-strip" aria-label="Опыт и результаты в цифрах">
+      <div class="proof-strip" aria-label="Опыт и условия работы">
         {author.facts.map(([val, label]) => (
           <div class="proof-item">
             <b>{val}</b>
@@ -61,73 +60,44 @@ const scenarioLink = (title) =>
           fetchpriority="high"
           decoding="async"
         />
-        <span class="hero-status">Личное участие · от архитектуры до кода</span>
       </div>
       <div class="hero-card-body">
         <div class="hero-who">
           <strong>{author.name}</strong>
-          <span>Основатель FDE Craft · 25+ лет в ИТ, 10 лет руководства инженерными командами</span>
+          <span>{author.heroSub}</span>
         </div>
-        <p class="hero-quote">«Строил инфраструктуру для банка из топ-3, снижал затраты на серверы вдвое и запускал цифровые сервисы масштаба „Лужников“. Вы работаете напрямую с человеком, который отвечает за результат.»</p>
+        <p class="hero-quote">{author.heroQuote}</p>
       </div>
     </aside>
   </div>
 </section>
 
-<section class="sys-band" aria-label="Схема работы">
+<section class="sys-band" aria-label="Механизм прямого внедрения">
   <div class="w">
     <div class="sys-frame">
       <div class="sys-top-bar">
-        <strong>От разрозненных систем — к управляемому контуру</strong>
-        <span>Прямая работа с архитектором · без посредников</span>
+        <strong>От разрозненных контуров — к управляемой системе</strong>
+        <span>Forward Deployed Engineering · без цепочки посредников</span>
       </div>
-      <div class="fig" id="sys" role="img" aria-label="Схема работы: задачи на стыке бизнеса и ИТ, разрозненные системы и незапущенные проекты проходят через архитектора FDE Craft и превращаются в единый рабочий контур под управлением команды заказчика">
+      <div class="fig" id="sys" role="img" aria-label="Схема работы: застрявшие на стыке задачи, разрозненные данные и незапущенные пилоты проходят через прямое участие архитектора FDE Craft и превращаются в связанный контур в полном владении заказчика">
         <svg id="sv" aria-hidden="true"></svg>
         <div class="dg" aria-hidden="true">
           <div class="col l">
             <p class="ch">С чем приходит бизнес</p>
-            <div class="nd"><b>Задачи вязнут на стыке</b><span>руководство ждёт результата, ИТ-отдел ждёт ТЗ</span></div>
-            <div class="nd"><b>Системы не связаны</b><span>данные в 1С, CRM и базах расходятся, растут траты</span></div>
-            <div class="nd"><b>Проекты не доходят до дела</b><span>ИИ-пилоты остаются демо, мешают риски 152-ФЗ</span></div>
+            <div class="nd"><b>Задачи вязнут на стыке</b><span>руководство ждёт эффекта, ИТ-отдел ждёт ТЗ</span></div>
+            <div class="nd"><b>Данные расходятся</b><span>1С, CRM и отчёты сводятся вручную</span></div>
+            <div class="nd"><b>Пилоты не идут в прод</b><span>мешают ошибки моделей и требования 152-ФЗ</span></div>
           </div>
-          <div class="core"><b>FDE Craft</b><span>аудит, код, запуск</span></div>
+          <div class="core"><b>FDE Craft</b><span>разбор на месте, код, запуск</span></div>
           <div class="col r">
-            <p class="ch">Что остаётся в компании</p>
-            <div class="nd"><b>Единый рабочий контур</b><span>системы связаны, инфраструктура оптимизирована</span></div>
-            <div class="nd"><b>Полное владение</b><span>код, данные и серверы ваши, без абонентской платы</span></div>
-            <div class="nd"><b>Прозрачная поддержка</b><span>мониторинг сбоев, документация и передача в штат</span></div>
+            <p class="ch">Что остаётся у заказчика</p>
+            <div class="nd"><b>Связанный контур</b><span>прямой обмен данными и вычищенные затраты</span></div>
+            <div class="nd"><b>Суверенное владение</b><span>код и базы на ваших серверах без абонплаты</span></div>
+            <div class="nd"><b>Готовность к эксплуатации</b><span>алерты мониторинга и рабочие инструкции</span></div>
           </div>
         </div>
       </div>
-      <p class="cap">Один опытный архитектор заменяет цепочку из продавцов, аналитиков и координаторов: сам изучает процесс, разрабатывает решение и передаёт работающую систему вашим инженерам.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="pains" aria-labelledby="pain-h" style="border-top:1px solid var(--line)">
-  <div class="w">
-    <div class="sec-h">
-      <div>
-        <p class="eb">Типичные ситуации</p>
-        <h2 id="pain-h">Когда компании нужен внешний инженер-архитектор</h2>
-      </div>
-      <p>Чаще всего у заказчика уже есть свои специалисты или подрядчики, но им не хватает времени либо архитектурного опыта, чтобы сдвинуть сложную задачу с места.</p>
-    </div>
-
-    <div class="pain-ledger">
-      {businessPains.map((item) => (
-        <article class="panel pain-row">
-          <div class="pain-head">
-            <span class="pain-tag">{item.tag}</span>
-            <h3>{item.title}</h3>
-          </div>
-          <p class="pain-summary">{item.summary}</p>
-          <div class="pain-box is-after">
-            <span class="box-lbl">Что делаю</span>
-            <p>{item.result}</p>
-          </div>
-        </article>
-      ))}
+      <p class="cap">Опыт банковских платформ на 30+ ПБ помогает не городить enterprise там, где бизнесу нужен надёжный сервис на одном сервере.</p>
     </div>
   </div>
 </section>
@@ -137,23 +107,20 @@ const scenarioLink = (title) =>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Практика и результаты</p>
-        <h2 id="cases-h">Выполненные проекты: задача и эффект для бизнеса</h2>
+        <p class="eb">Выполненные проекты</p>
+        <h2 id="cases-h">Задачи и измеримый эффект: от федеральных площадок до среднего бизнеса</h2>
       </div>
-      <p>Краткая суть и цифры для руководителя. Архитектура и технические детали раскрываются отдельно — для ИТ-директора и профильных специалистов.</p>
+      <p>Масштаб решения подбирается под экономику задачи. Сверху — бизнес-эффект, под спойлером — стек для CTO.</p>
     </div>
 
     <!-- Флагманский кейс: ОК «Лужники» -->
     <article class="panel gb flagship" aria-labelledby="case-luzhniki-h">
       <div class="flagship-top">
-        <div>
-          <div class="case-meta">
-            <span class="case-client">{flagshipCase.client}</span>
-            <span class="status-badge is-live">{flagshipCase.status}</span>
-          </div>
-          <h3 id="case-luzhniki-h" class="flagship-title">{flagshipCase.headline}</h3>
-          <p class="flagship-sub">{flagshipCase.summary}</p>
+        <div class="case-meta">
+          <span class="case-client">{flagshipCase.client}</span>
+          <span class="status-badge is-live">{flagshipCase.status}</span>
         </div>
+        <h3 id="case-luzhniki-h" class="flagship-title">{flagshipCase.headline}</h3>
       </div>
 
       <div class="case-metrics-grid" aria-label="Ключевые показатели проекта ЛужаGo">
@@ -165,7 +132,7 @@ const scenarioLink = (title) =>
         ))}
       </div>
 
-      <div class="flagship-shots">
+      <div class="flagship-shots" aria-label="Скриншоты платформы ЛужаGo">
         {flagshipCase.images.map((img) => (
           <figure class="shot-card">
             <img
@@ -181,18 +148,7 @@ const scenarioLink = (title) =>
         ))}
       </div>
 
-      <div class="flagship-story">
-        <div class="story-col">
-          <span class="story-lbl">Задача площадки</span>
-          <p>{flagshipCase.problem}</p>
-        </div>
-        <div class="story-col is-outcome">
-          <span class="story-lbl">Результат</span>
-          <ul>
-            {flagshipCase.outcomes.map((o) => <li>{o}</li>)}
-          </ul>
-        </div>
-      </div>
+      <p class="flagship-summary">{flagshipCase.visibleStory}</p>
 
       <details class="tech-disc">
         <summary>Что разработано и стек (для ИТ-директора)</summary>
@@ -200,36 +156,89 @@ const scenarioLink = (title) =>
       </details>
     </article>
 
-    <!-- Три бизнес-кейса -->
-    <div class="cases-grid">
-      {portfolioCases.map((c) => (
-        <article class="panel case-dossier" aria-labelledby={`case-${c.id}-h`}>
+    <!-- Три бизнес-кейса с inline-SVG схемами и мобильной snap-навигацией -->
+    <div class="cases-carousel-head">
+      <nav class="cases-markers" aria-label="Переключение проектов" data-cases-markers>
+        {portfolioCases.map((c, idx) => (
+          <button
+            type="button"
+            class="case-marker-btn"
+            data-case-target={idx}
+            aria-current={idx === 0 ? 'true' : 'false'}
+          >
+            {c.shortName}
+          </button>
+        ))}
+      </nav>
+      <p class="visually-hidden" id="cases-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="cases-grid" data-cases-track>
+      {portfolioCases.map((c, idx) => (
+        <article
+          class="panel case-dossier"
+          aria-labelledby={`case-${c.id}-h`}
+          data-case-slide={idx}
+        >
           <div class="dossier-head">
             <span class="dossier-domain">{c.domain}</span>
             <p class="dossier-client">{c.client}</p>
             <h3 id={`case-${c.id}-h`}>{c.title}</h3>
           </div>
 
-          <div class="dossier-metrics">
-            {c.metrics.map(([val, lbl]) => (
-              <div class="dm-item">
-                <b>{val}</b>
-                <span>{lbl}</span>
-              </div>
-            ))}
+          <div class="dossier-viz" aria-hidden="true">
+            {c.id === 'amberdata' && (
+              <svg viewBox="0 0 340 86" role="presentation">
+                <text x="10" y="18" fill="#b0a89c" font-size="11" font-family="var(--mono)">Затраты ЦОД (−300+ ВМ)</text>
+                <text x="330" y="18" text-anchor="end" fill="#ffc766" font-weight="700" font-size="12" font-family="var(--mono)">−40…50%</text>
+                <rect x="10" y="25" width="320" height="12" rx="4" fill="#2a2824" stroke="#8c8478" stroke-dasharray="3 3" />
+                <rect x="10" y="25" width="176" height="12" rx="4" fill="#f5a524" />
+                <text x="10" y="57" fill="#b0a89c" font-size="11" font-family="var(--mono)">Дисковый I/O</text>
+                <text x="208" y="57" text-anchor="end" fill="#ffc766" font-weight="700" font-size="12" font-family="var(--mono)">×3 ниже</text>
+                <rect x="10" y="63" width="198" height="10" rx="3" fill="#2a2824" />
+                <rect x="10" y="63" width="66" height="10" rx="3" fill="#cdb894" />
+                <rect x="224" y="49" width="106" height="26" rx="6" fill="rgba(245,165,36,0.12)" stroke="#c98b27" />
+                <text x="277" y="66" text-anchor="middle" fill="#f4efe6" font-weight="600" font-size="11" font-family="var(--mono)">WORM-бэкапы</text>
+              </svg>
+            )}
+            {c.id === 'verba' && (
+              <svg viewBox="0 0 340 86" role="presentation">
+                <rect x="8" y="12" width="96" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="56" y="30" text-anchor="middle" fill="#f4efe6" font-weight="700" font-size="11.5" font-family="var(--mono)">83 позиции</text>
+                <text x="56" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">14 брендов</text>
+                <path d="M106 33 H122" stroke="#cdb894" stroke-width="1.6" />
+                <rect x="124" y="12" width="96" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="172" y="30" text-anchor="middle" fill="#cdb894" font-weight="600" font-size="11" font-family="var(--mono)">Битрикс24</text>
+                <text x="172" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">REST + FastAPI</text>
+                <path d="M222 33 H238" stroke="#f5a524" stroke-width="1.8" />
+                <rect x="240" y="12" width="92" height="42" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
+                <text x="286" y="30" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="11.5" font-family="var(--mono)">0 выдумок</text>
+                <text x="286" y="45" text-anchor="middle" fill="#f4efe6" font-size="10" font-family="var(--mono)">за секунды</text>
+                <text x="170" y="74" text-anchor="middle" fill="#b0a89c" font-size="10.5" font-family="var(--mono)">черновик назначения вместо 15–20 мин поиска</text>
+              </svg>
+            )}
+            {c.id === 'powermotors' && (
+              <svg viewBox="0 0 340 86" role="presentation">
+                <rect x="8" y="12" width="94" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="55" y="30" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="11.5" font-family="var(--mono)">&lt; 1 мин</text>
+                <text x="55" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">веб-расчёт</text>
+                <path d="M104 33 H120" stroke="#cdb894" stroke-width="1.6" />
+                <rect x="122" y="12" width="98" height="42" rx="7" fill="#22201d" stroke="#8c8478" />
+                <text x="171" y="30" text-anchor="middle" fill="#f4efe6" font-weight="600" font-size="11" font-family="var(--mono)">Голос → Текст</text>
+                <text x="171" y="45" text-anchor="middle" fill="#b0a89c" font-size="10" font-family="var(--mono)">Telegram-бот</text>
+                <path d="M222 33 H238" stroke="#f5a524" stroke-width="1.8" />
+                <rect x="240" y="12" width="92" height="42" rx="7" fill="rgba(245,165,36,0.13)" stroke="#f5a524" />
+                <text x="286" y="30" text-anchor="middle" fill="#ffc766" font-weight="700" font-size="11.5" font-family="var(--mono)">0 ₽ ренты</text>
+                <text x="286" y="45" text-anchor="middle" fill="#f4efe6" font-size="10" font-family="var(--mono)">свой сервер</text>
+                <text x="170" y="74" text-anchor="middle" fill="#b0a89c" font-size="10.5" font-family="var(--mono)">готовая карточка заказа мастеру без пересказа</text>
+              </svg>
+            )}
           </div>
 
-          <div class="dossier-step">
-            <span class="ds-lbl">Задача</span>
-            <p>{c.before}</p>
-          </div>
-          <div class="dossier-step is-effect">
-            <span class="ds-lbl">Результат</span>
-            <p>{c.effect}</p>
-          </div>
+          <p class="dossier-summary">{c.summary}</p>
 
           <details class="tech-disc">
-            <summary>Технические подробности</summary>
+            <summary>Стек и архитектура</summary>
             <p>{c.techDetails}</p>
           </details>
         </article>
@@ -239,27 +248,49 @@ const scenarioLink = (title) =>
 </section>
 
 <section class="band" id="scenarios" aria-labelledby="scen-h">
+  <span id="pains" class="visually-hidden" aria-hidden="true"></span>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Форматы участия</p>
-        <h2 id="scen-h">Четыре сценария работы — в зависимости от вашей задачи</h2>
+        <p class="eb">Сценарии и форматы работы</p>
+        <h2 id="scen-h">Четыре формата подключения — от вашей ситуации к результату</h2>
       </div>
-      <p>Готовое техническое задание не требуется. Выберите близкую ситуацию — объём и сроки оценим после короткого обсуждения.</p>
+      <p>Готовое ТЗ не нужно: выберите близкую ситуацию — границы этапа определим на коротком созвоне.</p>
     </div>
 
-    <div class="scenarios-grid">
-      {entryScenarios.map((sc) => (
-        <article class="panel gb scenario-card">
+    <div class="scen-tabs" role="tablist" aria-label="Форматы работы" data-scen-tablist>
+      {entryScenarios.map((sc, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`scen-tab-${sc.id}`}
+          class="scen-tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? '0' : '-1'}
+          data-scen-idx={idx}
+        >
+          {sc.tabLabel}
+        </button>
+      ))}
+    </div>
+
+    <div class="scenarios-matrix" data-scen-panels>
+      {entryScenarios.map((sc, idx) => (
+        <article
+          class="scenario-cell"
+          data-scen-panel={idx}
+          data-active={idx === 0 ? 'true' : 'false'}
+          aria-labelledby={`scen-h-${sc.id}`}
+        >
           <span class="scen-step">{sc.step}</span>
-          <h3>{sc.title}</h3>
-          <p class="scen-summary">{sc.summary}</p>
+          <h3 id={`scen-h-${sc.id}`}>{sc.title}</h3>
+          <p class="scen-summary">{sc.when}</p>
           <div class="scen-deliverable">
-            <span class="ds-lbl">Результат на выходе</span>
+            <span class="ds-lbl">На выходе</span>
             <p>{sc.deliverable}</p>
           </div>
           <div class="scen-foot">
-            <a class="btn s sm" href={scenarioLink(sc.title)} target="_blank" rel="noopener noreferrer">Обсудить этот формат</a>
+            <a class="btn s sm" href={scenarioLink(sc.step, sc.title)} target="_blank" rel="noopener noreferrer">{sc.ctaLabel} ↗</a>
           </div>
         </article>
       ))}
@@ -271,19 +302,24 @@ const scenarioLink = (title) =>
   <div class="w">
     <div class="sec-h">
       <div>
-        <p class="eb">Сравнение подходов</p>
-        <h2 id="econ-h">Чем прямая работа с архитектором отличается от привычных вариантов</h2>
+        <p class="eb">Экономика и риски</p>
+        <h2 id="econ-h">Чем прямая работа с архитектором отличается от привычных альтернатив</h2>
       </div>
-      <p>Три пути, между которыми обычно выбирает собственник или ИТ-директор при запуске сложной задачи.</p>
+      <p>Три пути решения нестандартной задачи, между которыми выбирает собственник или CTO.</p>
     </div>
 
-    <div class="tbl econ-table-wrap" tabindex="0" role="region" aria-labelledby="econ-h">
+    <div class="econ-cmp-bar" role="group" aria-label="С кем сравнить FDE Craft на мобильном экране" data-econ-bar>
+      <button type="button" class="econ-cmp-btn" aria-pressed="true" data-cmp="integrator">С интегратором</button>
+      <button type="button" class="econ-cmp-btn" aria-pressed="false" data-cmp="saas">Со штатным ИТ и SaaS</button>
+    </div>
+
+    <div class="tbl econ-table-wrap" tabindex="0" role="region" aria-labelledby="econ-h" data-econ-wrap>
       <table class="stack econ-table">
         <thead>
           <tr>
             <th scope="col">Критерий</th>
-            <th scope="col">Крупный интегратор / студия</th>
-            <th scope="col">Только штатный ИТ и коробки</th>
+            <th scope="col">Интегратор или студия</th>
+            <th scope="col">Только штатный ИТ и SaaS</th>
             <th scope="col">Павел Шекурдяев · FDE Craft</th>
           </tr>
         </thead>
@@ -291,9 +327,9 @@ const scenarioLink = (title) =>
           {economicsRows.map((row) => (
             <tr>
               <th scope="row">{row.criterion}</th>
-              <td>{row.integrator}</td>
-              <td>{row.saas}</td>
-              <td class="is-fde">{row.fde}</td>
+              <td data-col="integrator">{row.integrator}</td>
+              <td data-col="saas">{row.saas}</td>
+              <td class="is-fde" data-col="fde">{row.fde}</td>
             </tr>
           ))}
         </tbody>
@@ -319,41 +355,41 @@ const scenarioLink = (title) =>
     <div class="sec-h">
       <div>
         <p class="eb">Порядок работы</p>
-        <h2 id="how-h">Пять шагов от первого разговора до передачи системы вашей команде</h2>
+        <h2 id="how-h">Пять шагов от короткого созвона до работы в вашем штате</h2>
       </div>
-      <p>Если на этапе обследования выясняется, что вместо крупной разработки задачу надёжнее решает настройка текущих систем или простой скрипт — ограничиваемся им и не раздуваем бюджет.</p>
+      <p>Если задачу решает настройка текущих систем или короткий скрипт — ограничиваемся им без лишней разработки.</p>
     </div>
 
     <div class="route">
       <div class="st">
         <div class="dot">1</div>
-        <h3>Короткий созвон</h3>
-        <p>За 15–20 минут обсуждаем задачу: где компания теряет время и деньги или что мешает запуску.</p>
-        <em>Итог: понятна цель</em>
+        <h3>Короткий разбор</h3>
+        <p>За 15–20 минут обсуждаем, где бизнес теряет деньги, время сотрудников или заявки.</p>
+        <em>Артефакт: границы задачи</em>
       </div>
       <div class="st">
         <div class="dot">2</div>
-        <h3>Обследование</h3>
-        <p>Изучаю системы, инфраструктуру и данные вместе с вашими специалистами, фиксируем критерий результата.</p>
-        <em>Итог: план и оценка</em>
+        <h3>Ревизия на месте</h3>
+        <p>Изучаю живой контур вместе с вашими специалистами и фиксирую измеримый критерий приёмки.</p>
+        <em>Артефакт: схема и смета этапа</em>
       </div>
       <div class="st">
         <div class="dot">3</div>
-        <h3>Проверка решения</h3>
-        <p>Собираю рабочий прототип на реальных данных и сравниваю эффект с текущим процессом.</p>
-        <em>Итог: расчёт окупаемости</em>
+        <h3>Проверка боем</h3>
+        <p>Собираю прототип узла на реальной выборке и сравниваю эффект с текущим процессом.</p>
+        <em>Артефакт: расчёт окупаемости</em>
       </div>
       <div class="st">
         <div class="dot">4</div>
-        <h3>Запуск в работу</h3>
-        <p>Тестирую систему в безопасном режиме, настраиваю резервирование и включаю в рабочий контур.</p>
-        <em>Итог: измеримый результат</em>
+        <h3>Безопасный запуск</h3>
+        <p>Прогоняю в теневом режиме, настраиваю резервные копии и включаю систему в контур.</p>
+        <em>Артефакт: работающий сервис</em>
       </div>
       <div class="st">
         <div class="dot">5</div>
-        <h3>Передача в штат</h3>
-        <p>Подключаю мониторинг сбоев, передаю исходный код и понятную документацию вашим инженерам.</p>
-        <em>Итог: самостоятельная поддержка</em>
+        <h3>Передача команде</h3>
+        <p>Сдаю чистый репозиторий, настроенные оповещения о сбоях и эксплуатационные инструкции.</p>
+        <em>Артефакт: независимая поддержка</em>
       </div>
     </div>
   </div>
@@ -362,49 +398,53 @@ const scenarioLink = (title) =>
 <section class="band quiz-wrap rel" id="quiz" aria-labelledby="q-h">
   <svg class="secfx" data-fx="rings" aria-hidden="true"></svg>
   <div class="w qgrid">
-    <div>
+    <div class="quiz-intro">
       <p class="eb">Экспресс-диагностика · 1 минута</p>
-      <h2 id="q-h">Оцените задачу и выберите подходящий формат старта</h2>
-      <p>Шесть коротких вопросов об инфраструктуре и текущей задаче. Вы сразу увидите рекомендацию и сможете одной кнопкой переслать готовую сводку в Telegram.</p>
+      <h2 id="q-h">Прикиньте формат старта по шести вопросам</h2>
+      <p>Сразу увидите подходящий сценарий и сможете одной кнопкой открыть готовый черновик в Telegram.</p>
       <ul>
-        <li>Понятные вопросы без узкоспециальных терминов</li>
-        <li>Без ввода телефона и почты: сайт не собирает персональные данные</li>
-        <li>В переписке отвечаю лично я, без ботов и менеджеров по продажам</li>
+        <li>Без телефонов и почты — правила <a href="/privacy/">приватности сайта</a></li>
+        <li>Вопросы на языке бизнеса и эксплуатации</li>
+        <li>В Telegram отвечаю лично, без ботов и продавцов</li>
       </ul>
 
-      <div class="direct-box panel">
+      <div class="direct-box panel quiz-direct-desktop">
         <p class="direct-title">Удобнее написать сразу?</p>
-        <p class="direct-sub">Пришлите пару абзацев или голосовое сообщение в Telegram — разберём задачу напрямую.</p>
+        <p class="direct-sub">Пришлите пару абзацев или голосовое — разберём задачу напрямую.</p>
         <div class="direct-actions">
-          <a class="btn p sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername}</a>
-          <a class="btn s sm pf-mail" data-u={[...user].reverse().join('')} data-d={[...domain].reverse().join('')} href="#quiz"><span>Почта: pilot@fdecraft.ru</span></a>
+          <a class="btn p sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername} ↗</a>
+          <a class="btn s sm pf-mail" data-u={[...user].reverse().join('')} data-d={[...domain].reverse().join('')} href="#quiz"><span>pilot@fdecraft.ru</span></a>
         </div>
       </div>
     </div>
 
     <div class="panel q" id="qbox" aria-live="polite" data-endpoint="/api/lead" data-contact={telegramUrl}>
       <noscript>
-        <p>Интерактивная диагностика работает с включённым JavaScript. Вы можете сразу написать мне в Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p>
+        <p>Интерактивная диагностика требует JavaScript. Напишите напрямую в Telegram: <a href={telegramUrl}>@{telegramUsername}</a>.</p>
       </noscript>
+    </div>
+
+    <div class="direct-box panel quiz-direct-mobile">
+      <p class="direct-title">Проще сразу описать задачу словами?</p>
+      <p class="direct-sub">Пришлите пару абзацев текста или голосовое сообщение — разберём ситуацию напрямую.</p>
+      <div class="direct-actions">
+        <a class="btn p sm" href={telegramUrl} target="_blank" rel="noopener noreferrer">Telegram @{telegramUsername} ↗</a>
+        <a class="btn s sm pf-mail" data-u={[...user].reverse().join('')} data-d={[...domain].reverse().join('')} href="#quiz"><span>pilot@fdecraft.ru</span></a>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="engineers" aria-labelledby="eng-h" style="padding-top:16px">
-  <div class="w">
-    <div class="panel eng-bridge">
-      <div>
-        <p class="eb" style="margin-bottom:8px">Инженерам, архитекторам и CTO</p>
-        <h2 id="eng-h" class="eng-bridge-title">Открытая база знаний FDE Craft и инженерный тренажёр</h2>
-        <p>Отдельный справочный раздел по профессии Forward Deployed Engineer: методика приёмки ИИ-пилотов, обзор мирового рынка и зарплат, дорожная карта из 15 шагов, словарь терминов и тренажёр Claude Code.</p>
-      </div>
-      <div class="eng-bridge-cta">
-        <a class="btn s" href="/engineers/">Раздел «Инженерам»</a>
-        <a class="btn g sm" href="/trainer/">Тренажёр Claude Code</a>
-      </div>
+<div class="eng-strip" id="engineers">
+  <div class="w eng-strip-inner">
+    <span>Инженерам и CTO: открытая методология FDE, рынок и тренажёр Claude Code</span>
+    <div class="eng-strip-links">
+      <a href="/engineers/">Инженерный раздел</a>
+      <span aria-hidden="true">·</span>
+      <a href="/trainer/">Тренажёр</a>
     </div>
   </div>
-</section>
+</div>
 
 <script is:inline>
   document.querySelectorAll('.pf-mail').forEach(a => {

@@ -56,6 +56,8 @@ def verify(root):
             if url.fragment and to in pages:
                 assert unquote(url.fragment) in pages[to].ids, (src, ref, 'unknown anchor')
             checked += 1
+    if public:
+        advertised.add('https://fdecraft.ru/trainer/')
     assert sitemap == advertised, (sitemap, advertised)
     home = pages['index.html']
     assert {'qbox', 'quiz', 'sys'} <= home.ids, 'quiz or diagram missing on home'

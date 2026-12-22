@@ -234,6 +234,10 @@
           "minimum": 1024,
           "maximum": 65535
         },
+        "telegramApi": {
+          "type": "string",
+          "pattern": "^(|https?://[^\\s]+)$"
+        },
         "resources": {
           "type": "object",
           "additionalProperties": false,

@@ -113,14 +113,14 @@
       <section class="trainer-hero">
         <div class="wrap">
           <div id="resume"></div>
-          <p class="eyebrow">Тренажёр · Claude Code на практике</p>
-          <h1>Claude Code без иллюзий</h1>
-          <p class="lead">Для всех, кто работает с Claude: руководителей, аналитиков, авторов агентов и ботов, инженеров. Начинаем с того, что нужно каждому, дальше — права, автоматизация и безопасность. Каждый ответ разобран и сверен с официальной документацией Anthropic.</p>
+          <p class="eyebrow">Инженерный практикум FDE Craft · Бесплатно</p>
+          <h1>Тренажёр Claude Code: агентная разработка без иллюзий</h1>
+          <p class="lead">Практическая проверка для инженеров, тимлидов и архитекторов: от экономии контекста и настройки CLAUDE.md до хуков безопасности, MCP-серверов и метрик код-ревью в команде. Все разборы сверены с официальной документацией Anthropic.</p>
           <ul class="hero-facts">
             <li><strong>${total}</strong> ${plural(total, 'вопрос', 'вопроса', 'вопросов')}</li>
             <li><strong>${mainTopics.length}</strong> ${plural(mainTopics.length, 'тема', 'темы', 'тем')}</li>
             ${expert ? `<li><strong>+${expert}</strong> ${plural(expert, 'задача', 'задачи', 'задач')} для экспертов</li>` : ''}
-            <li>грейды <strong>Пользователь → Архитектор</strong></li>
+            <li><strong>5</strong> грейдов: Пользователь → Архитектор</li>
           </ul>
         </div>
       </section>
@@ -175,12 +175,18 @@
               <p>${name ? 'Загружаем…' : 'Введите ник и пройдите первую попытку: здесь появятся грейд, освоенные темы и достижения.'}</p>
             </div>
             <div class="panel">
-              <h2>Как считается</h2>
+              <h2>Опыт и 5 грейдов</h2>
               <ul class="side-list">
                 <li><span>Вопрос освоен впервые</span><span>+10 XP</span></li>
                 <li><span>Повторный верный ответ</span><span>+2 XP</span></li>
                 <li><span>Ошибка на освоенном</span><span>снова в работе</span></li>
-                <li><span>Грейды</span><span>250 · 550 · 850 · 950</span></li>
+              </ul>
+              <ul class="grade-ladder" aria-label="Лестница грейдов">
+                <li><b>0 XP</b><span>Пользователь</span></li>
+                <li><b>250 XP</b><span>Практик</span></li>
+                <li><b>550 XP</b><span>Специалист</span></li>
+                <li><b>850 XP</b><span>Эксперт</span></li>
+                <li><b>950 XP</b><span>Архитектор</span></li>
               </ul>
             </div>
           </aside>
@@ -441,21 +447,29 @@
   function viewNotes() {
     setNav('notes');
     const total = meta.topics.reduce((s, t) => s + t.notes.length, 0);
-    const label = (t) => (t.optional ? 'Экспертная секция' : `Тема ${esc(t.id)}`);
-    const toc = (cls) => `<ol class="${cls}">${meta.topics.map((t) => `
-      <li><a href="#/notes" data-jump="note-${esc(t.id)}"><span class="toc-num">${t.optional ? '★' : esc(t.id)}</span><span>${esc(t.title)}</span></a></li>`).join('')}
-      <li><a href="#/notes" data-jump="glossary"><span class="toc-num">Aa</span><span>Словарь</span></a></li></ol>`;
+    let seq = 0;
+    const displayNum = new Map();
+    meta.topics.forEach((t) => {
+      if (!t.optional) {
+        seq += 1;
+        displayNum.set(t.id, String(seq).padStart(2, '0'));
+      }
+    });
+    const label = (t) => (t.optional ? 'Спецраздел для экспертов' : `Раздел ${displayNum.get(t.id)}`);
+    const toc = (cls) => `<ul class="${cls}">${meta.topics.map((t) => `
+      <li><a href="#/notes" data-jump="note-${esc(t.id)}"><span class="toc-num">${t.optional ? '★' : displayNum.get(t.id)}</span><span>${esc(t.title)}</span></a></li>`).join('')}
+      <li><a href="#/notes" data-jump="glossary"><span class="toc-num">Aa</span><span>Термины (словарь)</span></a></li></ul>`;
     app.innerHTML = `
       <section class="catalog-header"><div class="wrap">
-        <p class="eyebrow">Конспект</p>
-        <h1>Главное по темам</h1>
-        <p class="lead">Короткие тезисы перед тренировкой. Подробности — по ссылкам на официальную документацию и руководство.</p>
+        <p class="eyebrow">Конспект · Claude Code</p>
+        <h1>Главное по 17 темам</h1>
+        <p class="lead">Сжатые инженерные тезисы перед проверкой. Подробности — по прямым ссылкам на документацию Anthropic и исходное руководство.</p>
         <ul class="hero-facts"><li><strong>${meta.topics.length}</strong> ${plural(meta.topics.length, 'тема', 'темы', 'тем')}</li><li><strong>${total}</strong> ${plural(total, 'тезис', 'тезиса', 'тезисов')}</li><li><strong>${meta.glossary.length}</strong> ${plural(meta.glossary.length, 'термин', 'термина', 'терминов')} в словаре</li></ul>
       </div></section>
       <div class="wrap notes-layout">
-        <nav class="notes-rail" aria-label="Темы конспекта"><p class="rail-title">Темы</p>${toc('notes-toc')}</nav>
+        <nav class="notes-rail" aria-label="Темы конспекта"><p class="rail-title">Темы конспекта</p>${toc('notes-toc')}</nav>
         <div class="notes-body">
-          <details class="notes-mobile-toc"><summary>Темы конспекта</summary>${toc('notes-toc')}</details>
+          <details class="notes-mobile-toc"><summary>Оглавление конспекта (${meta.topics.length} тем и словарь)</summary>${toc('notes-toc')}</details>
           ${meta.topics.map((t) => `
           <article class="note-topic${t.optional ? ' is-optional' : ''}" id="note-${esc(t.id)}" aria-labelledby="note-${esc(t.id)}-h">
             <p class="note-meta"><span>${label(t)}</span><span>${t.questions} ${plural(t.questions, 'вопрос', 'вопроса', 'вопросов')}</span></p>
@@ -466,7 +480,7 @@
           <section class="note-topic note-glossary" id="glossary" aria-labelledby="glossary-h">
             <p class="note-meta"><span>Словарь</span><span>${meta.glossary.length} ${plural(meta.glossary.length, 'термин', 'термина', 'терминов')}</span></p>
             <h2 id="glossary-h">Термины</h2>
-            <dl class="glossary">${meta.glossary.map((g) => `<div><dt>${esc(g.term)}</dt><dd>${inline(g.definition)}</dd></div>`).join('')}</dl>
+            <dl class="glossary">${meta.glossary.map((g) => `<div class="glossary-row"><dt>${esc(g.term)}</dt><dd>${inline(g.definition)}</dd></div>`).join('')}</dl>
           </section>
         </div>
       </div>`;

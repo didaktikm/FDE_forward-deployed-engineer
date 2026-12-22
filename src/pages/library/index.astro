@@ -5,27 +5,28 @@ import { pages } from '../../data/site.mjs';
 const tracks = [
   {
     id: 'manager',
-    name: 'Руководителю и владельцу процесса',
-    aim: 'Оценить готовность ИИ-пилота, разграничить ответственность и понять экономику внедрения.'
+    name: 'Руководителю, CTO и владельцу процесса',
+    aim: 'Как отделить работающую автоматизацию от демо-презентации, проверить экономику на старте и не попасть в зависимость от подрядчика.'
   },
   {
     id: 'engineer',
-    name: 'Инженеру внедрения',
-    aim: 'Пройти 15-шаговую дорожную карту, освоить словарь и изучить первоисточники.'
+    name: 'Инженеру прямого внедрения',
+    aim: 'Дорожная карта компетенций из 15 шагов, данные по мировому рынку труда, операционный словарь и первоисточники.'
   }
 ];
 ---
 <Shell
-  title="Методология Forward Deployed Engineering"
-  description="Два маршрута: оценить пилот как заказчик или спланировать развитие как инженер. Практикум, исследования, переводы и первоисточники."
+  title="Методология Forward Deployed Engineering — база знаний FDE Craft"
+  description="Шесть материалов FDE Craft для руководителей, CTO и инженеров: приёмка ИИ-пилотов, разбор роли FDE, рынок и зарплаты, дорожная карта из 15 шагов, словарь и первоисточники."
 >
   <div class="wrap">
     <header class="catalog-header">
-      <h1>Методология внедрения ИИ</h1>
-      <p class="lead">Шесть материалов о том, как довести ИИ-прототип до стабильной работы в процессах компании.</p>
+      <p class="eyebrow">База знаний FDE Craft · 6 материалов</p>
+      <h1>Методология прямого внедрения: от роли FDE до приёмки ИИ-систем</h1>
+      <p class="lead">Подход Forward Deployed Engineering работает в любых сложных ИТ-проектах — от ревизии серверных стоек до связки учётных систем. Эта тематическая серия из шести материалов разбирает участок, где чаще всего сгорают бюджеты: как превратить корпоративный ИИ-прототип в надёжный рабочий инструмент и передать его штатной команде.</p>
       <div class="filter-bar" role="group" aria-label="Фильтр по маршруту" data-catalog-filter>
         <button type="button" class="filter-btn" aria-pressed="true" data-filter="all">Все материалы ({pages.length})</button>
-        <button type="button" class="filter-btn" aria-pressed="false" data-filter="manager">Руководителю ({pages.filter(p => p.track === 'manager').length})</button>
+        <button type="button" class="filter-btn" aria-pressed="false" data-filter="manager">Руководителю и CTO ({pages.filter(p => p.track === 'manager').length})</button>
         <button type="button" class="filter-btn" aria-pressed="false" data-filter="engineer">Инженеру ({pages.filter(p => p.track === 'engineer').length})</button>
       </div>
     </header>
@@ -50,13 +51,28 @@ const tracks = [
                 <ul class="atlas-points">
                   {p.highlights.map(h => <li>{h}</li>)}
                 </ul>
-                <span class="atlas-cta" aria-hidden="true">Открыть материал →</span>
+                <span class="atlas-cta" aria-hidden="true">Открыть материал</span>
               </article>
             ))}
           </div>
         </section>
       );
     })}
+
+    <div class="catalog-foot-grid">
+      <div class="panel gb catalog-foot-card">
+        <p class="eb" style="margin-bottom:6px">Интерактивный тренажёр</p>
+        <h3>Проверьте навыки агентной разработки в Claude Code</h3>
+        <p>132 практических вопроса, 12 задач повышенной сложности и конспект по 17 темам — от настройки CLAUDE.md и хуков до безопасности и метрик команды.</p>
+        <div><a class="btn s sm" href="/trainer/">Открыть тренажёр</a></div>
+      </div>
+      <div class="panel catalog-foot-card">
+        <p class="eb" style="margin-bottom:6px">Прямое участие архитектора</p>
+        <h3>Нужно внедрить систему или навести порядок в ИТ-контуре?</h3>
+        <p>Посмотрите реальные кейсы FDE Craft и оцените формат старта под вашу задачу за одну минуту.</p>
+        <div><a class="btn p sm" href="/#cases">Перейти к проектам и диагностике</a></div>
+      </div>
+    </div>
   </div>
 
   <script is:inline>
