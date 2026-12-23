@@ -11,6 +11,9 @@ import {
   economicsRows,
   businessFaqs
 } from '../data/site.mjs';
+import { jsonLdGraph, websiteNode, personNode, faqNode } from '../data/schema.mjs';
+
+const homeJsonLd = jsonLdGraph(websiteNode(), personNode(), faqNode());
 
 const { user, domain } = author.email;
 const scenarioLink = (step, title) =>
@@ -23,6 +26,7 @@ const scenarioLink = (step, title) =>
 <Shell
   title="Павел Шекурдяев — инженер-архитектор прямого внедрения (FDE Craft)"
   description="Павел Шекурдяев (FDE Craft, 25+ лет в ИТ): аудит и снижение затрат на инфраструктуру, связка 1С и CRM, закрытый ИИ по 152-ФЗ и веб-сервисы под ключ без посредников."
+  jsonLd={homeJsonLd}
 >
 
 <section class="band hero" aria-labelledby="h1">

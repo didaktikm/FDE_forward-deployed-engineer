@@ -9,7 +9,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '../styles/site.css';
 import { author, origin, ready, telegramUsername, telegramUrl, analytics } from '../data/site.mjs';
-const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: архитектор прямого внедрения, инфраструктура, связка систем и прикладной ИИ', type = 'website' } = Astro.props;
+const { title, description, noindex = false, image = '/og.png', imageAlt = 'FDE Craft — Павел Шекурдяев: архитектор прямого внедрения, инфраструктура, связка систем и прикладной ИИ', type = 'website', jsonLd = null } = Astro.props;
 const published = process.env.PUBLIC_RELEASE === '1' && ready;
 const url = new URL(Astro.url.pathname, origin);
 const path = Astro.url.pathname;
@@ -43,6 +43,9 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={imageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
+  {!noindex && jsonLd && (
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  )}
 </head>
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>

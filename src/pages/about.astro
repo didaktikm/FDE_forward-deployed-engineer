@@ -1,6 +1,14 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import { author, telegramUsername, telegramUrl } from '../data/site.mjs';
+import { jsonLdGraph, personNode, breadcrumbNode } from '../data/schema.mjs';
+const aboutJsonLd = jsonLdGraph(
+  personNode(),
+  breadcrumbNode([
+    ['Главная', '/'],
+    ['Об авторе', '/about/']
+  ])
+);
 if (author.bio.length === 0) return Astro.redirect('/');
 const path = [
   ['Серверы, FreeBSD и Linux', 'Старт с FreeBSD и jail-изоляции, проектирование корпоративных сетей, ИТ-контур дистрибуции на 10 филиалов и промышленная Linux-инфраструктура, которую параллельно преподаю практикующим инженерам.'],
@@ -20,6 +28,7 @@ const { user, domain } = author.email;
 <Shell
   title="Павел Шекурдяев — инженер-архитектор, основатель FDE Craft"
   description="Павел Шекурдяев: 25+ лет в ИТ и более 10 лет руководства инженерными командами. Опыт платформ данных банка из топ-3 (30+ ПБ), AmberData, ОК «Лужники» и Verba Mayr."
+  jsonLd={aboutJsonLd}
 >
 
 <section class="band hero pf-hero" aria-labelledby="h1">
