@@ -1,10 +1,18 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import { telegramUsername, telegramUrl } from '../data/site.mjs';
+import { jsonLdGraph, breadcrumbNode } from '../data/schema.mjs';
+const engineersJsonLd = jsonLdGraph(
+  breadcrumbNode([
+    ['Главная', '/'],
+    ['Инженерам', '/engineers/']
+  ])
+);
 ---
 <Shell
   title="Инженерам и CTO: методология Forward Deployed Engineer и тренажёр Claude Code"
   description="Открытый инженерный раздел FDE Craft: разбор роли Forward Deployed Engineer, мировой рынок и зарплаты, приёмка ИИ-пилотов, дорожная карта из 15 шагов, словарь и тренажёр Claude Code."
+  jsonLd={engineersJsonLd}
 >
 
 <section class="eng-hero" aria-labelledby="h1">

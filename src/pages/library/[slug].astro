@@ -2,6 +2,7 @@
 import Shell from '../../layouts/Shell.astro';
 import PilotChecklist from '../../components/PilotChecklist.astro';
 import { pages } from '../../data/site.mjs';
+import { jsonLdGraph, breadcrumbNode, articleNode } from '../../data/schema.mjs';
 
 export function getStaticPaths() {
   return pages.map(page => ({ params: { slug: page.slug }, props: { page } }));
@@ -14,8 +15,17 @@ const toc = getHeadings().filter(h => h.depth === 2);
 const idx = pages.findIndex(p => p.slug === page.slug);
 const prev = idx > 0 ? pages[idx - 1] : null;
 const next = idx < pages.length - 1 ? pages[idx + 1] : null;
+const articleJsonLd = jsonLdGraph(
+  articleNode(page),
+  breadcrumbNode([
+    ['Главная', '/'],
+    ['Инженерам', '/engineers/'],
+    ['Методология FDE', '/library/'],
+    [page.title, `/library/${page.slug}/`]
+  ])
+);
 ---
-<Shell title={page.title} description={page.desc} type="article">
+<Shell title={page.title} description={page.desc} type="article" jsonLd={articleJsonLd}>
   <div class="wrap reader-layout">
     <aside class="reader-rail" aria-label="Навигация по статье">
       <a class="rail-back" href="/library/">Методология</a>

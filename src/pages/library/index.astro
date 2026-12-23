@@ -1,6 +1,14 @@
 ---
 import Shell from '../../layouts/Shell.astro';
 import { pages } from '../../data/site.mjs';
+import { jsonLdGraph, breadcrumbNode } from '../../data/schema.mjs';
+const libraryJsonLd = jsonLdGraph(
+  breadcrumbNode([
+    ['Главная', '/'],
+    ['Инженерам', '/engineers/'],
+    ['Методология FDE', '/library/']
+  ])
+);
 
 const tracks = [
   {
@@ -18,6 +26,7 @@ const tracks = [
 <Shell
   title="Методология Forward Deployed Engineering — база знаний FDE Craft"
   description="Шесть материалов FDE Craft для руководителей, CTO и инженеров: приёмка ИИ-пилотов, разбор роли FDE, рынок и зарплаты, дорожная карта из 15 шагов, словарь и первоисточники."
+  jsonLd={libraryJsonLd}
 >
   <div class="wrap">
     <header class="catalog-header">
