@@ -19,8 +19,8 @@ const articleJsonLd = jsonLdGraph(
   articleNode(page),
   breadcrumbNode([
     ['Главная', '/'],
-    ['Инженерам', '/engineers/'],
-    ['Методология FDE', '/library/'],
+    ['Методология', '/engineers/'],
+    ['Каталог статей', '/library/'],
     [page.title, `/library/${page.slug}/`]
   ])
 );
@@ -28,7 +28,7 @@ const articleJsonLd = jsonLdGraph(
 <Shell title={page.title} description={page.desc} type="article" jsonLd={articleJsonLd}>
   <div class="wrap reader-layout">
     <aside class="reader-rail" aria-label="Навигация по статье">
-      <a class="rail-back" href="/library/">Методология</a>
+      <a class="rail-back" href="/library/">Каталог статей</a>
       <p class="eyebrow" style="margin-bottom:0.25rem;">{page.kind}</p>
       <p style="margin:0; font-size:0.84rem; color:var(--ink-muted);">{page.meta}</p>
 
@@ -91,7 +91,7 @@ const articleJsonLd = jsonLdGraph(
       {page.slug === 'practice' && <PilotChecklist />}
 
       <nav class="article-nav" aria-label="Переход между материалами">
-        <span>{prev ? <a href={`/library/${prev.slug}/`}>Назад: {prev.title}</a> : <a href="/library/">Методология</a>}</span>
+        <span>{prev ? <a href={`/library/${prev.slug}/`}>Назад: {prev.title}</a> : <a href="/library/">Каталог статей</a>}</span>
         <span>{next ? <a href={`/library/${next.slug}/`}>Далее: {next.title}</a> : <a href="/library/">Все материалы</a>}</span>
       </nav>
     </article>
