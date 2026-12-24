@@ -51,11 +51,11 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
   <a class="skip" href="#main">Перейти к содержанию</a>
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="brand" href="/" aria-label="FDE Craft · Павел Шекурдяев — на главную" aria-current={path === '/' ? 'page' : undefined}>
+      <a class="brand" href="/" aria-label="FDE Craft — Forward Deployed Engineering, на главную" aria-current={path === '/' ? 'page' : undefined}>
         <img width="32" height="32" src="/icon.svg" alt="" />
         <span class="brand-text">
           <span class="brand-title">FDE Craft</span>
-          <span class="brand-sub">Павел Шекурдяев</span>
+          <span class="brand-sub">Forward Deployed Engineering</span>
         </span>
       </a>
 
@@ -65,7 +65,7 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
         <a class="l" href="/#economics">Сравнение</a>
         {author.bio.length > 0 && <a class="l" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
         <span class="nav-sep" aria-hidden="true"></span>
-        <a class={`l is-eng ${isEngSection ? 'is-active' : ''}`} href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Инженерам</a>
+        <a class={`l is-eng ${isEngSection ? 'is-active' : ''}`} href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Методология</a>
         <a class="btn btn-primary sm nav-cta" href="/#quiz">Оценить задачу</a>
 
         <button
@@ -89,8 +89,8 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
           <a href="/#quiz">Оценить задачу</a>
           {author.bio.length > 0 && <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>Об авторе</a>}
           <hr class="drawer-sep" />
-          <a href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Инженерный раздел</a>
-          <a href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Методология FDE</a>
+          <a href="/engineers/" aria-current={path === '/engineers/' ? 'page' : undefined}>Методология и рынок FDE</a>
+          <a href="/library/" aria-current={path === '/library/' ? 'page' : undefined}>Каталог статей (6)</a>
           <a href="/library/roadmap/" aria-current={path === '/library/roadmap/' ? 'page' : undefined}>Дорожная карта: 15 шагов</a>
           <a href="/trainer/">Тренажёр Claude Code</a>
           <div class="drawer-foot">
@@ -118,9 +118,9 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
         <a href="/about/">Об авторе</a>
       </div>
       <div>
-        <strong>Инженерам и справка</strong>
-        <a href="/engineers/">Раздел «Инженерам»</a>
-        <a href="/library/">Методология FDE</a>
+        <strong>Методология и справка</strong>
+        <a href="/engineers/">Методология и рынок FDE</a>
+        <a href="/library/">Каталог статей (6)</a>
         <a href="/library/roadmap/">Дорожная карта: 15 шагов</a>
         <a href="/trainer/">Тренажёр Claude Code</a>
         <a href="/rights/">Источники и права</a>

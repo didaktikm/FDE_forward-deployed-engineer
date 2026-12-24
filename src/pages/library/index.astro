@@ -5,27 +5,27 @@ import { jsonLdGraph, breadcrumbNode } from '../../data/schema.mjs';
 const libraryJsonLd = jsonLdGraph(
   breadcrumbNode([
     ['Главная', '/'],
-    ['Инженерам', '/engineers/'],
-    ['Методология FDE', '/library/']
+    ['Методология', '/engineers/'],
+    ['Каталог статей', '/library/']
   ])
 );
 
 const tracks = [
   {
     id: 'manager',
-    name: 'Руководителю, CTO и владельцу процесса',
+    name: 'Основателю, продакт-менеджеру и CTO',
     aim: 'Как отделить работающую автоматизацию от демо-презентации, проверить экономику на старте и не попасть в зависимость от подрядчика.'
   },
   {
     id: 'engineer',
-    name: 'Инженеру прямого внедрения',
+    name: 'Инженеру и создателю ИИ-продуктов',
     aim: 'Дорожная карта компетенций из 15 шагов, данные по мировому рынку труда, операционный словарь и первоисточники.'
   }
 ];
 ---
 <Shell
   title="Методология Forward Deployed Engineering — база знаний FDE Craft"
-  description="Шесть материалов FDE Craft для руководителей, CTO и инженеров: приёмка ИИ-пилотов, разбор роли FDE, рынок и зарплаты, дорожная карта из 15 шагов, словарь и первоисточники."
+  description="Шесть материалов FDE Craft для основателей, продакт-менеджеров, CTO и инженеров: приёмка ИИ-пилотов, разбор роли FDE, рынок и зарплаты, дорожная карта из 15 шагов, словарь и первоисточники."
   jsonLd={libraryJsonLd}
 >
   <div class="wrap">
@@ -34,8 +34,8 @@ const tracks = [
       <p class="lead">Подход Forward Deployed Engineering работает в любых сложных ИТ-проектах — от ревизии серверных стоек до связки учётных систем. Эта тематическая серия из шести материалов разбирает участок, где чаще всего сгорают бюджеты: как превратить корпоративный ИИ-прототип в надёжный рабочий инструмент и передать его штатной команде.</p>
       <div class="filter-bar" role="group" aria-label="Фильтр по маршруту" data-catalog-filter>
         <button type="button" class="filter-btn" aria-pressed="true" data-filter="all">Все материалы ({pages.length})</button>
-        <button type="button" class="filter-btn" aria-pressed="false" data-filter="manager">Руководителю и CTO ({pages.filter(p => p.track === 'manager').length})</button>
-        <button type="button" class="filter-btn" aria-pressed="false" data-filter="engineer">Инженеру ({pages.filter(p => p.track === 'engineer').length})</button>
+        <button type="button" class="filter-btn" aria-pressed="false" data-filter="manager">Основателю, продакту и CTO ({pages.filter(p => p.track === 'manager').length})</button>
+        <button type="button" class="filter-btn" aria-pressed="false" data-filter="engineer">Инженеру и AI-билдеру ({pages.filter(p => p.track === 'engineer').length})</button>
       </div>
     </header>
 
