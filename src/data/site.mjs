@@ -132,16 +132,58 @@ export const flagshipCase = {
   visibleStory: 'Обычные карты не учитывают перекрытия КПП в дни матчей и перестают загружаться при перегрузке сотовой сети. Автономная веб-платформа ведёт зрителя от станций метро и точек высадки такси до кресла и показывает обзор поля с выбранного места. Весь продукт от доменного графа и 3D-сцены до автотестов целиком спроектирован и написан на конвейере агентной ИИ-разработки с машиночитаемой памятью архитектурных контрактов.',
   images: [
     {
-      src: '/cases/luzhago-territory.webp',
-      width: 1280,
-      height: 800,
-      caption: 'Территория 159 га: маршрут от МЦК с учётом перекрытий режима «Матч» и профиля «Без ступеней»'
+      src: '/cases/luzhniki-territory-day.webp',
+      width: 1024,
+      height: 640,
+      mobileSrc: '/cases/luzhniki-territory-day-mobile.webp',
+      mobileWidth: 555,
+      mobileHeight: 1024,
+      caption: '3D-территория (день): комплекс «Лужники», маршрут от МЦК до сектора A110 и панель навигации'
     },
     {
-      src: '/cases/luzhago-arena.webp',
-      width: 1280,
-      height: 889,
-      caption: 'Чаша арены на 81 000 зрителей: проверка обзора поля и сцены с выбранного места'
+      src: '/cases/luzhniki-territory-evening.webp',
+      width: 1024,
+      height: 640,
+      mobileSrc: '/cases/luzhniki-territory-evening-mobile.webp',
+      mobileWidth: 555,
+      mobileHeight: 1024,
+      caption: 'Вечерний режим и тёмная тема: сценарий «Матч» и безбарьерный маршрут «Без ступеней»'
+    },
+    {
+      src: '/cases/luzhniki-arena-top.webp',
+      width: 1024,
+      height: 640,
+      mobileSrc: '/cases/luzhniki-arena-top-mobile.webp',
+      mobileWidth: 555,
+      mobileHeight: 1024,
+      caption: '3D-арена сверху: полупрозрачная крыша и цветовое зонирование четырёх трибун'
+    },
+    {
+      src: '/cases/luzhniki-arena-stand.webp',
+      width: 1024,
+      height: 640,
+      mobileSrc: '/cases/luzhniki-arena-stand-mobile.webp',
+      mobileWidth: 555,
+      mobileHeight: 1024,
+      caption: 'Чаша арены: оба яруса трибуны A с ценами по секторам и видом на Москву-реку'
+    },
+    {
+      src: '/cases/luzhniki-arena-seat-ticket.webp',
+      width: 1024,
+      height: 640,
+      mobileSrc: '/cases/luzhniki-arena-seat-ticket-mobile.webp',
+      mobileWidth: 555,
+      mobileHeight: 1024,
+      caption: 'Выбор 3D-кресла (A109 · ряд 9 · место 12) и демо-билет с живым мини-превью вида'
+    },
+    {
+      src: '/cases/luzhniki-arena-pov.webp',
+      width: 1024,
+      height: 640,
+      mobileSrc: '/cases/luzhniki-arena-pov-mobile.webp',
+      mobileWidth: 555,
+      mobileHeight: 1024,
+      caption: 'Вид с места от первого лица: точная перспектива на центр поля и трибуны'
     }
   ],
   techDetails: 'React 19, строгий TypeScript, офлайн-карта MapLibre GL и единая 3D-сцена чаши 5.1.0 с адаптивным мобильным профилем качества (LOD и DPR); stateless API на Node 24 без БД, Service Worker, реестр замороженных контрактов (memory/contracts.json), сквозные тесты Playwright + axe-core (WCAG AA) и выкатка через Helm в K3s.'
