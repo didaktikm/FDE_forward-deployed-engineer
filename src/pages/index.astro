@@ -138,17 +138,43 @@ const scenarioLink = (step, title) =>
         ))}
       </div>
 
+      <div class="shots-bar">
+        <span class="shots-hint">Нажмите на любой кадр, чтобы открыть на весь экран</span>
+        <span class="shots-count">{flagshipCase.images.length} кадров</span>
+      </div>
       <div class="flagship-shots" aria-label="Скриншоты платформы ЛужаGo">
-        {flagshipCase.images.map((img) => (
+        {flagshipCase.images.map((img, idx) => (
           <figure class="shot-card">
-            <img
-              src={img.src}
-              alt={img.caption}
-              width={img.width}
-              height={img.height}
-              loading="lazy"
-              decoding="async"
-            />
+            <button
+              type="button"
+              class="shot-trigger"
+              data-lb-group="luzhniki"
+              data-lb-index={idx}
+              data-lb-src={img.src}
+              data-lb-mobile-src={img.mobileSrc}
+              data-lb-alt={img.caption}
+              data-lb-caption={img.caption}
+              aria-label={`Открыть скриншот ${idx + 1} из ${flagshipCase.images.length}: ${img.caption}`}
+            >
+              <picture>
+                {img.mobileSrc && (
+                  <source
+                    media="(max-width: 700px)"
+                    srcset={img.mobileSrc}
+                    width={img.mobileWidth}
+                    height={img.mobileHeight}
+                  />
+                )}
+                <img
+                  src={img.src}
+                  alt={img.caption}
+                  width={img.width}
+                  height={img.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </button>
             <figcaption>{img.caption}</figcaption>
           </figure>
         ))}

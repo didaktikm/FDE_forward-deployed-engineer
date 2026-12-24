@@ -33,7 +33,20 @@ const { user, domain } = author.email;
 
 <section class="band hero pf-hero" aria-labelledby="h1">
   <div class="w pf-top">
-    {author.photo && <img class="pf-photo" src={author.photo} alt={`${author.name}, ${author.role}`} width="800" height="1000" fetchpriority="high" />}
+    {author.photo && (
+      <button
+        type="button"
+        class="pf-photo-btn"
+        data-lb-group="author"
+        data-lb-index="0"
+        data-lb-src={author.photo}
+        data-lb-alt={`${author.name}, ${author.role}`}
+        data-lb-caption={`${author.name} — ${author.role}`}
+        aria-label="Открыть фотографию Павла Шекурдяева крупнее"
+      >
+        <img class="pf-photo" src={author.photo} alt={`${author.name}, ${author.role}`} width="800" height="1000" fetchpriority="high" />
+      </button>
+    )}
     <div>
       <h1 id="h1">{author.headline}</h1>
       {author.name && <p class="pf-by"><b>{author.name}</b><span>{author.role}</span></p>}
