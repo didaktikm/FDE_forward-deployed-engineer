@@ -303,13 +303,15 @@
   if (qb) {
     const prog = k => `<div class="prog" aria-hidden="true">${Q.map((_, i) => `<i class="${i < k ? 'is-done' : i === k ? 'is-active' : ''}"></i>`).join('')}</div>`;
 
-    function show(focusIdx = null) {
+    function show(focusIdx = null, animate = false) {
       const it = Q[step], a = A[step], activeIdx = a !== null ? a : 0;
       qb.innerHTML =
         `<div class="q-meta"><span class="qn">Вопрос ${step + 1} из ${Q.length}</span></div>` +
         prog(step) +
+        `<div class="q-stage${animate && !reducedMotion ? ' is-entering' : ''}">` +
         `<h3 id="q-step-h">${it.q}</h3>` +
         `<div class="opts" role="radiogroup" aria-labelledby="q-step-h">${it.o.map((t, i) => `<button type="button" role="radio" aria-checked="${a === i}" tabindex="${i === activeIdx ? '0' : '-1'}" class="opt${a === i ? ' sel' : ''}" data-i="${i}"><kbd>${'АБВГД'[i]}</kbd><span>${t}</span><span class="opt-radio" aria-hidden="true">✓</span></button>`).join('')}</div>` +
+        `</div>` +
         (a !== null ? `<div class="note" role="status">${it.n} <a href="${it.h}">${it.l}</a></div>` : '') +
         `<div class="qnav"><button type="button" class="btn s sm" id="back" ${step ? '' : 'hidden'}>Назад</button><button type="button" class="btn p" id="next" ${a === null ? 'disabled' : ''}>${step === Q.length - 1 ? 'Показать сводку' : 'Дальше'}</button></div>`;
       if (focusIdx !== null) {
@@ -339,10 +341,12 @@
 
       qb.innerHTML =
         prog(Q.length) +
+        `<div class="q-stage${!reducedMotion ? ' is-entering' : ''}">` +
         `<div class="quiz-summary-head"><h3 style="margin:0">${summaryHeading}</h3></div>` +
         `<ol class="adv">${adv.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ol>` +
         `<div class="qnav" style="justify-content:flex-start"><a class="btn p" id="talk" target="_blank" rel="noopener noreferrer">Переслать сводку Павлу в Telegram ↗</a><button type="button" class="btn s sm" id="redo">Пройти заново</button></div>` +
-        `<p class="qn" style="margin-top:14px">Откроется личный чат @fdecraft с готовым текстом ваших ответов — вы сами решаете, отправить его сразу или дополнить своими деталями.</p>`;
+        `<p class="qn" style="margin-top:14px">Откроется личный чат @fdecraft с готовым текстом ваших ответов — вы сами решаете, отправить его сразу или дополнить своими деталями.</p>` +
+        `</div>`;
 
       const text = [
         'Здравствуйте, Павел! Прошёл диагностику задачи на fdecraft.ru.',
@@ -352,7 +356,7 @@
       ].join('\n');
 
       document.getElementById('talk').href = qb.dataset.contact + '?text=' + encodeURIComponent(text);
-      document.getElementById('redo').onclick = () => { A.fill(null); step = 0; show(0); };
+      document.getElementById('redo').onclick = () => { A.fill(null); step = 0; show(0, true); };
       try {
         fetch(qb.dataset.endpoint, {
           method: 'POST',
@@ -372,9 +376,9 @@
         return;
       }
       if (e.target.id === 'next' && A[step] !== null) {
-        if (step < Q.length - 1) { step++; show(A[step] ?? 0); } else result();
+        if (step < Q.length - 1) { step++; show(A[step] ?? 0, true); } else result();
       }
-      if (e.target.id === 'back' && step > 0) { step--; show(A[step] ?? 0); }
+      if (e.target.id === 'back' && step > 0) { step--; show(A[step] ?? 0, true); }
     });
 
     qb.addEventListener('keydown', e => {

@@ -157,6 +157,53 @@ const isEngSection = path === '/engineers/' || path.startsWith('/library/');
         });
       }
     })();
+
+    (() => {
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) return;
+
+      // Направленный световой блик на гранях карточек строго для устройств с мышью
+      if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+        const SEL = '.flagship, .case-dossier, .rnd-banner, .scenario-cell, .proof-item, .metric-tile, .trainer-spotlight-card, .mk-panel, .sig-card, .pf-ways .panel, .card-6, .atlas-card';
+        let raf = 0;
+        let lastEvent = null;
+        document.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          lastEvent = e;
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            const ev = lastEvent;
+            if (!ev || !(ev.target instanceof Element)) return;
+            const card = ev.target.closest(SEL);
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${Math.round(ev.clientX - r.left)}px`);
+            card.style.setProperty('--my', `${Math.round(ev.clientY - r.top)}px`);
+          });
+        }, { passive: true });
+      }
+
+      // Одноразовое включение линий маршрута и шкал телеметрии при прокрутке (текст не скрывается)
+      if ('IntersectionObserver' in window) {
+        const targets = [...document.querySelectorAll('.route, .bars, .dossier-viz[data-viz-bars]')];
+        if (!targets.length) return;
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.dataset.reveal = 'done';
+            io.unobserve(entry.target);
+          }
+        }, { threshold: 0.22 });
+        const fold = window.innerHeight * 0.92;
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top > fold) {
+            el.dataset.reveal = 'pending';
+            io.observe(el);
+          }
+        }
+      }
+    })();
   </script>
 </body>
 </html>
