@@ -1039,11 +1039,107 @@ details[open] > summary::before { rotate: 0deg; }
   .card-6:hover, .atlas-card:hover { border-color: var(--amb); background: #272521; }
   .filter-btn:not([aria-pressed="true"]):hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
   .toc-list a:hover, .switcher-list a:hover { color: var(--cobalt); border-left-color: var(--cobalt); background: var(--cobalt-soft); }
+
+  /* Приборный световой отклик граней строго для устройств с точным курсором */
+  .flagship, .case-dossier, .rnd-banner, .scenario-cell, .proof-item, .metric-tile,
+  .trainer-spotlight-card, .mk-panel, .sig-card, .pf-ways .panel, .card-6, .atlas-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .flagship::after, .case-dossier::after, .rnd-banner::after, .scenario-cell::after,
+  .proof-item::after, .metric-tile::after, .trainer-spotlight-card::after, .mk-panel::after,
+  .sig-card::after, .pf-ways .panel::after, .card-6::after, .atlas-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), rgba(245, 165, 36, 0.085), transparent 70%);
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out);
+  }
+  .flagship:hover::after, .case-dossier:hover::after, .rnd-banner:hover::after, .scenario-cell:hover::after,
+  .proof-item:hover::after, .metric-tile:hover::after, .trainer-spotlight-card:hover::after, .mk-panel:hover::after,
+  .sig-card:hover::after, .pf-ways .panel:hover::after, .card-6:hover::after, .atlas-card:hover::after {
+    opacity: 1;
+  }
+  .case-dossier, .rnd-banner, .proof-item, .metric-tile, .sig-card, .mk-panel, .shot-card {
+    transition: border-color 150ms ease;
+  }
+  .case-dossier:hover, .rnd-banner:hover, .proof-item:hover, .metric-tile:hover,
+  .sig-card:hover, .mk-panel:hover, .shot-card:hover {
+    border-color: rgba(201, 139, 39, 0.72);
+  }
+  .shot-card img { transition: transform 320ms var(--ease-out); }
+  .shot-card:hover img { transform: scale(1.018); }
+  .st:hover .dot { border-color: var(--amb); box-shadow: 0 0 14px rgba(245, 165, 36, 0.22); }
+  .case-dossier:hover .viz-pulse { opacity: 1; animation: viz-flow 0.9s linear infinite; }
+  .case-dossier:hover .viz-out { fill: rgba(245, 165, 36, 0.2); }
 }
 
-/* Анимация потоков и адаптивность */
+/* Анимация потоков, шкал телеметрии, маршрута из 5 шагов и адаптивность */
 @keyframes flow { to { stroke-dashoffset: -40; } }
+@keyframes viz-flow { to { stroke-dashoffset: -17; } }
+@keyframes dot-wake {
+  0% { box-shadow: 0 0 0 0 rgba(245, 165, 36, 0); }
+  45% { border-color: var(--amb); box-shadow: 0 0 0 5px rgba(245, 165, 36, 0.18); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 165, 36, 0); }
+}
+@keyframes q-enter {
+  from { opacity: 0.25; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes q-note {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
 .flow { animation: flow 1.6s linear infinite; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .route::before { transform-origin: left center; transition: transform 620ms var(--ease-out); }
+  .route[data-reveal="pending"]::before { transform: scaleX(0); }
+  .st .dot { transition: border-color 220ms var(--ease-out), box-shadow 260ms var(--ease-out), transform 220ms var(--ease-out); }
+  .route[data-reveal="done"] .st .dot { animation: dot-wake 520ms var(--ease-out) both; }
+  .route[data-reveal="done"] .st:nth-child(1) .dot { animation-delay: 0ms; }
+  .route[data-reveal="done"] .st:nth-child(2) .dot { animation-delay: 85ms; }
+  .route[data-reveal="done"] .st:nth-child(3) .dot { animation-delay: 170ms; }
+  .route[data-reveal="done"] .st:nth-child(4) .dot { animation-delay: 255ms; }
+  .route[data-reveal="done"] .st:nth-child(5) .dot { animation-delay: 340ms; }
+
+  .viz-pulse { stroke-dasharray: 3 14; opacity: 0.35; transition: opacity 180ms ease; }
+  .viz-out { transition: fill 180ms ease; }
+  .dossier-viz .viz-bar {
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform 540ms var(--ease-out) var(--d, 0ms);
+  }
+  .dossier-viz[data-reveal="pending"] .viz-bar { transform: scaleX(0); }
+
+  .bars .bar .t i { transform-origin: left center; transition: transform 560ms var(--ease-out); }
+  .bars .bar:nth-child(2) .t i { transition-delay: 80ms; }
+  .bars .bar:nth-child(3) .t i { transition-delay: 160ms; }
+  .bars[data-reveal="pending"] .bar .t i { transform: scaleX(0); }
+
+  .prog i { transition: background-color 220ms ease, border-color 220ms ease; }
+  .opt { transition: border-color 140ms ease, background-color 140ms ease, transform 140ms var(--ease-out); }
+  .opt:active { transform: scale(0.985); }
+  .q-stage.is-entering { animation: q-enter 180ms var(--ease-out) both; }
+  .note { animation: q-note 170ms var(--ease-out) both; }
+
+  .mobile-drawer {
+    transform-origin: top right;
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+  }
+  .mobile-drawer:popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flow { animation: none; }
   html { scroll-behavior: auto; }
@@ -1105,7 +1201,8 @@ details[open] > summary::before { rotate: 0deg; }
   .quiz-direct-mobile { display: block; margin-top: 0; }
   .case-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .route { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .route::before { left: 19px; right: auto; top: 20px; bottom: 20px; width: 2px; height: auto; background: linear-gradient(180deg, var(--stl), var(--amb)); }
+  .route::before { left: 19px; right: auto; top: 20px; bottom: 20px; width: 2px; height: auto; background: linear-gradient(180deg, var(--stl), var(--amb)); transform-origin: top center; }
+  .route[data-reveal="pending"]::before { transform: scaleY(0); }
   .st { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding-right: 0; }
   .st .dot { width: 40px; height: 40px; }
   .st h3 { margin-top: 7px; }
